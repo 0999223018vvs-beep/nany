@@ -1,22 +1,63 @@
 <!DOCTYPE html>
-<html>
+<html lang="uk">
 <head>
   <meta charset="UTF-8">
-  <title>Додаток</title>
+  <title>NannyTrack — Веб-додаток для няні</title>
   <style>
-    body {
-      font-family: sans-serif;
-      padding: 20px;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #f8fafc; color: #1e293b; padding-bottom: 80px; }
+    header { background: #0f172a; color: #ffffff; padding: 1rem; text-align: center; }
+    nav { display: flex; justify-content: space-around; background: #ffffff; border-bottom: 1px solid #e2e8f0; position: sticky; top: 0; }
+    nav button { flex: 1; padding: 12px; border: none; background: none; font-weight: 600; color: #64748b; cursor: pointer; }
+    nav button.active { color: #2563eb; border-bottom: 2px solid #2563eb; }
+    .tab-content { display: none; padding: 1.5rem; }
+    .tab-content.active { display: block; }
+    .card { background: #ffffff; border-radius: 8px; padding: 1rem; margin-bottom: 1rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    input, select, button { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #cbd5e1; border-radius: 6px; }
+    button.primary { background: #2563eb; color: white; border: none; font-weight: 600; }
+    button.secondary { background: #64748b; color: white; border: none; font-weight: 600; }
   </style>
 </head>
 <body>
-  <h1>Додаток працює</h1>
-  <div id="data-container"></div>
+
+  <header>
+    <h1>NannyTrack</h1>
+  </header>
+
+  <nav>
+    <button class="tab-btn active" onclick="switchTab('trips')">Зміни та поїздки</button>
+    <button class="tab-btn" onclick="switchTab('reports')">Звіти</button>
+    <button class="tab-btn" onclick="switchTab('settings')">Тарифи та Firebase</button>
+  </nav>
+
+  <div id="trips" class="tab-content active">
+    <h3>Нова поїздка</h3>
+    <form id="tripForm">
+      <input type="text" id="route" placeholder="Маршрут (наприклад, Дім - Школа)" required>
+      <input type="number" id="distance" placeholder="Відстань (км)" required step="any">
+      <button type="submit" class="primary">Записати поїздку</button>
+    </form>
+    <h3>Останні поїздки</h3>
+    <div id="tripsList"></div>
+  </div>
+
+  <div id="reports" class="tab-content">
+    <h3>Звіти</h3>
+    <button class="secondary" onclick="exportCSV()">Експорт у CSV</button>
+    <div id="reportsList"></div>
+  </div>
+
+  <div id="settings" class="tab-content">
+    <h3>Тарифи</h3>
+    <input type="number" id="tariffRate" placeholder="Тариф за км (грн)">
+    <button class="primary" onclick="saveTariff()">Зберегти тариф</button>
+    <h3>Статус Firebase</h3>
+    <p id="fbStatus">Підключення активне</p>
+  </div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-    import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+    import { getFirestore, doc, setDoc, getDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyB54rgVoAblSni_5BQknvkqDh04BSQZRkM",
@@ -30,20 +71,32 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
+    window.switchTab = function(tabId) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      event.target.classList.add('active');
+    };
+
+    document.getElementById('tripForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const route = document.getElementById('route').value;
+      const distance = document.getElementById('distance').value;
+      const id = 'trip_' + Date.now();
+      await setDoc(doc(db, "trips", id), { route, distance: Number(distance), date: new Date().toISOString() });
+      localStorage.setItem('local_' + id, JSON.stringify({ route, distance }));
+      loadData();
+      alert('Поїздка збережена!');
+    });
+
     async function loadData() {
-      try {
-        const docRef = doc(db, "nany", "Name");
-        const docSnap = await getDoc(docRef);
-        
-        if (docSnap.exists()) {
-          const data = docSnap.data();
-          document.getElementById("data-container").innerHTML = `<p>${data.Name}</p>`;
-        } else {
-          document.getElementById("data-container").innerHTML = "<p>Дані не знайдено</p>";
-        }
-      } catch (error) {
-        console.error("Помилка завантаження даних:", error);
-      }
+      const querySnapshot = await getDocs(collection(db, "trips"));
+      const list = document.getElementById('tripsList');
+      list.innerHTML = '';
+      querySnapshot.forEach(doc => {
+        const data = doc.data();
+        list.innerHTML += `<div class="card"><strong>${data.route}</strong> - ${data.distance} км</div>`;
+      });
     }
 
     loadData();
