@@ -1,0 +1,1706 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Няня Помічниця ✨</title>
+    <style>
+        /* ==================== DREAMY PASTEL THEME (NO BLUE!) ==================== */
+        :root {
+            --bg-gradient: linear-gradient(160deg, #faf5ff 0%, #fce7f3 48%, #f3e8ff 100%);
+            --card-bg: rgba(255, 255, 255, 0.92);
+            --card-border: #e9d5ff;
+            --pearl: #fdf4ff;
+            --lilac-100: #f3e8ff;
+            --lilac-200: #e9d5ff;
+            --lilac-300: #d8b4fe;
+            --purple-500: #a855f7;
+            --purple-600: #9333ea;
+            --purple-700: #6b21a8;
+            --purple-800: #581c87;
+            --pink-100: #fce7f3;
+            --pink-200: #fbcfe8;
+            --pink-300: #f9a8d4;
+            --pink-400: #f472b6;
+            --pink-500: #ec4899;
+            --pink-600: #db2777;
+            --white: #ffffff;
+            --shadow-soft: 0 10px 25px -8px rgba(168, 85, 247, 0.22);
+            --shadow-btn: 0 6px 16px -4px rgba(236, 72, 153, 0.35);
+            --radius-lg: 26px;
+            --radius-md: 18px;
+            --radius-sm: 14px;
+            --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font);
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            color: var(--purple-800);
+            min-height: 100vh;
+            padding-bottom: 96px;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* ==================== TWINKLING STARS BACKGROUND ==================== */
+        .stars-bg {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .star {
+            position: absolute;
+            font-size: 14px;
+            opacity: 0.25;
+            animation: twinkle 3.2s ease-in-out infinite;
+            user-select: none;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; transform: scale(0.85) rotate(0deg); }
+            50% { opacity: 0.85; transform: scale(1.2) rotate(18deg); }
+        }
+
+        /* ==================== CONFETTI SPARKLES ==================== */
+        .sparkle-particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            font-size: 18px;
+            animation: sparkleFly 0.85s ease-out forwards;
+        }
+
+        @keyframes sparkleFly {
+            0% {
+                opacity: 1;
+                transform: translate(0, 0) scale(0.6) rotate(0deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(var(--tx), var(--ty)) scale(1.35) rotate(var(--rot));
+            }
+        }
+
+        /* ==================== LAYOUT CONTAINER ==================== */
+        .app-shell {
+            position: relative;
+            z-index: 1;
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 14px 14px 20px;
+        }
+
+        /* ==================== HEADER ==================== */
+        .app-header {
+            background: var(--card-bg);
+            border: 2px solid var(--card-border);
+            border-radius: var(--radius-lg);
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: var(--shadow-soft);
+            margin-bottom: 14px;
+            backdrop-filter: blur(8px);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, var(--purple-500), var(--pink-400));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            box-shadow: 0 4px 12px rgba(236, 72, 153, 0.3);
+        }
+
+        .brand-text h1 {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--purple-700);
+            line-height: 1.15;
+        }
+
+        .brand-text p {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--pink-500);
+            margin-top: 2px;
+        }
+
+        .settings-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 2px solid var(--lilac-200);
+            background: var(--lilac-100);
+            color: var(--purple-700);
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.15s ease, background 0.15s ease;
+        }
+
+        .settings-btn:active {
+            transform: scale(0.92);
+            background: var(--pink-100);
+        }
+
+        /* ==================== CARDS ==================== */
+        .card {
+            background: var(--card-bg);
+            border: 2px solid var(--card-border);
+            border-radius: var(--radius-lg);
+            padding: 16px;
+            box-shadow: var(--shadow-soft);
+            margin-bottom: 14px;
+            backdrop-filter: blur(8px);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            gap: 8px;
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--purple-700);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .badge {
+            font-size: 11px;
+            font-weight: 800;
+            padding: 5px 10px;
+            border-radius: 999px;
+            background: var(--lilac-100);
+            color: var(--purple-700);
+            border: 1px solid var(--lilac-200);
+            white-space: nowrap;
+        }
+
+        .badge.active {
+            background: var(--pink-100);
+            color: var(--pink-600);
+            border-color: var(--pink-300);
+        }
+
+        .badge.done {
+            background: var(--purple-600);
+            color: var(--white);
+            border-color: var(--purple-600);
+        }
+
+        /* ==================== DURATION BOX ==================== */
+        .duration-box {
+            background: var(--pearl);
+            border: 2px dashed var(--lilac-300);
+            border-radius: var(--radius-md);
+            padding: 12px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .duration-label {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--purple-700);
+        }
+
+        .duration-value {
+            font-size: 18px;
+            font-weight: 900;
+            color: var(--pink-600);
+        }
+
+        /* ==================== BUTTONS ==================== */
+        .btn-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .btn {
+            border: none;
+            border-radius: var(--radius-md);
+            padding: 13px 12px;
+            font-family: var(--font);
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: transform 0.12s ease, opacity 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .btn-start {
+            background: linear-gradient(135deg, var(--purple-500), var(--purple-600));
+            color: var(--white);
+            box-shadow: 0 6px 14px -4px rgba(147, 51, 234, 0.45);
+        }
+
+        .btn-finish {
+            background: linear-gradient(135deg, var(--pink-400), var(--pink-500));
+            color: var(--white);
+            box-shadow: var(--shadow-btn);
+        }
+
+        .btn-primary {
+            width: 100%;
+            background: linear-gradient(135deg, var(--purple-500), var(--pink-500));
+            color: var(--white);
+            box-shadow: var(--shadow-btn);
+        }
+
+        .btn-soft {
+            width: 100%;
+            background: var(--lilac-100);
+            color: var(--purple-700);
+            border: 2px solid var(--lilac-200);
+        }
+
+        .btn-toggle {
+            background: var(--pearl);
+            color: var(--purple-700);
+            border: 2px solid var(--lilac-200);
+            font-size: 12px;
+            padding: 10px 8px;
+        }
+
+        .btn-toggle.active-dayoff {
+            background: var(--pink-100);
+            color: var(--pink-600);
+            border-color: var(--pink-400);
+        }
+
+        .btn-toggle.active-overnight {
+            background: var(--lilac-200);
+            color: var(--purple-800);
+            border-color: var(--purple-500);
+        }
+
+        /* ==================== INPUTS ==================== */
+        .input-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .field label {
+            display: block;
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--purple-700);
+            margin-bottom: 5px;
+            padding-left: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .input, .select, .textarea {
+            width: 100%;
+            background: var(--pearl);
+            border: 2px solid var(--lilac-200);
+            border-radius: var(--radius-sm);
+            padding: 10px 12px;
+            font-family: var(--font);
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--purple-800);
+            outline: none;
+            transition: border-color 0.15s ease;
+        }
+
+        .input:focus, .select:focus, .textarea:focus {
+            border-color: var(--pink-400);
+            background: var(--white);
+        }
+
+        .textarea {
+            resize: vertical;
+            min-height: 70px;
+            font-weight: 600;
+        }
+
+        .fuel-row {
+            background: var(--pearl);
+            border: 2px solid var(--lilac-100);
+            border-radius: var(--radius-md);
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .fuel-info strong {
+            display: block;
+            font-size: 13px;
+            color: var(--purple-700);
+        }
+
+        .fuel-info span {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--pink-500);
+        }
+
+        .fuel-input-wrap {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .fuel-input-wrap .input {
+            width: 84px;
+            text-align: center;
+            padding: 8px;
+        }
+
+        /* ==================== DESTINATIONS GRID ==================== */
+        .dest-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 9px;
+            margin-bottom: 12px;
+        }
+
+        .dest-card {
+            background: linear-gradient(145deg, var(--white), var(--pearl));
+            border: 2px solid var(--lilac-200);
+            border-radius: var(--radius-md);
+            padding: 12px 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+        }
+
+        .dest-card:active {
+            transform: scale(0.94);
+            border-color: var(--pink-400);
+            background: var(--pink-100);
+        }
+
+        .dest-emoji {
+            font-size: 26px;
+            line-height: 1;
+        }
+
+        .dest-label {
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--purple-700);
+            text-align: center;
+        }
+
+        /* ==================== LOG LISTS ==================== */
+        .list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .list-item {
+            background: var(--pearl);
+            border: 1.5px solid var(--lilac-200);
+            border-radius: var(--radius-sm);
+            padding: 9px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .list-item-main {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .list-item-text {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--purple-800);
+            word-break: break-word;
+        }
+
+        .list-item-sub {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--pink-500);
+        }
+
+        .del-btn {
+            width: 30px;
+            height: 30px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            border: none;
+            background: var(--pink-100);
+            color: var(--pink-600);
+            font-size: 16px;
+            font-weight: 900;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .del-btn:active {
+            transform: scale(0.9);
+            background: var(--pink-200);
+        }
+
+        .empty-state {
+            text-align: center;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--purple-500);
+            padding: 12px;
+            background: var(--pearl);
+            border-radius: var(--radius-sm);
+            border: 1.5px dashed var(--lilac-200);
+        }
+
+        /* ==================== SUMMARY & REPORT ==================== */
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 7px 0;
+            border-bottom: 1px dashed var(--lilac-200);
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .summary-total {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 14px;
+            margin-top: 10px;
+            border-radius: var(--radius-md);
+            background: linear-gradient(135deg, var(--lilac-100), var(--pink-100));
+            border: 2px solid var(--pink-200);
+            font-size: 16px;
+            font-weight: 900;
+            color: var(--purple-800);
+        }
+
+        .report-box {
+            background: var(--pearl);
+            border: 2px solid var(--lilac-200);
+            border-radius: var(--radius-md);
+            padding: 12px;
+            font-size: 13px;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            color: var(--purple-800);
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        /* ==================== ARCHIVE ITEMS ==================== */
+        .archive-card {
+            background: var(--pearl);
+            border: 2px solid var(--lilac-200);
+            border-radius: var(--radius-md);
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+
+        .archive-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .archive-date {
+            font-size: 14px;
+            font-weight: 900;
+            color: var(--purple-700);
+        }
+
+        .archive-total {
+            font-size: 13px;
+            font-weight: 900;
+            color: var(--pink-600);
+        }
+
+        .archive-meta {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--purple-700);
+            line-height: 1.45;
+        }
+
+        /* ==================== TABS ==================== */
+        .tab-panel {
+            display: none;
+        }
+
+        .tab-panel.active {
+            display: block;
+            animation: fadeIn 0.2s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 24px);
+            max-width: 476px;
+            background: rgba(255, 255, 255, 0.96);
+            border: 2px solid var(--lilac-200);
+            border-radius: 24px;
+            padding: 6px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            box-shadow: 0 12px 30px -6px rgba(107, 33, 168, 0.28);
+            z-index: 40;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-btn {
+            border: none;
+            background: transparent;
+            border-radius: 18px;
+            padding: 9px 6px;
+            font-family: var(--font);
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--purple-600);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+
+        .nav-btn .nav-icon {
+            font-size: 18px;
+        }
+
+        .nav-btn.active {
+            background: linear-gradient(135deg, var(--purple-500), var(--pink-400));
+            color: var(--white);
+            box-shadow: 0 4px 12px rgba(236, 72, 153, 0.3);
+        }
+
+        /* ==================== SETTINGS MODAL ==================== */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(88, 28, 135, 0.38);
+            backdrop-filter: blur(4px);
+            z-index: 100;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal-card {
+            background: var(--white);
+            border: 2px solid var(--lilac-200);
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 390px;
+            padding: 20px;
+            box-shadow: 0 20px 45px rgba(88, 28, 135, 0.3);
+            animation: popIn 0.2s ease;
+        }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.92); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .modal-hint {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--purple-700);
+            background: var(--lilac-100);
+            border-radius: var(--radius-sm);
+            padding: 10px 12px;
+            margin: 12px 0 14px;
+            line-height: 1.4;
+        }
+
+        /* ==================== TOAST ==================== */
+        .toast {
+            position: fixed;
+            top: 16px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-80px);
+            background: var(--purple-700);
+            color: var(--white);
+            border: 2px solid var(--pink-300);
+            border-radius: 999px;
+            padding: 10px 18px;
+            font-size: 13px;
+            font-weight: 800;
+            box-shadow: 0 10px 25px rgba(88, 28, 135, 0.35);
+            z-index: 200;
+            opacity: 0;
+            pointer-events: none;
+            transition: transform 0.25s ease, opacity 0.25s ease;
+            white-space: nowrap;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .mt-10 { margin-top: 10px; }
+        .mb-10 { margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+    <!-- Twinkling Stars Background -->
+    <div class="stars-bg" id="starsBg"></div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">✨ Готово!</div>
+
+    <div class="app-shell">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="brand">
+                <div class="brand-icon">🦄</div>
+                <div class="brand-text">
+                    <h1>Няня Помічниця ✨</h1>
+                    <p id="headerDate">Сьогодні</p>
+                </div>
+            </div>
+            <button type="button" class="settings-btn" id="openSettingsBtn" title="Налаштування тарифів" aria-label="Налаштування">
+                ⚙️
+            </button>
+        </header>
+
+        <!-- ==================== TAB 1: СЬОГОДНІ ==================== -->
+        <main id="tabToday" class="tab-panel active">
+            <!-- Work Day Card -->
+            <section class="card">
+                <div class="card-header">
+                    <div class="card-title">⏰ Робочий день</div>
+                    <span class="badge" id="shiftStatusBadge">Не розпочато</span>
+                </div>
+
+                <div class="duration-box">
+                    <span class="duration-label">✨ Тривалість:</span>
+                    <span class="duration-value" id="shiftDurationText">0 год 00 хв</span>
+                </div>
+
+                <div class="btn-row">
+                    <button type="button" class="btn btn-start" id="startDayBtn">▶️ Старт дня</button>
+                    <button type="button" class="btn btn-finish" id="finishDayBtn">🏁 Фініш дня</button>
+                </div>
+
+                <div class="input-grid-2">
+                    <div class="field">
+                        <label for="shiftStartInput">Початок</label>
+                        <input type="time" id="shiftStartInput" class="input">
+                    </div>
+                    <div class="field">
+                        <label for="shiftFinishInput">Завершення</label>
+                        <input type="time" id="shiftFinishInput" class="input">
+                    </div>
+                </div>
+
+                <div class="btn-row">
+                    <button type="button" class="btn btn-toggle" id="dayOffBtn">🏖️ Вихідний (0 грн)</button>
+                    <button type="button" class="btn btn-toggle" id="overnightBtn">🧳 Ночівля / Відрядження</button>
+                </div>
+
+                <div class="fuel-row">
+                    <div class="fuel-info">
+                        <strong>⛽ Пробіг за день (км)</strong>
+                        <span id="fuelPreviewText">0 грн</span>
+                    </div>
+                    <div class="fuel-input-wrap">
+                        <input type="number" id="dailyKmInput" class="input" min="0" step="0.5" inputmode="decimal" placeholder="0">
+                        <span style="font-size:12px;font-weight:800;color:var(--purple-700);">км</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Destinations / Activities Card -->
+            <section class="card">
+                <div class="card-header">
+                    <div class="card-title">🌸 Куди веземо / Активності</div>
+                    <span class="badge" id="activitiesCountBadge">0</span>
+                </div>
+
+                <div class="dest-grid" id="destGrid">
+                    <button type="button" class="dest-card" data-icon="🏫" data-label="Школа">
+                        <span class="dest-emoji">🏫</span>
+                        <span class="dest-label">Школа</span>
+                    </button>
+                    <button type="button" class="dest-card" data-icon="🧸" data-label="Садочок">
+                        <span class="dest-emoji">🧸</span>
+                        <span class="dest-label">Садочок</span>
+                    </button>
+                    <button type="button" class="dest-card" data-icon="🎨" data-label="Гурток">
+                        <span class="dest-emoji">🎨</span>
+                        <span class="dest-label">Гурток</span>
+                    </button>
+                    <button type="button" class="dest-card" data-icon="🌳" data-label="Прогулянка / Парк">
+                        <span class="dest-emoji">🌳</span>
+                        <span class="dest-label">Прогулянка / Парк</span>
+                    </button>
+                    <button type="button" class="dest-card" data-icon="🎡" data-label="Відпочинок / Розваги">
+                        <span class="dest-emoji">🎡</span>
+                        <span class="dest-label">Відпочинок / Розваги</span>
+                    </button>
+                    <button type="button" class="dest-card" data-icon="🏡" data-label="Додому">
+                        <span class="dest-emoji">🏡</span>
+                        <span class="dest-label">Додому</span>
+                    </button>
+                </div>
+
+                <div class="field mb-10">
+                    <label for="dailyNoteInput">📝 Нотатка на день</label>
+                    <textarea id="dailyNoteInput" class="textarea" placeholder="Короткий коментар для батьків..."></textarea>
+                </div>
+
+                <div class="list" id="activitiesList"></div>
+            </section>
+
+            <!-- Expenses Card -->
+            <section class="card">
+                <div class="card-header">
+                    <div class="card-title">👛 Витрати</div>
+                    <span class="badge" id="expensesTotalBadge">0 грн</span>
+                </div>
+
+                <div class="input-grid-2">
+                    <div class="field">
+                        <label for="expenseAmountInput">Сума (грн)</label>
+                        <input type="number" id="expenseAmountInput" class="input" min="0" step="0.01" inputmode="decimal" placeholder="150">
+                    </div>
+                    <div class="field">
+                        <label for="expenseCategorySelect">Категорія</label>
+                        <select id="expenseCategorySelect" class="select">
+                            <option value="Школа">🏫 Школа</option>
+                            <option value="Садочок">🧸 Садочок</option>
+                            <option value="Гуртки">🎨 Гуртки</option>
+                            <option value="Відпочинок">🌈 Відпочинок</option>
+                            <option value="Розваги">🎡 Розваги</option>
+                            <option value="Інше">✨ Інше</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="field mb-10">
+                    <label for="expenseCommentInput">Коментар (необов'язково)</label>
+                    <input type="text" id="expenseCommentInput" class="input" placeholder="Наприклад: квитки, перекус, зошити...">
+                </div>
+
+                <button type="button" class="btn btn-primary" id="addExpenseBtn">➕ Додати витрату</button>
+
+                <div class="list" id="expensesList"></div>
+            </section>
+        </main>
+
+        <!-- ==================== TAB 2: ЗВІТ ==================== -->
+        <section id="tabReport" class="tab-panel">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">💖 Підсумок дня</div>
+                </div>
+                <div class="summary-row">
+                    <span>⏰ Робочий час</span>
+                    <span id="sumWorkText">0 грн</span>
+                </div>
+                <div class="summary-row">
+                    <span>⛽ Бензин</span>
+                    <span id="sumFuelText">0 грн</span>
+                </div>
+                <div class="summary-row">
+                    <span>🧳 Ночівля / Відрядження</span>
+                    <span id="sumOvernightText">0 грн</span>
+                </div>
+                <div class="summary-row" style="border-bottom:none;">
+                    <span>👛 Інші витрати</span>
+                    <span id="sumExpensesText">0 грн</span>
+                </div>
+                <div class="summary-total">
+                    <span>Разом до оплати</span>
+                    <span id="sumGrandTotalText">0 грн</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">💌 Звіт для батьків</div>
+                </div>
+                <div class="report-box" id="reportPreview"></div>
+                <button type="button" class="btn btn-primary mb-10" id="copyReportBtn">📋 Скопіювати звіт</button>
+                <button type="button" class="btn btn-soft" id="archiveDayBtn">📦 Завершити та зберегти в Архів</button>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 3: АРХІВ ==================== -->
+        <section id="tabArchive" class="tab-panel">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">📚 Архів днів</div>
+                    <span class="badge" id="archiveCountBadge">0</span>
+                </div>
+                <div id="archiveList"></div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="Навігація">
+        <button type="button" class="nav-btn active" data-tab="tabToday">
+            <span class="nav-icon">🌸</span>
+            <span>Сьогодні</span>
+        </button>
+        <button type="button" class="nav-btn" data-tab="tabReport">
+            <span class="nav-icon">💌</span>
+            <span>Звіт</span>
+        </button>
+        <button type="button" class="nav-btn" data-tab="tabArchive">
+            <span class="nav-icon">📚</span>
+            <span>Архів</span>
+        </button>
+    </nav>
+
+    <!-- Settings Modal -->
+    <div class="modal-overlay" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+        <div class="modal-card">
+            <div class="card-header">
+                <div class="card-title" id="settingsModalTitle">⚙️ Налаштування тарифів</div>
+                <button type="button" class="del-btn" id="closeSettingsBtn" aria-label="Закрити">×</button>
+            </div>
+
+            <div class="field mb-10">
+                <label for="settingHourlyRate">⏰ Вартість години роботи (грн/год)</label>
+                <input type="number" id="settingHourlyRate" class="input" min="0" step="1" inputmode="decimal" placeholder="200">
+            </div>
+
+            <div class="field mb-10">
+                <label for="settingFuelRate">⛽ Вартість бензину (грн/км)</label>
+                <input type="number" id="settingFuelRate" class="input" min="0" step="0.1" inputmode="decimal" placeholder="5">
+            </div>
+
+            <div class="field">
+                <label for="settingOvernightRate">🧳 Ночівля / Відрядження (грн)</label>
+                <input type="number" id="settingOvernightRate" class="input" min="0" step="10" inputmode="decimal" placeholder="1000">
+            </div>
+
+            <div class="modal-hint">
+                🏖️ Якщо ввімкнути «Вихідний (0 грн)», оплата за робочі години автоматично дорівнює 0 грн.
+            </div>
+
+            <button type="button" class="btn btn-primary" id="saveSettingsBtn">💖 Зберегти тарифи</button>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            var STORAGE_KEY = 'nanny_assistant_v2_data';
+
+            var CATEGORY_ICONS = {
+                'Школа': '🏫',
+                'Садочок': '🧸',
+                'Гуртки': '🎨',
+                'Відпочинок': '🌈',
+                'Розваги': '🎡',
+                'Інше': '✨'
+            };
+
+            var defaultState = {
+                settings: {
+                    hourlyRate: 200,
+                    fuelRatePerKm: 5,
+                    overnightRate: 1000
+                },
+                shift: {
+                    status: 'idle', // idle | active | finished
+                    startTime: '',
+                    finishTime: ''
+                },
+                isDayOff: false,
+                isOvernight: false,
+                dailyKm: 0,
+                dailyNote: '',
+                activities: [],
+                expenses: [],
+                archive: []
+            };
+
+            var state = loadState();
+            var timerInterval = null;
+            var toastTimeout = null;
+
+            function deepCopy(obj) {
+                return JSON.parse(JSON.stringify(obj));
+            }
+
+            function loadState() {
+                try {
+                    var raw = localStorage.getItem(STORAGE_KEY);
+                    if (!raw) return deepCopy(defaultState);
+                    var parsed = JSON.parse(raw);
+                    return {
+                        settings: Object.assign({}, defaultState.settings, parsed.settings || {}),
+                        shift: Object.assign({}, defaultState.shift, parsed.shift || {}),
+                        isDayOff: Boolean(parsed.isDayOff),
+                        isOvernight: Boolean(parsed.isOvernight),
+                        dailyKm: Number(parsed.dailyKm) || 0,
+                        dailyNote: typeof parsed.dailyNote === 'string' ? parsed.dailyNote : '',
+                        activities: Array.isArray(parsed.activities) ? parsed.activities : [],
+                        expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
+                        archive: Array.isArray(parsed.archive) ? parsed.archive : []
+                    };
+                } catch (e) {
+                    return deepCopy(defaultState);
+                }
+            }
+
+            function saveState() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                } catch (e) {
+                    // ignore storage quota errors
+                }
+            }
+
+            function $(id) {
+                return document.getElementById(id);
+            }
+
+            function getNowHHMM() {
+                var d = new Date();
+                var hh = String(d.getHours()).padStart(2, '0');
+                var mm = String(d.getMinutes()).padStart(2, '0');
+                return hh + ':' + mm;
+            }
+
+            function formatMoney(num) {
+                var val = Math.round((Number(num) || 0) * 100) / 100;
+                if (Number.isInteger(val)) return String(val);
+                return val.toFixed(2).replace(/\.?0+$/, '');
+            }
+
+            function getFormattedDate() {
+                var d = new Date();
+                var days = ['Нд', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+                var months = [
+                    'січня', 'лютого', 'березня', 'квітня', 'травня', 'червня',
+                    'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня'
+                ];
+                return days[d.getDay()] + ', ' + d.getDate() + ' ' + months[d.getMonth()] + ' ' + d.getFullYear();
+            }
+
+            function parseTimeToMinutes(hhmm) {
+                if (!hhmm || typeof hhmm !== 'string' || hhmm.indexOf(':') === -1) return null;
+                var parts = hhmm.split(':');
+                var h = parseInt(parts[0], 10);
+                var m = parseInt(parts[1], 10);
+                if (isNaN(h) || isNaN(m)) return null;
+                return h * 60 + m;
+            }
+
+            function getDurationMinutes() {
+                var startMin = parseTimeToMinutes(state.shift.startTime);
+                if (startMin === null) return 0;
+
+                var endMin = null;
+                if (state.shift.finishTime) {
+                    endMin = parseTimeToMinutes(state.shift.finishTime);
+                } else if (state.shift.status === 'active') {
+                    endMin = parseTimeToMinutes(getNowHHMM());
+                } else {
+                    return 0;
+                }
+
+                if (endMin === null) return 0;
+                var diff = endMin - startMin;
+                if (diff < 0) diff += 24 * 60; // overnight shift support
+                return diff;
+            }
+
+            function formatDuration(totalMinutes) {
+                var mins = Math.max(0, Math.round(totalMinutes));
+                var h = Math.floor(mins / 60);
+                var m = mins % 60;
+                return h + ' год ' + String(m).padStart(2, '0') + ' хв';
+            }
+
+            function getWorkCost() {
+                if (state.isDayOff) return 0;
+                var hours = getDurationMinutes() / 60;
+                return hours * (Number(state.settings.hourlyRate) || 0);
+            }
+
+            function getFuelCost() {
+                return (Number(state.dailyKm) || 0) * (Number(state.settings.fuelRatePerKm) || 0);
+            }
+
+            function getOvernightCost() {
+                return state.isOvernight ? (Number(state.settings.overnightRate) || 0) : 0;
+            }
+
+            function getExpensesTotal() {
+                return state.expenses.reduce(function (sum, item) {
+                    return sum + (Number(item.amount) || 0);
+                }, 0);
+            }
+
+            function getGrandTotal() {
+                return getWorkCost() + getFuelCost() + getOvernightCost() + getExpensesTotal();
+            }
+
+            function showToast(msg) {
+                var el = $('toast');
+                if (!el) return;
+                el.textContent = msg;
+                el.classList.add('show');
+                if (toastTimeout) clearTimeout(toastTimeout);
+                toastTimeout = setTimeout(function () {
+                    el.classList.remove('show');
+                }, 2200);
+            }
+
+            function triggerSparkles(event) {
+                var x = window.innerWidth / 2;
+                var y = window.innerHeight / 2;
+                if (event && typeof event.clientX === 'number' && (event.clientX !== 0 || event.clientY !== 0)) {
+                    x = event.clientX;
+                    y = event.clientY;
+                }
+                var symbols = ['✨', '💖', '🌸', '⭐', '🦄', '🎀'];
+                for (var i = 0; i < 10; i++) {
+                    var p = document.createElement('span');
+                    p.className = 'sparkle-particle';
+                    p.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+                    var angle = (Math.PI * 2 * i) / 10 + (Math.random() - 0.5) * 0.4;
+                    var dist = 38 + Math.random() * 52;
+                    p.style.left = x + 'px';
+                    p.style.top = y + 'px';
+                    p.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
+                    p.style.setProperty('--ty', Math.sin(angle) * dist + 'px');
+                    p.style.setProperty('--rot', (Math.random() * 180 - 90) + 'deg');
+                    document.body.appendChild(p);
+                    (function (node) {
+                        setTimeout(function () {
+                            if (node.parentNode) node.parentNode.removeChild(node);
+                        }, 880);
+                    })(p);
+                }
+            }
+
+            function createBackgroundStars() {
+                var container = $('starsBg');
+                if (!container) return;
+                var icons = ['✨', '⭐', '🌸', '✧'];
+                for (var i = 0; i < 18; i++) {
+                    var s = document.createElement('span');
+                    s.className = 'star';
+                    s.textContent = icons[i % icons.length];
+                    s.style.left = (Math.random() * 96) + '%';
+                    s.style.top = (Math.random() * 96) + '%';
+                    s.style.fontSize = (10 + Math.random() * 10) + 'px';
+                    s.style.animationDelay = (Math.random() * 3.5) + 's';
+                    container.appendChild(s);
+                }
+            }
+
+            function escapeHtml(str) {
+                return String(str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;');
+            }
+
+            // ==================== RENDER FUNCTIONS ====================
+            function renderAll() {
+                renderShift();
+                renderActivities();
+                renderExpenses();
+                renderSummaryAndReport();
+                renderArchive();
+            }
+
+            function renderShift() {
+                var badge = $('shiftStatusBadge');
+                var durText = $('shiftDurationText');
+                var startInp = $('shiftStartInput');
+                var finishInp = $('shiftFinishInput');
+                var dayOffBtn = $('dayOffBtn');
+                var overnightBtn = $('overnightBtn');
+                var kmInp = $('dailyKmInput');
+                var fuelPreview = $('fuelPreviewText');
+                var noteInp = $('dailyNoteInput');
+
+                if (badge) {
+                    badge.className = 'badge';
+                    if (state.shift.status === 'active') {
+                        badge.textContent = '✨ Триває';
+                        badge.classList.add('active');
+                    } else if (state.shift.status === 'finished') {
+                        badge.textContent = '🏁 Завершено';
+                        badge.classList.add('done');
+                    } else {
+                        badge.textContent = '💤 Не розпочато';
+                    }
+                }
+
+                if (durText) {
+                    durText.textContent = formatDuration(getDurationMinutes());
+                }
+
+                if (startInp && document.activeElement !== startInp) {
+                    startInp.value = state.shift.startTime || '';
+                }
+                if (finishInp && document.activeElement !== finishInp) {
+                    finishInp.value = state.shift.finishTime || '';
+                }
+                if (kmInp && document.activeElement !== kmInp) {
+                    kmInp.value = state.dailyKm > 0 ? state.dailyKm : '';
+                }
+                if (noteInp && document.activeElement !== noteInp) {
+                    noteInp.value = state.dailyNote || '';
+                }
+
+                if (dayOffBtn) {
+                    dayOffBtn.classList.toggle('active-dayoff', state.isDayOff);
+                    dayOffBtn.textContent = state.isDayOff ? '✅ Вихідний (0 грн)' : '🏖️ Вихідний (0 грн)';
+                }
+                if (overnightBtn) {
+                    overnightBtn.classList.toggle('active-overnight', state.isOvernight);
+                    overnightBtn.textContent = state.isOvernight
+                        ? '✅ Ночівля (+' + formatMoney(state.settings.overnightRate) + ' грн)'
+                        : '🧳 Ночівля / Відрядження';
+                }
+                if (fuelPreview) {
+                    fuelPreview.textContent = formatMoney(getFuelCost()) + ' грн (' + formatMoney(state.settings.fuelRatePerKm) + ' грн/км)';
+                }
+            }
+
+            function renderActivities() {
+                var badge = $('activitiesCountBadge');
+                var list = $('activitiesList');
+                if (badge) badge.textContent = String(state.activities.length);
+                if (!list) return;
+
+                if (state.activities.length === 0) {
+                    list.innerHTML = '<div class="empty-state">Натисніть на картку вище, щоб відмітити активність ✨</div>';
+                    return;
+                }
+
+                list.innerHTML = state.activities.map(function (item) {
+                    return (
+                        '<div class="list-item">' +
+                            '<div class="list-item-main">' +
+                                '<span style="font-size:18px;">' + escapeHtml(item.icon) + '</span>' +
+                                '<div>' +
+                                    '<div class="list-item-text">' + escapeHtml(item.label) + '</div>' +
+                                    '<div class="list-item-sub">⏰ ' + escapeHtml(item.time) + '</div>' +
+                                '</div>' +
+                            '</div>' +
+                            '<button type="button" class="del-btn" data-del-activity="' + escapeHtml(item.id) + '" aria-label="Видалити">×</button>' +
+                        '</div>'
+                    );
+                }).join('');
+            }
+
+            function renderExpenses() {
+                var badge = $('expensesTotalBadge');
+                var list = $('expensesList');
+                if (badge) badge.textContent = formatMoney(getExpensesTotal()) + ' грн';
+                if (!list) return;
+
+                if (state.expenses.length === 0) {
+                    list.innerHTML = '<div class="empty-state">Поки немає витрат за сьогодні 👛</div>';
+                    return;
+                }
+
+                list.innerHTML = state.expenses.map(function (item) {
+                    var icon = CATEGORY_ICONS[item.category] || '✨';
+                    var sub = item.comment ? (item.category + ' • ' + item.comment) : item.category;
+                    return (
+                        '<div class="list-item">' +
+                            '<div class="list-item-main">' +
+                                '<span style="font-size:18px;">' + icon + '</span>' +
+                                '<div>' +
+                                    '<div class="list-item-text">' + formatMoney(item.amount) + ' грн</div>' +
+                                    '<div class="list-item-sub">' + escapeHtml(sub) + '</div>' +
+                                '</div>' +
+                            '</div>' +
+                            '<button type="button" class="del-btn" data-del-expense="' + escapeHtml(item.id) + '" aria-label="Видалити">×</button>' +
+                        '</div>'
+                    );
+                }).join('');
+            }
+
+            function buildReportText() {
+                var lines = [];
+                lines.push('✨ Звіт дня (' + getFormattedDate() + ') 🌸');
+                lines.push('');
+
+                if (state.isDayOff) {
+                    lines.push('🏖️ Статус: Вихідний (не оплачується)');
+                } else if (state.shift.startTime) {
+                    lines.push('⏰ Робочий день:');
+                    lines.push('• Початок: ' + state.shift.startTime);
+                    if (state.shift.finishTime) {
+                        lines.push('• Завершення: ' + state.shift.finishTime);
+                    }
+                    lines.push('• Тривалість: ' + formatDuration(getDurationMinutes()));
+                    lines.push('• Оплата часу (' + formatMoney(state.settings.hourlyRate) + ' грн/год): ' + formatMoney(getWorkCost()) + ' грн');
+                } else {
+                    lines.push('⏰ Робочий день: не розпочато');
+                }
+
+                if (state.dailyKm > 0) {
+                    lines.push('');
+                    lines.push('⛽ Бензин (' + formatMoney(state.dailyKm) + ' км × ' + formatMoney(state.settings.fuelRatePerKm) + ' грн): ' + formatMoney(getFuelCost()) + ' грн');
+                }
+
+                if (state.isOvernight) {
+                    lines.push('');
+                    lines.push('🧳 Ночівля / Відрядження: ' + formatMoney(getOvernightCost()) + ' грн');
+                }
+
+                lines.push('');
+                lines.push('🦄 Куди їздили / Активності:');
+                if (state.activities.length === 0) {
+                    lines.push('• Без відміток');
+                } else {
+                    state.activities.forEach(function (a) {
+                        lines.push(a.icon + ' ' + a.label + ' (' + a.time + ')');
+                    });
+                }
+
+                if (state.dailyNote && state.dailyNote.trim()) {
+                    lines.push('');
+                    lines.push('📝 Нотатка: ' + state.dailyNote.trim());
+                }
+
+                lines.push('');
+                lines.push('👛 Витрати:');
+                if (state.expenses.length === 0) {
+                    lines.push('• Без витрат');
+                } else {
+                    state.expenses.forEach(function (e) {
+                        var icon = CATEGORY_ICONS[e.category] || '✨';
+                        var desc = e.comment ? ' — ' + e.comment : '';
+                        lines.push(icon + ' ' + e.category + ': ' + formatMoney(e.amount) + ' грн' + desc);
+                    });
+                    lines.push('Разом витрат: ' + formatMoney(getExpensesTotal()) + ' грн');
+                }
+
+                lines.push('');
+                lines.push('💖 Разом до оплати: ' + formatMoney(getGrandTotal()) + ' грн');
+                lines.push('Гарного вечора! 🎀✨');
+
+                return lines.join('\n');
+            }
+
+            function renderSummaryAndReport() {
+                if ($('sumWorkText')) {
+                    $('sumWorkText').textContent = state.isDayOff
+                        ? '0 грн (вихідний)'
+                        : formatMoney(getWorkCost()) + ' грн';
+                }
+                if ($('sumFuelText')) $('sumFuelText').textContent = formatMoney(getFuelCost()) + ' грн';
+                if ($('sumOvernightText')) $('sumOvernightText').textContent = formatMoney(getOvernightCost()) + ' грн';
+                if ($('sumExpensesText')) $('sumExpensesText').textContent = formatMoney(getExpensesTotal()) + ' грн';
+                if ($('sumGrandTotalText')) $('sumGrandTotalText').textContent = formatMoney(getGrandTotal()) + ' грн';
+                if ($('reportPreview')) $('reportPreview').textContent = buildReportText();
+            }
+
+            function renderArchive() {
+                var badge = $('archiveCountBadge');
+                var list = $('archiveList');
+                if (badge) badge.textContent = String(state.archive.length);
+                if (!list) return;
+
+                if (state.archive.length === 0) {
+                    list.innerHTML = '<div class="empty-state">Архів поки порожній. Збережіть завершений день у вкладці «Звіт» 📦</div>';
+                    return;
+                }
+
+                list.innerHTML = state.archive.map(function (entry) {
+                    var statusLine = entry.isDayOff
+                        ? '🏖️ Вихідний (0 грн)'
+                        : ('⏰ ' + (entry.startTime || '--:--') + ' – ' + (entry.finishTime || '--:--') + ' (' + escapeHtml(entry.duration) + ')');
+                    return (
+                        '<div class="archive-card">' +
+                            '<div class="archive-head">' +
+                                '<span class="archive-date">📅 ' + escapeHtml(entry.date) + '</span>' +
+                                '<button type="button" class="del-btn" data-del-archive="' + escapeHtml(entry.id) + '" aria-label="Видалити">×</button>' +
+                            '</div>' +
+                            '<div class="archive-meta">' +
+                                statusLine + '<br>' +
+                                '🦄 Активностей: ' + entry.activitiesCount + ' • 👛 Витрат: ' + formatMoney(entry.expensesTotal) + ' грн' +
+                                (entry.dailyKm > 0 ? ' • ⛽ ' + formatMoney(entry.dailyKm) + ' км' : '') +
+                                (entry.isOvernight ? ' • 🧳 Ночівля' : '') +
+                            '</div>' +
+                            '<div class="archive-total" style="margin-top:6px;">💖 Разом: ' + formatMoney(entry.grandTotal) + ' грн</div>' +
+                        '</div>'
+                    );
+                }).join('');
+            }
+
+            // ==================== MODAL HELPERS ====================
+            function openSettings() {
+                $('settingHourlyRate').value = state.settings.hourlyRate;
+                $('settingFuelRate').value = state.settings.fuelRatePerKm;
+                $('settingOvernightRate').value = state.settings.overnightRate;
+                $('settingsModal').classList.add('open');
+            }
+
+            function closeSettings() {
+                $('settingsModal').classList.remove('open');
+            }
+
+            // ==================== COPY HELPER ====================
+            function copyTextFallback(text) {
+                var ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.focus();
+                ta.select();
+                var ok = false;
+                try {
+                    ok = document.execCommand('copy');
+                } catch (e) {
+                    ok = false;
+                }
+                document.body.removeChild(ta);
+                return ok;
+            }
+
+            // ==================== INIT & EVENT LISTENERS ====================
+            function init() {
+                if ($('headerDate')) $('headerDate').textContent = getFormattedDate();
+                createBackgroundStars();
+                renderAll();
+
+                // Live timer refresh every 15 seconds
+                if (timerInterval) clearInterval(timerInterval);
+                timerInterval = setInterval(function () {
+                    if (state.shift.status === 'active') {
+                        renderShift();
+                        renderSummaryAndReport();
+                    }
+                }, 15000);
+
+                // Settings Modal
+                $('openSettingsBtn').addEventListener('click', function (e) {
+                    triggerSparkles(e);
+                    openSettings();
+                });
+
+                $('closeSettingsBtn').addEventListener('click', closeSettings);
+
+                $('settingsModal').addEventListener('click', function (e) {
+                    if (e.target === $('settingsModal')) closeSettings();
+                });
+
+                $('saveSettingsBtn').addEventListener('click', function (e) {
+                    var hr = parseFloat($('settingHourlyRate').value);
+                    var fr = parseFloat($('settingFuelRate').value);
+                    var ov = parseFloat($('settingOvernightRate').value);
+                    state.settings.hourlyRate = isNaN(hr) || hr < 0 ? 0 : hr;
+                    state.settings.fuelRatePerKm = isNaN(fr) || fr < 0 ? 0 : fr;
+                    state.settings.overnightRate = isNaN(ov) || ov < 0 ? 0 : ov;
+                    saveState();
+                    closeSettings();
+                    renderAll();
+                    triggerSparkles(e);
+                    showToast('⚙️ Тарифи збережено!');
+                });
+
+                // Start / Finish Day
+                $('startDayBtn').addEventListener('click', function (e) {
+                    state.shift.startTime = getNowHHMM();
+                    state.shift.finishTime = '';
+                    state.shift.status = 'active';
+                    saveState();
+                    renderAll();
+                    triggerSparkles(e);
+                    showToast('▶️ Робочий день розпочато!');
+                });
+
+                $('finishDayBtn').addEventListener('click', function (e) {
+                    if (!state.shift.startTime) {
+                        state.shift.startTime = getNowHHMM();
+                    }
+                    state.shift.finishTime = getNowHHMM();
+                    state.shift.status = 'finished';
+                    saveState();
+                    renderAll();
+                    triggerSparkles(e);
+                    showToast('🏁 Робочий день завершено!');
+                });
+
+                // Manual Time Inputs
+                $('shiftStartInput').addEventListener('change', function () {
+                    state.shift.startTime = this.value;
+                    if (state.shift.startTime && state.shift.finishTime) {
+                        state.shift.status = 'finished';
+                    } else if (state.shift.startTime) {
+                        state.shift.status = 'active';
+                    } else {
+                        state.shift.status = 'idle';
+                    }
+                    saveState();
+                    renderAll();
+                });
+
+                $('shiftFinishInput').addEventListener('change', function () {
+                    state.shift.finishTime = this.value;
+                    if (state.shift.finishTime) {
+                        state.shift.status = 'finished';
+                    } else if (state.shift.startTime) {
+                        state.shift.status = 'active';
+                    }
+                    saveState();
+                    renderAll();
+                });
+
+                // Day Off & Overnight Toggles
+                $('dayOffBtn').addEventListener('click', function (e) {
+                    state.isDayOff = !state.isDayOff;
+                    saveState();
+                    renderAll();
+                    triggerSparkles(e);
+                    showToast(state.isDayOff ? '🏖️ Вихідний (0 грн)' : '✨ Звичайний робочий день');
+                });
+
+                $('overnightBtn').addEventListener('click', function (e) {
+                    state.isOvernight = !state.isOvernight;
+                    saveState();
+                    renderAll();
+                    triggerSparkles(e);
+                    showToast(state.isOvernight ? '🧳 Додано ночівлю / відрядження' : 'Ночівлю скасовано');
+                });
+
+                // Mileage / Fuel Input
+                $('dailyKmInput').addEventListener('input', function () {
+                    var val = parseFloat(this.value);
+                    state.dailyKm = isNaN(val) || val < 0 ? 0 : val;
+                    saveState();
+                    renderShift();
+                    renderSummaryAndReport();
+                });
+
+                // Daily Note
+                $('dailyNoteInput').addEventListener('input', function () {
+                    state.dailyNote = this.value;
+                    saveState();
+                    renderSummaryAndReport();
+                });
+
+                // Destination Cards
+                $('destGrid').addEventListener('click', function (e) {
+                    var btn = e.target.closest('.dest-card');
+                    if (!btn) return;
+                    state.activities.unshift({
+                        id: String(Date.now()) + '_' + Math.random().toString(36).slice(2, 6),
+                        icon: btn.getAttribute('data-icon') || '✨',
+                        label: btn.getAttribute('data-label') || 'Активність',
+                        time: getNowHHMM()
+                    });
+                    saveState();
+                    renderActivities();
+                    renderSummaryAndReport();
+                    triggerSparkles(e);
+                    showToast('✨ Відмічено: ' + btn.getAttribute('data-label'));
+                });
+
+                // Delete Activity
+                $('activitiesList').addEventListener('click', function (e) {
+                    var btn = e.target.closest('[data-del-activity]');
+                    if (!btn) return;
+                    var id = btn.getAttribute('data-del-activity');
+                    state.activities = state.activities.filter(function (a) { return a.id !== id; });
+                    saveState();
+                    renderActivities();
+                    renderSummaryAndReport();
+                    showToast('Видалено відмітку');
+                });
+
+                // Add Expense
+                $('addExpenseBtn').addEventListener('click', function (e) {
+                    var amountVal = parseFloat($('expenseAmountInput').value);
+                    if (isNaN(amountVal) || amountVal <= 0) {
+                        showToast('⚠️ Введіть суму більше 0');
+                        $('expenseAmountInput').focus();
+                        return;
+                    }
+                    var category = $('expenseCategorySelect').value || 'Інше';
+                    var comment = ($('expenseCommentInput').value || '').trim();
+                    state.expenses.unshift({
+                        id: String(Date.now()) + '_' + Math.random().toString(36).slice(2, 6),
+                        amount: amountVal,
+                        category: category,
+                        comment: comment
+                    });
+                    $('expenseAmountInput').value = '';
+                    $('expenseCommentInput').value = '';
+                    saveState();
+                    renderExpenses();
+                    renderSummaryAndReport();
+                    triggerSparkles(e);
+                    showToast('👛 Витрату додано!');
+                });
+
+                // Delete Expense
+                $('expensesList').addEventListener('click', function (e) {
+                    var btn = e.target.closest('[data-del-expense]');
+                    if (!btn) return;
+                    var id = btn.getAttribute('data-del-expense');
+                    state.expenses = state.expenses.filter(function (x) { return x.id !== id; });
+                    saveState();
+                    renderExpenses();
+                    renderSummaryAndReport();
+                    showToast('Витрату видалено');
+                });
+
+                // Copy Report
+                $('copyReportBtn').addEventListener('click', function (e) {
+                    var text = buildReportText();
+                    triggerSparkles(e);
+                    if (copyTextFallback(text)) {
+                        showToast('📋 Звіт скопійовано!');
+                    } else {
+                        showToast('⚠️ Не вдалося скопіювати автоматично');
+                    }
+                });
+
+                // Archive Day
+                $('archiveDayBtn').addEventListener('click', function (e) {
+                    var entry = {
+                        id: String(Date.now()),
+                        date: getFormattedDate(),
+                        startTime: state.shift.startTime,
+                        finishTime: state.shift.finishTime,
+                        duration: formatDuration(getDurationMinutes()),
+                        isDayOff: state.isDayOff,
+                        isOvernight: state.isOvernight,
+                        dailyKm: state.dailyKm,
+                        activitiesCount: state.activities.length,
+                        expensesTotal: getExpensesTotal(),
+                        grandTotal: getGrandTotal()
+                    };
+                    state.archive.unshift(entry);
+                    state.shift = { status: 'idle', startTime: '', finishTime: '' };
+                    state.isDayOff = false;
+                    state.isOvernight = false;
+                    state.dailyKm = 0;
+                    state.dailyNote = '';
+                    state.activities = [];
+                    state.expenses = [];
+                    saveState();
+                    renderAll();
+                    triggerSparkles(e);
+                    showToast('📦 День збережено в Архів!');
+                });
+
+                // Delete Archive Entry
+                $('archiveList').addEventListener('click', function (e) {
+                    var btn = e.target.closest('[data-del-archive]');
+                    if (!btn) return;
+                    var id = btn.getAttribute('data-del-archive');
+                    state.archive = state.archive.filter(function (x) { return x.id !== id; });
+                    saveState();
+                    renderArchive();
+                    showToast('Запис видалено з Архіву');
+                });
+
+                // Bottom Navigation Tabs
+                var navButtons = document.querySelectorAll('.nav-btn');
+                navButtons.forEach(function (btn) {
+                    btn.addEventListener('click', function () {
+                        var targetId = btn.getAttribute('data-tab');
+                        navButtons.forEach(function (b) { b.classList.remove('active'); });
+                        btn.classList.add('active');
+                        document.querySelectorAll('.tab-panel').forEach(function (panel) {
+                            panel.classList.toggle('active', panel.id === targetId);
+                        });
+                        renderSummaryAndReport();
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                    });
+                });
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', init);
+            } else {
+                init();
+            }
+        })();
+    </script>
+</body>
+</html>
