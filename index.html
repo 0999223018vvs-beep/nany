@@ -31,6 +31,18 @@ const firebaseConfig = {
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
 const analytics = getAnalytics(app);
+    import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+const db = getFirestore(app);
+const docRef = doc(db, "nany", "Name");
+
+getDoc(docRef).then((snap) => {
+  if (snap.exists()) {
+    document.body.innerHTML += `<p>${snap.data().Name}</p>`;
+
+  }
+});
+    
   </script>
   <script type="module">
   // Import the functions you need from the SDKs you need
