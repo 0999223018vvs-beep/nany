@@ -44,8 +44,18 @@
             gap: 10px;
         }
         .header { padding: 14px 16px; }
+        .header-actions { display: flex; flex: 0 0 auto; align-items: center; gap: 8px; }
         h1 { margin: 0; color: var(--purple); font-size: 18px; }
         .date, .hint, .sub { color: #db2777; font-size: 12px; font-weight: 700; }
+        .donate-btn {
+            display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: 5px;
+            padding: 0 11px; border: 0; border-radius: 15px;
+            background: linear-gradient(135deg, #ec4899, #a855f7); color: #fff;
+            font-size: 12px; font-weight: 900; text-decoration: none;
+            box-shadow: 0 5px 13px #ec489944; transition: transform .15s ease, box-shadow .15s ease;
+        }
+        .donate-btn:hover { transform: translateY(-1px); box-shadow: 0 7px 16px #ec489955; }
+        .donate-btn:active { transform: scale(.96); }
         .icon-btn {
             width: 44px; height: 44px; border: 2px solid var(--border);
             border-radius: 50%; background: var(--lilac); color: var(--purple); font-size: 20px;
@@ -160,13 +170,22 @@
             transition: transform .2s ease;
         }
         .toast.show { transform: translate(-50%, 0); }
+        @media (min-width: 361px) and (max-width: 420px) {
+            h1 { font-size: 16px; }
+            .header-actions { gap: 6px; }
+            .donate-btn { padding: 0 9px; font-size: 11px; }
+        }
         @media (max-width: 360px) {
             .card, .header { padding: 12px; }
             .btn { padding: 9px 7px; font-size: 12px; }
             .duration strong { font-size: 16px; }
             .header { min-width: 0; gap: 6px; }
             .header > div { min-width: 0; }
+            .header-actions { gap: 5px; }
+            .donate-btn { flex: 0 0 44px; width: 44px; padding: 0; }
+            .donate-label { display: none; }
             .icon-btn { flex: 0 0 44px; }
+            h1 { font-size: 15px; }
             .grid-2, .buttons, .destinations { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .dest { min-width: 0; padding: 8px 5px; overflow-wrap: anywhere; font-size: 12px; }
             .fuel-row { min-width: 0; }
@@ -195,7 +214,10 @@
     <div class="app">
         <header class="header">
             <div><h1>🦄 Няня Помічниця ✨</h1><div class="date" id="todayDate"></div></div>
-            <button class="icon-btn" id="settingsOpen" type="button" aria-label="Налаштування тарифів">⚙️</button>
+            <div class="header-actions">
+                <a class="donate-btn" href="https://send.monobank.ua/jar/3RiD2bggeE" target="_blank" rel="noopener noreferrer" aria-label="Підтримати донатом у Monobank"><span aria-hidden="true">💖</span><span class="donate-label">Донат</span></a>
+                <button class="icon-btn" id="settingsOpen" type="button" aria-label="Налаштування тарифів">⚙️</button>
+            </div>
         </header>
 
         <main>
