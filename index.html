@@ -1,76 +1,42 @@
 <!DOCTYPE html>
 <html>
 <head>
+<!DOCTYPE html>
+<html>
+<head>
   <style>
-  body {
-    font-family: sans-serif;
-    padding: 20px;
-  }
-    </style>
+    body {
+      font-family: sans-serif;
+      padding: 20px;
+    }
+  </style>
+</head>
 <body>
   <h1>Додаток працює</h1>
-  <script>
-    // Import the functions you need from the SDKs you need
-import { initializeApp } from "firebase/app";
-import { getAnalytics } from "firebase/analytics";
-// TODO: Add SDKs for Firebase products that you want to use
-// https://firebase.google.com/docs/web/setup#available-libraries
-
-// Your web app's Firebase configuration
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
-const firebaseConfig = {
-  apiKey: "AIzaSyB54rgVoAblSni_5BQknvkqDhO4BSQZRkM",
-  authDomain: "nany-d8dc3.firebaseapp.com",
-  projectId: "nany-d8dc3",
-  storageBucket: "nany-d8dc3.firebasestorage.app",
-  messagingSenderId: "890799262043",
-  appId: "1:890799262043:web:c5cabe9748c95fe4d4b27e",
-  measurementId: "G-9Z3R2GLC4V"
-};
-
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
-const analytics = getAnalytics(app);
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
     import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
-const db = getFirestore(app);
-const docRef = doc(db, "nany", "Name");
+    const firebaseConfig = {
+      apiKey: "AIzaSyB54rgVoAblSni_5BQknvkqDh04BSQZRkM",
+      authDomain: "nany-d8dc3.firebaseapp.com",
+      projectId: "nany-d8dc3",
+      storageBucket: "nany-d8dc3.firebasestorage.app",
+      messagingSenderId: "890799262043",
+      appId: "1:890799262043:web:c5cabe9748c95fe4d4b27e"
+    };
 
-getDoc(docRef).then((snap) => {
-  if (snap.exists()) {
-    document.body.innerHTML += `<p>${snap.data().Name}</p>`;
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
 
-  }
-});
-    
+    async function showName() {
+      const docRef = doc(db, "nany", "Name");
+      const snap = await getDoc(docRef);
+      if (snap.exists()) {
+        document.body.innerHTML += `<p>${snap.data().Name}</p>`;
+      }
+    }
+    showName();
   </script>
-  <script type="module">
-  // Import the functions you need from the SDKs you need
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-  import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
-  // TODO: Add SDKs for Firebase products that you want to use
-  // https://firebase.google.com/docs/web/setup#available-libraries
-
-  // Your web app's Firebase configuration
-  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
-  const firebaseConfig = {
-    apiKey: "AIzaSyB54rgVoAblSni_5BQknvkqDhO4BSQZRkM",
-    authDomain: "nany-d8dc3.firebaseapp.com",
-    projectId: "nany-d8dc3",
-    storageBucket: "nany-d8dc3.firebasestorage.app",
-    messagingSenderId: "890799262043",
-    appId: "1:890799262043:web:c5cabe9748c95fe4d4b27e",
-    measurementId: "G-9Z3R2GLC4V"
-  };
-
-  // Initialize Firebase
-  const app = initializeApp(firebaseConfig);
-  const analytics = getAnalytics(app);
-  </script>
-<div style="margin-top: 20px;">
-  <h2>Іріска</h2>
-  <p>Няня</p>
-</div>
-  
 </body>
 </html>
