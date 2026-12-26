@@ -145,6 +145,14 @@
         .rate-unit { position: absolute; top: 50%; right: 10px; transform: translateY(-50%); color: #9b78ab; font-size: 10px; font-weight: 800; pointer-events: none; }
         .settings-note { margin: 12px 1px; padding: 10px 11px; border-radius: 14px; background: #f3e8ff; color: var(--purple); font-size: 11px; font-weight: 650; line-height: 1.45; }
         .settings-save { min-height: 48px; }
+        .backup-box { margin: 14px 0; padding: 12px; border: 1.5px dashed #d8b4fe; border-radius: 18px; background: linear-gradient(145deg, #fff, #fdf4ff); }
+        .backup-head { display: flex; align-items: center; gap: 9px; margin-bottom: 10px; }
+        .backup-icon { display: grid; flex: 0 0 34px; width: 34px; height: 34px; place-items: center; border-radius: 12px; background: #fce7f3; font-size: 18px; }
+        .backup-title { color: var(--purple); font-size: 12px; font-weight: 900; }
+        .backup-description { margin-top: 2px; color: #9b78ab; font-size: 10px; line-height: 1.35; }
+        .backup-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+        .backup-button { min-width: 0; min-height: 42px; padding: 8px 5px; font-size: 11px; }
+        .backup-warning { margin: 8px 1px 0; color: #8b5aa8; font-size: 10px; line-height: 1.4; }
         .toast {
             position: fixed; z-index: 10; top: 14px; left: 50%; transform: translate(-50%, -80px);
             padding: 10px 16px; border: 2px solid #f9a8d4; border-radius: 999px;
@@ -177,6 +185,8 @@
             .rate-title { font-size: 11px; }
             .rate-input-wrap input { padding: 8px 49px 8px 9px; font-size: 15px; }
             .rate-unit { right: 7px; font-size: 9px; }
+            .backup-box { padding: 10px; }
+            .backup-button { font-size: 10px; }
         }
         @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
     </style>
@@ -322,6 +332,21 @@
                 </div>
             </div>
             <p class="settings-note">🏖️ У режимі вихідного робочі години не оплачуються. Пальне, ночівля та витрати враховуються окремо.</p>
+            <div class="backup-box">
+                <div class="backup-head">
+                    <span class="backup-icon" aria-hidden="true">🛟</span>
+                    <div>
+                        <div class="backup-title">Резервна копія</div>
+                        <div class="backup-description">Збережіть історію та налаштування в окремий файл.</div>
+                    </div>
+                </div>
+                <div class="backup-actions">
+                    <button class="btn backup-button" id="exportBackup" type="button">⬇️ Зберегти копію</button>
+                    <button class="btn soft backup-button" id="chooseBackup" type="button">📂 Відновити копію</button>
+                </div>
+                <input id="backupFile" type="file" accept=".json,application/json" hidden aria-label="Вибрати файл резервної копії">
+                <p class="backup-warning">Під час відновлення поточні дані буде замінено. Оберіть файл резервної копії Няні Помічниці.</p>
+            </div>
             <button class="btn settings-save" id="saveSettings" type="button" style="width:100%">💖 Зберегти тарифи</button>
         </form>
     </dialog>
@@ -361,8 +386,14 @@
             var toastTimer;
             function el(id) { return document.getElementById(id); }
             function save() {
-                try { localStorage.setItem(storageKey, JSON.stringify(state)); }
-                catch (error) { console.error('Не вдалося зберегти дані:', error); toast('⚠️ Не вдалося зберегти дані'); }
+                try {
+                    localStorage.setItem(storageKey, JSON.stringify(state));
+                    return true;
+                } catch (error) {
+                    console.error('Не вдалося зберегти дані:', error);
+                    toast('⚠️ Не вдалося зберегти дані');
+                    return false;
+                }
             }
             function toast(message) {
                 var node = el('toast');
@@ -497,6 +528,155 @@
                 else state.shift.status = 'idle';
             }
             function makeId() { return String(Date.now()) + '_' + Math.random().toString(36).slice(2, 8); }
+            function isRecord(value) { return value !== null && typeof value === 'object' && !Array.isArray(value); }
+            function isNonNegativeNumber(value) { return typeof value === 'number' && Number.isFinite(value) && value >= 0; }
+            function isText(value, maxLength) { return typeof value === 'string' && value.length <= maxLength; }
+            function isValidTime(value) {
+                if (value === '') return true;
+                var minutes = timeMinutes(value);
+                return minutes !== null && minutes >= 0 && minutes < 1440;
+            }
+            function normalizeBackup(envelope) {
+                if (!isRecord(envelope) || envelope.format !== 'nanny-assistant-backup' || envelope.version !== 1 || !isText(envelope.exportedAt, 40) || !isRecord(envelope.data)) {
+                    throw new Error('Backup format or version is not supported');
+                }
+
+                var data = envelope.data;
+                var settings = data.settings;
+                var shift = data.shift;
+                if (!isRecord(settings) || !isNonNegativeNumber(settings.hourlyRate) ||
+                    !isNonNegativeNumber(settings.hourlyRateTwoChildren) || !isNonNegativeNumber(settings.fuelRatePerKm) ||
+                    !isNonNegativeNumber(settings.overnightRate)) {
+                    throw new Error('Backup contains invalid rates');
+                }
+                if (!isRecord(shift) || !['idle', 'active', 'finished'].includes(shift.status) ||
+                    !isText(shift.startTime, 5) || !isValidTime(shift.startTime) ||
+                    !isText(shift.finishTime, 5) || !isValidTime(shift.finishTime)) {
+                    throw new Error('Backup contains an invalid shift');
+                }
+                if (typeof data.isDayOff !== 'boolean' || typeof data.isOvernight !== 'boolean' ||
+                    !isNonNegativeNumber(data.dailyKm) || !isText(data.dailyNote, 5000) ||
+                    (data.childrenCount !== 1 && data.childrenCount !== 2)) {
+                    throw new Error('Backup contains invalid daily details');
+                }
+                if (!Array.isArray(data.activities) || data.activities.length > 10000 ||
+                    !Array.isArray(data.expenses) || data.expenses.length > 10000 ||
+                    !Array.isArray(data.archive) || data.archive.length > 10000) {
+                    throw new Error('Backup contains invalid lists');
+                }
+
+                var activities = data.activities.map(function (item) {
+                    if (!isRecord(item) || !isText(item.id, 120) || !item.id ||
+                        !isText(item.icon, 20) || !isText(item.label, 200) ||
+                        !isText(item.time, 5) || !isValidTime(item.time) || !item.time) {
+                        throw new Error('Backup contains an invalid activity');
+                    }
+                    return { id: item.id, icon: item.icon, label: item.label, time: item.time };
+                });
+                var expenses = data.expenses.map(function (item) {
+                    if (!isRecord(item) || !isText(item.id, 120) || !item.id ||
+                        !isNonNegativeNumber(item.amount) || item.amount === 0 ||
+                        !Object.prototype.hasOwnProperty.call(icons, item.category) ||
+                        !isText(item.comment, 1000)) {
+                        throw new Error('Backup contains an invalid expense');
+                    }
+                    return { id: item.id, amount: item.amount, category: item.category, comment: item.comment };
+                });
+                var archive = data.archive.map(function (item) {
+                    if (!isRecord(item) || !isText(item.id, 120) || !item.id ||
+                        !isText(item.date, 100) || !isText(item.startTime, 5) || !isValidTime(item.startTime) ||
+                        !isText(item.finishTime, 5) || !isValidTime(item.finishTime) ||
+                        !isText(item.duration, 60) || typeof item.isDayOff !== 'boolean' ||
+                        typeof item.isOvernight !== 'boolean' || !isNonNegativeNumber(item.dailyKm) ||
+                        !Number.isInteger(item.activitiesCount) || item.activitiesCount < 0 ||
+                        !isNonNegativeNumber(item.expensesTotal) || !isNonNegativeNumber(item.grandTotal) ||
+                        (item.childrenCount != null && item.childrenCount !== 1 && item.childrenCount !== 2) ||
+                        (item.hourlyRate != null && !isNonNegativeNumber(item.hourlyRate))) {
+                        throw new Error('Backup contains an invalid archive entry');
+                    }
+                    var entry = {
+                        id: item.id, date: item.date, startTime: item.startTime, finishTime: item.finishTime,
+                        duration: item.duration, isDayOff: item.isDayOff, isOvernight: item.isOvernight,
+                        dailyKm: item.dailyKm, activitiesCount: item.activitiesCount,
+                        expensesTotal: item.expensesTotal, grandTotal: item.grandTotal
+                    };
+                    if (item.childrenCount != null) entry.childrenCount = item.childrenCount;
+                    if (item.hourlyRate != null) entry.hourlyRate = item.hourlyRate;
+                    return entry;
+                });
+
+                return {
+                    settings: {
+                        hourlyRate: settings.hourlyRate,
+                        hourlyRateTwoChildren: settings.hourlyRateTwoChildren,
+                        fuelRatePerKm: settings.fuelRatePerKm,
+                        overnightRate: settings.overnightRate
+                    },
+                    shift: { status: shift.status, startTime: shift.startTime, finishTime: shift.finishTime },
+                    isDayOff: data.isDayOff, isOvernight: data.isOvernight,
+                    dailyKm: data.dailyKm, dailyNote: data.dailyNote, childrenCount: data.childrenCount,
+                    activities: activities, expenses: expenses, archive: archive
+                };
+            }
+            function downloadBackup() {
+                var objectUrl;
+                try {
+                    var envelope = {
+                        format: 'nanny-assistant-backup',
+                        version: 1,
+                        exportedAt: new Date().toISOString(),
+                        data: state
+                    };
+                    objectUrl = URL.createObjectURL(new Blob([JSON.stringify(envelope, null, 2)], { type: 'application/json' }));
+                    var link = document.createElement('a');
+                    link.href = objectUrl;
+                    link.download = 'nanny-assistant-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+                    document.body.appendChild(link);
+                    link.click();
+                    link.remove();
+                    setTimeout(function () { URL.revokeObjectURL(objectUrl); }, 1000);
+                    toast('📥 Резервну копію завантажено');
+                } catch (error) {
+                    if (objectUrl) URL.revokeObjectURL(objectUrl);
+                    console.error('Не вдалося створити резервну копію:', error);
+                    toast('⚠️ Не вдалося створити резервну копію');
+                }
+            }
+            function restoreBackup(file) {
+                if (!file) return;
+                if (file.size > 10 * 1024 * 1024) {
+                    toast('⚠️ Файл завеликий (максимум 10 МБ)');
+                    return;
+                }
+                var reader = new FileReader();
+                reader.onerror = function () {
+                    console.error('Не вдалося прочитати файл резервної копії:', reader.error);
+                    toast('⚠️ Не вдалося прочитати файл');
+                };
+                reader.onload = function () {
+                    var restored;
+                    try {
+                        restored = normalizeBackup(JSON.parse(String(reader.result)));
+                    } catch (error) {
+                        console.error('Файл резервної копії не пройшов перевірку:', error);
+                        toast('⚠️ Файл пошкоджено або його формат не підтримується');
+                        return;
+                    }
+                    if (!window.confirm('Відновити дані з резервної копії? Поточні дані на цьому пристрої буде замінено.')) return;
+
+                    var previousState = state;
+                    state = restored;
+                    if (!save()) {
+                        state = previousState;
+                        render();
+                        return;
+                    }
+                    render();
+                    el('settingsDialog').close();
+                    toast('✅ Резервну копію відновлено');
+                };
+                reader.readAsText(file);
+            }
 
             el('settingsOpen').addEventListener('click', function () {
                 el('hourlyRate').value = state.settings.hourlyRate;
@@ -504,6 +684,13 @@
                 el('fuelRate').value = state.settings.fuelRatePerKm;
                 el('overnightRate').value = state.settings.overnightRate;
                 el('settingsDialog').showModal();
+            });
+            el('exportBackup').addEventListener('click', downloadBackup);
+            el('chooseBackup').addEventListener('click', function () { el('backupFile').click(); });
+            el('backupFile').addEventListener('change', function () {
+                var file = this.files && this.files[0];
+                this.value = '';
+                restoreBackup(file);
             });
             el('saveSettings').addEventListener('click', function () {
                 state.settings.hourlyRate = Math.max(0, Number(el('hourlyRate').value) || 0);
