@@ -77,11 +77,29 @@
         .child-picker { margin: 0 0 12px; padding: 12px; border: 2px solid var(--border); border-radius: 18px; background: linear-gradient(145deg, #fff, #fdf4ff); }
         .child-picker-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 9px; font-size: 13px; font-weight: 800; color: var(--purple); }
         .child-picker-head .hint { text-align: right; }
+        .child-picker-help { margin-top: 7px; color: #8b5aa8; font-size: 10px; line-height: 1.4; }
         .child-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
         .child-option { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 42px; padding: 8px; border: 2px solid var(--border); border-radius: 14px; background: white; color: var(--purple); font-size: 13px; font-weight: 800; transition: border-color .15s ease, background .15s ease, transform .15s ease; }
         .child-option[aria-pressed="true"] { border-color: #ec4899; background: linear-gradient(135deg, #f3e8ff, #fce7f3); color: #9333ea; box-shadow: 0 4px 12px #ec489933; }
         .child-option:active { transform: scale(.97); }
         .child-option span { font-size: 19px; }
+        .child-timeline { margin-top: 10px; padding: 10px; border-radius: 14px; background: #fdf4ff; }
+        .child-timeline[hidden] { display: none; }
+        .timeline-title { margin-bottom: 7px; color: var(--purple); font-size: 11px; font-weight: 900; }
+        .timeline-entry { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 0; border-top: 1px solid #e9d5ff; font-size: 11px; }
+        .timeline-entry:first-of-type { border-top: 0; }
+        .timeline-entry-main { min-width: 0; flex: 1; }
+        .timeline-entry.change-entry { display: grid; grid-template-columns: minmax(0, 1fr) auto; justify-content: initial; }
+        .timeline-entry-controls { display: flex; gap: 5px; }
+        .change-entry .timeline-remove { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+        .timeline-entry-label { color: var(--purple); font-weight: 800; }
+        .timeline-entry-meta { display: block; margin-top: 2px; color: #db2777; font-size: 10px; font-weight: 700; }
+        .timeline-time { flex: 0 0 88px; width: 88px; min-height: 36px; padding: 5px; font-size: 12px; }
+        .timeline-count { flex: 0 0 92px; width: 92px; min-height: 36px; padding: 5px; font-size: 11px; }
+        .timeline-remove { flex: 0 0 28px; width: 28px; height: 28px; font-size: 15px; }
+        .timeline-add { margin-top: 8px; padding-top: 8px; border-top: 1px solid #e9d5ff; }
+        .timeline-add-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-bottom: 7px; }
+        .timeline-add .btn { width: 100%; min-height: 38px; padding: 7px; font-size: 11px; }
         .grid-2, .buttons, .destinations { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
         .field { min-width: 0; margin-bottom: 12px; }
         label { display: block; margin: 0 0 5px 4px; color: var(--purple); font-size: 11px; font-weight: 800; }
@@ -188,6 +206,9 @@
             h1 { font-size: 15px; }
             .grid-2, .buttons, .destinations { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .dest { min-width: 0; padding: 8px 5px; overflow-wrap: anywhere; font-size: 12px; }
+            .timeline-entry { gap: 5px; }
+            .timeline-time { flex-basis: 78px; width: 78px; }
+            .timeline-count { flex-basis: 78px; width: 78px; }
             .fuel-row { min-width: 0; }
             .fuel-row > div:first-child { min-width: 0; overflow-wrap: anywhere; }
             .fuel-row .field { flex: 0 0 90px; width: 90px; }
@@ -231,6 +252,8 @@
                             <button class="child-option" type="button" data-child-count="1" aria-pressed="true"><span>👧</span>1 дитина</button>
                             <button class="child-option" type="button" data-child-count="2" aria-pressed="false"><span>👧👦</span>2 дітей</button>
                         </div>
+                        <div class="child-picker-help">Змінюйте кількість дітей за фактом: час перемикання запишеться автоматично. Якщо забули — додайте зміну вручну й вкажіть час.</div>
+                        <div class="child-timeline" id="childTimeline" hidden></div>
                     </div>
                     <div class="buttons btn-row">
                         <button class="btn" id="startDay" type="button">▶️ Старт дня</button>
@@ -380,6 +403,7 @@
                 settings: { hourlyRate: 200, hourlyRateTwoChildren: 300, fuelRatePerKm: 5, overnightRate: 1000 },
                 shift: { status: 'idle', startTime: '', finishTime: '' },
                 isDayOff: false, isOvernight: false, dailyKm: 0, dailyNote: '', childrenCount: 1,
+                childrenCountAtStart: 1, childChanges: [],
                 activities: [], expenses: [], archive: []
             };
             function loadState() {
@@ -392,6 +416,13 @@
                         dailyKm: Number(parsed.dailyKm) || 0,
                         dailyNote: typeof parsed.dailyNote === 'string' ? parsed.dailyNote : '',
                         childrenCount: parsed.childrenCount === 2 ? 2 : 1,
+                        childrenCountAtStart: parsed.childrenCountAtStart === 2 ? 2 : parsed.childrenCount === 2 ? 2 : 1,
+                        childChanges: Array.isArray(parsed.childChanges) ? parsed.childChanges.filter(function (item) {
+                            return item && typeof item.id === 'string' && /^\d{2}:\d{2}$/.test(item.time || '') &&
+                                isValidTime(item.time) && (item.childrenCount === 1 || item.childrenCount === 2);
+                        }).map(function (item) {
+                            return { id: item.id, time: item.time, childrenCount: item.childrenCount };
+                        }) : [],
                         activities: Array.isArray(parsed.activities) ? parsed.activities : [],
                         expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
                         archive: Array.isArray(parsed.archive) ? parsed.archive : []
@@ -447,11 +478,70 @@
                 return Math.floor(minutes / 60) + ' год ' + String(minutes % 60).padStart(2, '0') + ' хв';
             }
             function workCost() {
-                return state.isDayOff ? 0 : durationMinutes() / 60 * hourlyRate();
+                return state.isDayOff ? 0 : getWorkSegments().reduce(function (sum, segment) {
+                    return sum + segment.amount;
+                }, 0);
             }
             function hourlyRate() {
                 return Number(state.childrenCount === 2 ? state.settings.hourlyRateTwoChildren : state.settings.hourlyRate) || 0;
             }
+            function rateForChildren(childrenCount) {
+                return Number(childrenCount === 2 ? state.settings.hourlyRateTwoChildren : state.settings.hourlyRate) || 0;
+            }
+            function formatClockOffset(minutes) {
+                var clockMinutes = minutes % 1440;
+                return String(Math.floor(clockMinutes / 60)).padStart(2, '0') + ':' +
+                    String(clockMinutes % 60).padStart(2, '0');
+            }
+            function getWorkSegments() {
+                var start = timeMinutes(state.shift.startTime);
+                var totalMinutes = durationMinutes();
+                if (start === null || totalMinutes <= 0) return [];
+
+                var changes = state.childChanges.map(function (change, index) {
+                    var offset = timeMinutes(change.time) - start;
+                    if (offset < 0) offset += 1440;
+                    return { offset: offset, index: index, childrenCount: change.childrenCount };
+                }).filter(function (change) {
+                    return change.offset > 0 && change.offset < totalMinutes;
+                }).sort(function (a, b) {
+                    return a.offset - b.offset || a.index - b.index;
+                });
+
+                var segments = [];
+                var segmentStart = 0;
+                var childrenCount = state.childrenCountAtStart;
+                changes.forEach(function (change) {
+                    if (change.offset > segmentStart) {
+                        var minutes = change.offset - segmentStart;
+                        var rate = rateForChildren(childrenCount);
+                        segments.push({
+                            childrenCount: childrenCount,
+                            startTime: formatClockOffset(start + segmentStart),
+                            finishTime: formatClockOffset(start + change.offset),
+                            minutes: minutes,
+                            hourlyRate: rate,
+                            amount: minutes / 60 * rate
+                        });
+                    }
+                    segmentStart = change.offset;
+                    childrenCount = change.childrenCount;
+                });
+                if (totalMinutes > segmentStart) {
+                    var finalMinutes = totalMinutes - segmentStart;
+                    var finalRate = rateForChildren(childrenCount);
+                    segments.push({
+                        childrenCount: childrenCount,
+                        startTime: formatClockOffset(start + segmentStart),
+                        finishTime: formatClockOffset(start + totalMinutes),
+                        minutes: finalMinutes,
+                        hourlyRate: finalRate,
+                        amount: finalMinutes / 60 * finalRate
+                    });
+                }
+                return segments;
+            }
+            function childrenLabel(count) { return count === 1 ? '1 дитина' : '2 дітей'; }
             function fuelCost() { return (Number(state.dailyKm) || 0) * (Number(state.settings.fuelRatePerKm) || 0); }
             function overnightCost() { return state.isOvernight ? Number(state.settings.overnightRate) || 0 : 0; }
             function expenseCost() {
@@ -470,8 +560,16 @@
                     lines.push('⏰ Робочий день:', '• Початок: ' + state.shift.startTime);
                     if (state.shift.finishTime) lines.push('• Завершення: ' + state.shift.finishTime);
                     lines.push('• Тривалість: ' + durationText(durationMinutes()));
-                    lines.push('• Дітей: ' + state.childrenCount);
-                    lines.push('• Оплата часу (' + money(hourlyRate()) + ' грн/год): ' + money(workCost()) + ' грн');
+                    lines.push('• Робочий час за тарифами:');
+                    var segments = getWorkSegments();
+                    if (!segments.length) lines.push('  • Наразі немає оплачуваного часу');
+                    else segments.forEach(function (segment) {
+                        lines.push('  • ' + childrenLabel(segment.childrenCount) + ', ' +
+                            segment.startTime + '–' + segment.finishTime + ' (' +
+                            durationText(segment.minutes) + '): ' + money(segment.hourlyRate) +
+                            ' грн/год = ' + money(segment.amount) + ' грн');
+                    });
+                    lines.push('• Оплата за робочий час: ' + money(workCost()) + ' грн');
                 } else lines.push('⏰ Робочий день: не розпочато');
                 if (state.dailyKm > 0) lines.push('', '⛽ Бензин (' + money(state.dailyKm) + ' км × ' + money(state.settings.fuelRatePerKm) + ' грн): ' + money(fuelCost()) + ' грн');
                 if (state.isOvernight) lines.push('', '🧳 Ночівля / Відрядження: ' + money(overnightCost()) + ' грн');
@@ -502,12 +600,59 @@
                     return '<div class="item"><div class="item-main">' + money(item.amount) + ' грн<div class="sub">' + escapeHtml(item.category + (item.comment ? ' • ' + item.comment : '')) + '</div></div><button class="delete" type="button" data-delete-expense="' + escapeHtml(item.id) + '" aria-label="Видалити">×</button></div>';
                 }).join('') : '<div class="empty">Поки немає витрат за сьогодні 👛</div>';
             }
+            function renderChildTimeline() {
+                var container = el('childTimeline');
+                if (container.contains(document.activeElement) &&
+                    document.activeElement.matches('[data-child-change-time], [data-child-change-count]')) return;
+                if (!state.shift.startTime) {
+                    container.hidden = true;
+                    container.innerHTML = '';
+                    return;
+                }
+                container.hidden = false;
+                var segments = getWorkSegments();
+                var segmentRows = segments.map(function (segment) {
+                    return '<div class="timeline-entry"><div class="timeline-entry-main"><span class="timeline-entry-label">' +
+                        childrenLabel(segment.childrenCount) + ' · ' + escapeHtml(segment.startTime) + '–' +
+                        escapeHtml(segment.finishTime) + '</span><span class="timeline-entry-meta">' +
+                        durationText(segment.minutes) + ' × ' + money(segment.hourlyRate) + ' грн/год = ' +
+                        money(segment.amount) + ' грн</span></div></div>';
+                }).join('');
+                var changeRows = state.childChanges.map(function (change) {
+                    return '<div class="timeline-entry change-entry"><span class="timeline-entry-label">Зміна на ' +
+                        childrenLabel(change.childrenCount) + '</span><div class="timeline-entry-controls"><input class="timeline-time" type="time" ' +
+                        'value="' + escapeHtml(change.time) + '" data-child-change-time="' +
+                        escapeHtml(change.id) + '" aria-label="Час зміни кількості дітей"><select class="timeline-count" ' +
+                        'data-child-change-count="' + escapeHtml(change.id) + '" aria-label="Кількість дітей після зміни">' +
+                        '<option value="1"' + (change.childrenCount === 1 ? ' selected' : '') + '>1 дитина</option>' +
+                        '<option value="2"' + (change.childrenCount === 2 ? ' selected' : '') + '>2 дітей</option>' +
+                        '</select></div><button class="delete timeline-remove" ' +
+                        'type="button" data-delete-child-change="' + escapeHtml(change.id) +
+                        '" aria-label="Видалити зміну">×</button></div>';
+                }).join('');
+                container.innerHTML = '<div class="timeline-title">🧾 Облік часу й тарифів</div>' +
+                    (segmentRows || '<div class="timeline-entry-label">Час з’явиться після початку зміни.</div>') +
+                    (changeRows ? '<div class="timeline-title" style="margin:10px 0 0">Зміни кількості дітей · час і вибір можна виправити</div>' + changeRows : '') +
+                    '<div class="timeline-add"><div class="timeline-title">Забули перемкнути під час зміни?</div>' +
+                    '<div class="timeline-add-fields"><input id="newChildChangeTime" type="time" aria-label="Час нової зміни кількості дітей">' +
+                    '<select id="newChildChangeCount" aria-label="Кількість дітей після нової зміни">' +
+                    '<option value="1">1 дитина</option><option value="2">2 дітей</option></select></div>' +
+                    '<button class="btn soft" type="button" id="addChildChange">➕ Додати зміну вручну</button></div>';
+            }
             function renderArchive() {
                 el('archiveCount').textContent = String(state.archive.length);
                 el('archiveList').innerHTML = state.archive.length ? state.archive.map(function (item) {
-                    var rateLine = item.childrenCount === 1 || item.childrenCount === 2
-                        ? '<div>👶 Дітей: ' + item.childrenCount + (item.hourlyRate == null ? '' : ' • 💵 Тариф: ' + money(item.hourlyRate) + ' грн/год') + '</div>'
-                        : '';
+                    var rateLine = Array.isArray(item.childSegments) && item.childSegments.length
+                        ? '<div class="timeline-title" style="margin:7px 0 0">👶 Робочий час</div>' + item.childSegments.map(function (segment) {
+                            return '<div class="timeline-entry"><div class="timeline-entry-main"><span class="timeline-entry-label">' +
+                                childrenLabel(segment.childrenCount) + ' · ' + escapeHtml(segment.startTime) + '–' +
+                                escapeHtml(segment.finishTime) + '</span><span class="timeline-entry-meta">' +
+                                durationText(segment.minutes) + ' × ' + money(segment.hourlyRate) + ' грн/год = ' +
+                                money(segment.amount) + ' грн</span></div></div>';
+                        }).join('')
+                        : item.childrenCount === 1 || item.childrenCount === 2
+                            ? '<div>👶 Дітей: ' + item.childrenCount + (item.hourlyRate == null ? '' : ' • 💵 Тариф: ' + money(item.hourlyRate) + ' грн/год') + '</div>'
+                            : '';
                     return '<div class="archive-item"><div class="row"><strong>📅 ' + escapeHtml(item.date) + '</strong><button class="delete" type="button" data-delete-archive="' + escapeHtml(item.id) + '" aria-label="Видалити">×</button></div><div class="sub">' + (item.isDayOff ? '🏖️ Вихідний' : '⏰ ' + escapeHtml(item.startTime || '--:--') + ' – ' + escapeHtml(item.finishTime || '--:--') + ' (' + escapeHtml(item.duration) + ')') + '</div>' + rateLine + '<div>🦄 Активностей: ' + Number(item.activitiesCount || 0) + ' • 👛 Витрат: ' + money(item.expensesTotal) + ' грн' + (item.dailyKm > 0 ? ' • ⛽ ' + money(item.dailyKm) + ' км' : '') + (item.isOvernight ? ' • 🧳 Ночівля' : '') + '</div><strong class="sub">💖 Разом: ' + money(item.grandTotal) + ' грн</strong></div>';
                 }).join('') : '<div class="empty">Архів поки порожній. Збережіть завершений день у вкладці «Звіт» 📦</div>';
             }
@@ -522,6 +667,7 @@
                     button.setAttribute('aria-pressed', String(selected));
                 });
                 el('selectedRate').textContent = money(hourlyRate()) + ' грн/год';
+                renderChildTimeline();
                 if (document.activeElement !== el('startTime')) el('startTime').value = state.shift.startTime;
                 if (document.activeElement !== el('finishTime')) el('finishTime').value = state.shift.finishTime;
                 if (document.activeElement !== el('dailyKm')) el('dailyKm').value = state.dailyKm || '';
@@ -546,6 +692,7 @@
                 el('sumWork').textContent = money(workCost()) + (state.isDayOff ? ' грн (вихідний)' : ' грн');
                 el('grandTotal').textContent = money(totalCost()) + ' грн';
                 el('reportText').textContent = report();
+                renderChildTimeline();
             }
             function setShiftStatus() {
                 if (state.shift.startTime && state.shift.finishTime) state.shift.status = 'finished';
@@ -581,8 +728,12 @@
                 }
                 if (typeof data.isDayOff !== 'boolean' || typeof data.isOvernight !== 'boolean' ||
                     !isNonNegativeNumber(data.dailyKm) || !isText(data.dailyNote, 5000) ||
-                    (data.childrenCount !== 1 && data.childrenCount !== 2)) {
+                    (data.childrenCount !== 1 && data.childrenCount !== 2) ||
+                    (data.childrenCountAtStart != null && data.childrenCountAtStart !== 1 && data.childrenCountAtStart !== 2)) {
                     throw new Error('Backup contains invalid daily details');
+                }
+                if (data.childChanges != null && (!Array.isArray(data.childChanges) || data.childChanges.length > 10000)) {
+                    throw new Error('Backup contains invalid child-count changes');
                 }
                 if (!Array.isArray(data.activities) || data.activities.length > 10000 ||
                     !Array.isArray(data.expenses) || data.expenses.length > 10000 ||
@@ -607,6 +758,14 @@
                     }
                     return { id: item.id, amount: item.amount, category: item.category, comment: item.comment };
                 });
+                var childChanges = (data.childChanges || []).map(function (item) {
+                    if (!isRecord(item) || !isText(item.id, 120) || !item.id ||
+                        !isText(item.time, 5) || !item.time || !isValidTime(item.time) ||
+                        (item.childrenCount !== 1 && item.childrenCount !== 2)) {
+                        throw new Error('Backup contains an invalid child-count change');
+                    }
+                    return { id: item.id, time: item.time, childrenCount: item.childrenCount };
+                });
                 var archive = data.archive.map(function (item) {
                     if (!isRecord(item) || !isText(item.id, 120) || !item.id ||
                         !isText(item.date, 100) || !isText(item.startTime, 5) || !isValidTime(item.startTime) ||
@@ -616,7 +775,8 @@
                         !Number.isInteger(item.activitiesCount) || item.activitiesCount < 0 ||
                         !isNonNegativeNumber(item.expensesTotal) || !isNonNegativeNumber(item.grandTotal) ||
                         (item.childrenCount != null && item.childrenCount !== 1 && item.childrenCount !== 2) ||
-                        (item.hourlyRate != null && !isNonNegativeNumber(item.hourlyRate))) {
+                        (item.hourlyRate != null && !isNonNegativeNumber(item.hourlyRate)) ||
+                        (item.childSegments != null && (!Array.isArray(item.childSegments) || item.childSegments.length > 10000))) {
                         throw new Error('Backup contains an invalid archive entry');
                     }
                     var entry = {
@@ -627,6 +787,25 @@
                     };
                     if (item.childrenCount != null) entry.childrenCount = item.childrenCount;
                     if (item.hourlyRate != null) entry.hourlyRate = item.hourlyRate;
+                    if (item.childSegments != null) {
+                        entry.childSegments = item.childSegments.map(function (segment) {
+                            if (!isRecord(segment) || (segment.childrenCount !== 1 && segment.childrenCount !== 2) ||
+                                !isText(segment.startTime, 5) || !segment.startTime || !isValidTime(segment.startTime) ||
+                                !isText(segment.finishTime, 5) || !segment.finishTime || !isValidTime(segment.finishTime) ||
+                                !Number.isInteger(segment.minutes) || segment.minutes <= 0 || segment.minutes > 1440 ||
+                                !isNonNegativeNumber(segment.hourlyRate) || !isNonNegativeNumber(segment.amount)) {
+                                throw new Error('Backup contains an invalid child-count segment');
+                            }
+                            return {
+                                childrenCount: segment.childrenCount,
+                                startTime: segment.startTime,
+                                finishTime: segment.finishTime,
+                                minutes: segment.minutes,
+                                hourlyRate: segment.hourlyRate,
+                                amount: segment.amount
+                            };
+                        });
+                    }
                     return entry;
                 });
 
@@ -640,7 +819,8 @@
                     shift: { status: shift.status, startTime: shift.startTime, finishTime: shift.finishTime },
                     isDayOff: data.isDayOff, isOvernight: data.isOvernight,
                     dailyKm: data.dailyKm, dailyNote: data.dailyNote, childrenCount: data.childrenCount,
-                    activities: activities, expenses: expenses, archive: archive
+                    childrenCountAtStart: data.childrenCountAtStart === 2 ? 2 : data.childrenCountAtStart === 1 ? 1 : data.childrenCount,
+                    childChanges: childChanges, activities: activities, expenses: expenses, archive: archive
                 };
             }
             function downloadBackup() {
@@ -729,21 +909,116 @@
             });
             document.querySelectorAll('.child-option').forEach(function (button) {
                 button.addEventListener('click', function () {
-                    state.childrenCount = Number(button.dataset.childCount) === 2 ? 2 : 1;
+                    var nextCount = Number(button.dataset.childCount) === 2 ? 2 : 1;
+                    if (nextCount === state.childrenCount) return;
+                    if (state.shift.status === 'active' && state.shift.startTime) {
+                        var changeTime = nowTime();
+                        var lastChange = state.childChanges[state.childChanges.length - 1];
+                        if (lastChange && lastChange.time === changeTime) {
+                            lastChange.childrenCount = nextCount;
+                        } else {
+                            state.childChanges.push({ id: makeId(), time: changeTime, childrenCount: nextCount });
+                        }
+                    } else if (state.shift.status === 'idle') {
+                        state.childrenCountAtStart = nextCount;
+                    }
+                    state.childrenCount = nextCount;
                     save(); render();
                 });
             });
             el('startDay').addEventListener('click', function () {
                 state.shift.startTime = nowTime(); state.shift.finishTime = ''; state.shift.status = 'active';
+                state.childrenCountAtStart = state.childrenCount;
+                state.childChanges = [];
                 save(); render(); toast('▶️ Робочий день розпочато!');
             });
             el('finishDay').addEventListener('click', function () {
-                if (!state.shift.startTime) state.shift.startTime = nowTime();
+                if (!state.shift.startTime) {
+                    state.shift.startTime = nowTime();
+                    state.childrenCountAtStart = state.childrenCount;
+                    state.childChanges = [];
+                }
                 state.shift.finishTime = nowTime(); state.shift.status = 'finished';
                 save(); render(); toast('🏁 Робочий день завершено!');
             });
-            el('startTime').addEventListener('change', function () { state.shift.startTime = this.value; setShiftStatus(); save(); render(); });
+            el('startTime').addEventListener('change', function () {
+                var hadStartTime = Boolean(state.shift.startTime);
+                state.shift.startTime = this.value;
+                setShiftStatus();
+                if (!hadStartTime && state.shift.startTime) {
+                    state.childrenCountAtStart = state.childrenCount;
+                    state.childChanges = [];
+                } else if (!state.shift.startTime) {
+                    state.childrenCountAtStart = state.childrenCount;
+                    state.childChanges = [];
+                }
+                save(); render();
+            });
             el('finishTime').addEventListener('change', function () { state.shift.finishTime = this.value; setShiftStatus(); save(); render(); });
+            el('childTimeline').addEventListener('change', function (event) {
+                var input = event.target.closest('[data-child-change-time]');
+                if (input) {
+                    var change = state.childChanges.find(function (item) { return item.id === input.dataset.childChangeTime; });
+                    if (!change) return;
+                    var shiftStart = timeMinutes(state.shift.startTime);
+                    var selectedTime = timeMinutes(input.value);
+                    if (shiftStart === null || selectedTime === null) {
+                        toast('⚠️ Вкажіть коректний час зміни');
+                        render();
+                        return;
+                    }
+                    var changeOffset = selectedTime - shiftStart;
+                    if (changeOffset < 0) changeOffset += 1440;
+                    if (changeOffset <= 0 || changeOffset >= durationMinutes()) {
+                        toast('⚠️ Час зміни має бути всередині робочої зміни');
+                        render();
+                        return;
+                    }
+                    change.time = input.value;
+                    save(); render();
+                    return;
+                }
+                var countInput = event.target.closest('[data-child-change-count]');
+                if (countInput) {
+                    var countChange = state.childChanges.find(function (item) { return item.id === countInput.dataset.childChangeCount; });
+                    if (!countChange) return;
+                    countChange.childrenCount = Number(countInput.value) === 2 ? 2 : 1;
+                    save(); render();
+                }
+            });
+            el('childTimeline').addEventListener('click', function (event) {
+                var addButton = event.target.closest('#addChildChange');
+                if (addButton) {
+                    var newTime = el('newChildChangeTime').value;
+                    var newCount = Number(el('newChildChangeCount').value) === 2 ? 2 : 1;
+                    var shiftStart = timeMinutes(state.shift.startTime);
+                    var selectedTime = timeMinutes(newTime);
+                    if (shiftStart === null || selectedTime === null) {
+                        toast('⚠️ Вкажіть час нової зміни');
+                        el('newChildChangeTime').focus();
+                        return;
+                    }
+                    var changeOffset = selectedTime - shiftStart;
+                    if (changeOffset < 0) changeOffset += 1440;
+                    if (changeOffset <= 0 || changeOffset >= durationMinutes()) {
+                        toast('⚠️ Час зміни має бути всередині робочої зміни');
+                        el('newChildChangeTime').focus();
+                        return;
+                    }
+                    state.childChanges.push({ id: makeId(), time: newTime, childrenCount: newCount });
+                    save(); render(); toast('🧾 Зміну тарифу додано');
+                    return;
+                }
+                var button = event.target.closest('[data-delete-child-change]');
+                if (!button) return;
+                state.childChanges = state.childChanges.filter(function (item) { return item.id !== button.dataset.deleteChildChange; });
+                if (state.shift.status === 'active') {
+                    state.childrenCount = state.childChanges.length
+                        ? state.childChanges[state.childChanges.length - 1].childrenCount
+                        : state.childrenCountAtStart;
+                }
+                save(); render();
+            });
             el('dayOff').addEventListener('click', function () { state.isDayOff = !state.isDayOff; save(); render(); });
             el('overnight').addEventListener('click', function () { state.isOvernight = !state.isOvernight; save(); render(); });
             el('dailyKm').addEventListener('input', function () {
@@ -789,15 +1064,22 @@
                 }
             });
             el('archiveDay').addEventListener('click', function () {
+                if (state.shift.status === 'active') {
+                    state.shift.finishTime = nowTime();
+                    state.shift.status = 'finished';
+                }
+                var childSegments = state.isDayOff ? [] : getWorkSegments();
                 state.archive.unshift({
                     id: makeId(), date: dateText(new Date()), startTime: state.shift.startTime,
                     finishTime: state.shift.finishTime, duration: durationText(durationMinutes()),
                     isDayOff: state.isDayOff, isOvernight: state.isOvernight, dailyKm: state.dailyKm,
-                    childrenCount: state.childrenCount, hourlyRate: hourlyRate(),
+                    childrenCount: state.childrenCountAtStart,
+                    hourlyRate: rateForChildren(state.childrenCountAtStart), childSegments: childSegments,
                     activitiesCount: state.activities.length, expensesTotal: expenseCost(), grandTotal: totalCost()
                 });
                 state.shift = { status: 'idle', startTime: '', finishTime: '' };
                 state.isDayOff = false; state.isOvernight = false; state.dailyKm = 0; state.childrenCount = 1;
+                state.childrenCountAtStart = 1; state.childChanges = [];
                 state.dailyNote = ''; state.activities = []; state.expenses = [];
                 save(); render(); toast('📦 День збережено в Архів!');
             });
