@@ -76,13 +76,13 @@ const analytics = getAnalytics(app);
       let found = false;
       querySnapshot.forEach((doc) => {
         const nanny = doc.data();
-        if (nanny.title && nanny.title.toLowerCase().includes(searchTerm)) {
+        if (nanny.Taitle && nanny.Taitle.toLowerCase().includes(searchTerm)) {
           found = true;
           const nannyItem = document.createElement('div');
           nannyItem.style.margin = '10px 0';
           nannyItem.style.padding = '10px';
           nannyItem.style.border = '1px solid #ccc';
-          nannyItem.textContent = `ім'я: ${nanny.title}`;
+          nannyItem.textContent = `ім'я: ${nanny.Taitle}`;
           nanniesList.appendChild(nannyItem);
         }
       });
