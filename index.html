@@ -2,7 +2,11 @@
 <html lang="uk">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>NannyTrack — Облік змін, поїздок та витрат</title>
   <style>
     :root {
@@ -19,9 +23,9 @@
       --success-hover: #15803d;
       --danger: #dc2626;
       --danger-hover: #b91c1c;
-      --warning: #d97706;
       --radius: 16px;
       --shadow: 0 4px 16px rgba(17, 24, 39, 0.06);
+      --bottom-nav-h: 68px;
     }
 
     * {
@@ -29,19 +33,25 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    html, body {
+      width: 100%;
+      overflow-x: hidden;
+    }
+
     body {
       margin: 0;
+      min-height: 100dvh;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.45;
-      padding-bottom: 32px;
+      padding-bottom: calc(var(--bottom-nav-h) + 28px + env(safe-area-inset-bottom, 0px));
     }
 
     header {
       background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
       color: var(--header-text);
-      padding: 18px 16px 20px;
+      padding: calc(12px + env(safe-area-inset-top, 0px)) 14px 14px;
       position: sticky;
       top: 0;
       z-index: 20;
@@ -54,47 +64,59 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
     }
 
     .brand {
       display: flex;
       align-items: center;
       gap: 10px;
+      min-width: 0;
+      flex: 1;
     }
 
     .brand-icon {
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+      border-radius: 11px;
       background: rgba(59, 130, 246, 0.22);
       border: 1px solid rgba(147, 197, 253, 0.35);
       display: grid;
       place-items: center;
-      font-size: 20px;
+      font-size: 19px;
+    }
+
+    .brand-text {
+      min-width: 0;
     }
 
     .brand h1 {
       margin: 0;
-      font-size: 20px;
+      font-size: 19px;
       font-weight: 700;
       letter-spacing: -0.02em;
+      line-height: 1.2;
     }
 
     .brand p {
-      margin: 2px 0 0;
-      font-size: 12px;
+      margin: 1px 0 0;
+      font-size: 11px;
       color: #cbd5e1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .status-badge {
-      font-size: 12px;
-      font-weight: 600;
+      font-size: 11px;
+      font-weight: 700;
       padding: 6px 10px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.12);
       color: #e2e8f0;
       white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .status-badge.active {
@@ -105,36 +127,66 @@
 
     .container {
       max-width: 720px;
-      margin: 16px auto 0;
-      padding: 0 14px;
+      margin: 12px auto 0;
+      padding: 0 12px;
     }
 
+    /* One-handed bottom navigation bar */
     .tabs {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      background: #e5e7eb;
-      padding: 5px;
-      border-radius: 14px;
-      margin-bottom: 16px;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 8px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+      box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.08);
+    }
+
+    @media (min-width: 768px) {
+      body {
+        padding-bottom: 32px;
+      }
+      .tabs {
+        position: static;
+        background: #e5e7eb;
+        border-top: none;
+        border-radius: 14px;
+        padding: 5px;
+        margin-bottom: 14px;
+        box-shadow: none;
+      }
     }
 
     .tab-btn {
       border: none;
       background: transparent;
-      color: #374151;
-      font-size: 14px;
-      font-weight: 600;
-      padding: 10px 8px;
-      border-radius: 10px;
+      color: #4b5563;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 10px 6px;
+      min-height: 48px;
+      border-radius: 12px;
       cursor: pointer;
+      touch-action: manipulation;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
       transition: all 0.18s ease;
     }
 
     .tab-btn.active {
-      background: var(--surface);
+      background: #eff6ff;
       color: var(--primary);
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.12);
     }
 
     .tab-panel {
@@ -148,62 +200,54 @@
     .card {
       background: var(--surface);
       border-radius: var(--radius);
-      padding: 18px;
-      margin-bottom: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
       box-shadow: var(--shadow);
-      border: 1px solid rgba(229, 231, 235, 0.7);
+      border: 1px solid rgba(229, 231, 235, 0.75);
     }
 
     .card-title {
       margin: 0 0 12px;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 700;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
-    .timer-display {
-      text-align: center;
-      font-variant-numeric: tabular-nums;
-      font-size: clamp(38px, 11vw, 56px);
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      color: #0f172a;
-      margin: 8px 0 6px;
-    }
-
-    .timer-sub {
-      text-align: center;
-      color: var(--muted);
-      font-size: 13px;
-      margin-bottom: 16px;
-    }
-
+    /* Controls positioned at the TOP of the control area */
     .btn-row {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1.35fr 1fr;
       gap: 10px;
+      margin-bottom: 14px;
     }
 
     .btn {
-      min-height: 48px;
+      min-height: 54px;
       border: none;
-      border-radius: 12px;
-      font-size: 15px;
+      border-radius: 14px;
+      font-size: 16px;
       font-weight: 700;
       cursor: pointer;
       padding: 12px 14px;
+      touch-action: manipulation;
+      user-select: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
       transition: transform 0.08s ease, background 0.18s ease, opacity 0.18s ease;
     }
 
-    .btn:active {
-      transform: scale(0.98);
+    .btn:active:not(:disabled) {
+      transform: scale(0.97);
     }
 
     .btn:disabled {
-      opacity: 0.45;
+      opacity: 0.42;
       cursor: not-allowed;
       transform: none;
     }
@@ -211,6 +255,7 @@
     .btn-start {
       background: var(--success);
       color: #fff;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);
     }
     .btn-start:hover:not(:disabled) { background: var(--success-hover); }
 
@@ -224,6 +269,7 @@
       background: var(--primary);
       color: #fff;
       width: 100%;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.22);
     }
     .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
 
@@ -234,11 +280,29 @@
     }
 
     .btn-small {
-      min-height: 36px;
-      padding: 6px 10px;
+      min-height: 38px;
+      padding: 6px 12px;
       font-size: 12px;
-      border-radius: 9px;
+      border-radius: 10px;
       font-weight: 600;
+    }
+
+    .timer-display {
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(38px, 11vw, 56px);
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: #0f172a;
+      margin: 4px 0 4px;
+      line-height: 1.1;
+    }
+
+    .timer-sub {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      margin: 0;
     }
 
     .form-grid {
@@ -251,7 +315,8 @@
       display: flex;
       flex-direction: column;
       gap: 5px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
+      min-width: 0;
     }
 
     .field.full {
@@ -266,11 +331,11 @@
 
     input, select, textarea {
       width: 100%;
-      min-height: 44px;
+      min-height: 48px;
       border: 1px solid #d1d5db;
-      border-radius: 11px;
+      border-radius: 12px;
       padding: 10px 12px;
-      font-size: 15px;
+      font-size: 16px;
       font-family: inherit;
       color: var(--text);
       background: #fff;
@@ -288,7 +353,7 @@
       border: 1px solid #bfdbfe;
       border-radius: 12px;
       padding: 12px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
@@ -306,7 +371,7 @@
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 10px;
-      margin-bottom: 14px;
+      margin-bottom: 4px;
     }
 
     .stat-box {
@@ -322,7 +387,7 @@
     }
 
     .stat-value {
-      font-size: 19px;
+      font-size: 18px;
       font-weight: 800;
       margin-top: 3px;
       color: #0f172a;
@@ -378,10 +443,12 @@
       color: #b91c1c;
       border: none;
       border-radius: 8px;
-      padding: 5px 8px;
+      padding: 7px 12px;
+      min-height: 36px;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
+      touch-action: manipulation;
     }
 
     .empty {
@@ -394,7 +461,7 @@
     .toast {
       position: fixed;
       left: 50%;
-      bottom: 20px;
+      bottom: calc(var(--bottom-nav-h) + 14px + env(safe-area-inset-bottom, 0px));
       transform: translateX(-50%) translateY(20px);
       background: #111827;
       color: #fff;
@@ -406,7 +473,8 @@
       pointer-events: none;
       transition: all 0.25s ease;
       z-index: 50;
-      white-space: nowrap;
+      max-width: calc(100vw - 32px);
+      text-align: center;
     }
 
     .toast.show {
@@ -421,8 +489,8 @@
       .calc-preview {
         grid-template-columns: 1fr;
       }
-      .tab-btn {
-        font-size: 13px;
+      .btn-row {
+        grid-template-columns: 1.2fr 1fr;
       }
     }
   </style>
@@ -432,7 +500,7 @@
     <div class="header-inner">
       <div class="brand">
         <div class="brand-icon">🚗</div>
-        <div>
+        <div class="brand-text">
           <h1>NannyTrack</h1>
           <p>Зміни, кілометраж та витрати</p>
         </div>
@@ -442,25 +510,20 @@
   </header>
 
   <main class="container">
-    <nav class="tabs" aria-label="Навігація">
-      <button class="tab-btn active" data-tab="shift">Зміна і авто</button>
-      <button class="tab-btn" data-tab="expenses">Витрати</button>
-      <button class="tab-btn" data-tab="history">Історія</button>
-    </nav>
-
     <!-- SHIFT & MILEAGE TAB -->
     <section id="tab-shift" class="tab-panel active">
       <div class="card">
         <div class="card-title">
           <span>Таймер зміни</span>
-          <span id="shiftEarnPreview" style="color:#16a34a;font-size:14px;">0.00 грн</span>
+          <span id="shiftEarnPreview" style="color:#16a34a;font-size:15px;">0.00 грн</span>
+        </div>
+        <!-- Primary controls moved to the TOP of the control area for easy one-handed access -->
+        <div class="btn-row">
+          <button type="button" id="btnStart" class="btn btn-start">▶ Старт</button>
+          <button type="button" id="btnStop" class="btn btn-stop" disabled>■ Стоп</button>
         </div>
         <div id="timerDisplay" class="timer-display">00:00:00</div>
         <div id="timerSub" class="timer-sub">Натисніть «Старт», щоб почати відлік зміни</div>
-        <div class="btn-row">
-          <button id="btnStart" class="btn btn-start">▶ Старт</button>
-          <button id="btnStop" class="btn btn-stop" disabled>■ Стоп</button>
-        </div>
       </div>
 
       <div class="card">
@@ -505,7 +568,7 @@
           </div>
         </div>
 
-        <button id="btnSaveTrip" class="btn btn-primary">💾 Зберегти зміну / поїздку в історію</button>
+        <button type="button" id="btnSaveTrip" class="btn btn-primary">💾 Зберегти зміну / поїздку в історію</button>
       </div>
     </section>
 
@@ -533,7 +596,7 @@
             <input id="expDesc" type="text" placeholder="напр. Заправка WOG або квитки" />
           </div>
         </div>
-        <button id="btnAddExpense" class="btn btn-primary">+ Додати витрату</button>
+        <button type="button" id="btnAddExpense" class="btn btn-primary">+ Додати витрату</button>
       </div>
 
       <div class="card">
@@ -551,8 +614,8 @@
         <div class="card-title">
           <span>Загальна статистика</span>
           <div style="display:flex;gap:6px;">
-            <button id="btnExportCsv" class="btn btn-outline btn-small">CSV</button>
-            <button id="btnClearAll" class="btn btn-outline btn-small" style="color:#dc2626;">Очистити</button>
+            <button type="button" id="btnExportCsv" class="btn btn-outline btn-small">CSV</button>
+            <button type="button" id="btnClearAll" class="btn btn-outline btn-small" style="color:#dc2626;">Очистити</button>
           </div>
         </div>
         <div class="stats-grid">
@@ -581,6 +644,12 @@
       </div>
     </section>
   </main>
+
+  <nav class="tabs" aria-label="Навігація">
+    <button type="button" class="tab-btn active" data-tab="shift">Зміна і авто</button>
+    <button type="button" class="tab-btn" data-tab="expenses">Витрати</button>
+    <button type="button" class="tab-btn" data-tab="history">Історія</button>
+  </nav>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
@@ -666,67 +735,4 @@
           return Number.isFinite(diff) && diff > 0 ? diff : 0;
         }
         const direct = parseFloat($("directKm").value);
-        return Number.isFinite(direct) && direct > 0 ? direct : 0;
-      };
-
-      const getCurrentElapsedMs = () => {
-        if (activeShift && activeShift.startMs) {
-          return Date.now() - activeShift.startMs;
-        }
-        return lastStoppedDurationMs;
-      };
-
-      const updateTimerUI = () => {
-        const elapsed = getCurrentElapsedMs();
-        $("timerDisplay").textContent = fmtDuration(elapsed);
-
-        const { hourlyRate } = getRates();
-        const hours = elapsed / 3600000;
-        $("shiftEarnPreview").textContent = fmtMoney(hours * hourlyRate);
-
-        const running = Boolean(activeShift && activeShift.startMs);
-        $("btnStart").disabled = running;
-        $("btnStop").disabled = !running;
-
-        const badge = $("headerStatus");
-        if (running) {
-          badge.textContent = "Зміна активна";
-          badge.classList.add("active");
-          $("timerSub").textContent =
-            "Початок: " + new Date(activeShift.startMs).toLocaleTimeString("uk-UA", { hour: "2-digit", minute: "2-digit" });
-        } else {
-          badge.textContent = "Очікування";
-          badge.classList.remove("active");
-          $("timerSub").textContent =
-            lastStoppedDurationMs > 0
-              ? "Зміну зупинено. Можете зберегти її нижче."
-              : "Натисніть «Старт», щоб почати відлік зміни";
-        }
-      };
-
-      const updatePreviews = () => {
-        const km = getCalculatedKm();
-        const { kmRate } = getRates();
-        $("previewKm").textContent = km.toFixed(1) + " км";
-        $("previewKmCost").textContent = fmtMoney(km * kmRate);
-        updateTimerUI();
-      };
-
-      const startTimerLoop = () => {
-        clearInterval(timerInterval);
-        timerInterval = setInterval(updateTimerUI, 1000);
-      };
-
-      // Tabs
-      document.querySelectorAll(".tab-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
-          document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
-          btn.classList.add("active");
-          $("tab-" + btn.dataset.tab).classList.add("active");
-        });
-      });
-
-      // Timer controls
-      $("btnStart").addEventListener("click", () => {
-      
+        ret
