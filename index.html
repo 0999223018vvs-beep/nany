@@ -57,7 +57,8 @@ const analytics = getAnalytics(app);
   <input type="text" id="searchInput" placeholder="Пошук за іменем...">
   <div id="nannies-list"></div>
   </div>
-  <script type="module">
+  
+<script type="module">
   import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
   const db = getFirestore();
@@ -75,13 +76,13 @@ const analytics = getAnalytics(app);
       let found = false;
       querySnapshot.forEach((doc) => {
         const nanny = doc.data();
-        if (nanny.name && nanny.name.toLowerCase().includes(searchTerm)) {
+        if (nanny.Name && nanny.Name.toLowerCase().includes(searchTerm)) {
           found = true;
           const nannyItem = document.createElement('div');
           nannyItem.style.margin = '10px 0';
           nannyItem.style.padding = '10px';
           nannyItem.style.border = '1px solid #ccc';
-          nannyItem.textContent = `Ім'я: ${nanny.name}`;
+          nannyItem.textContent = `Ім'я: ${nanny.Name}`;
           nanniesList.appendChild(nannyItem);
         }
       });
