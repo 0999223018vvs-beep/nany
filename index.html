@@ -64,6 +64,14 @@
             border-radius: 18px; background: #fdf4ff; font-weight: 800;
         }
         .duration strong { color: var(--pink); font-size: 18px; }
+        .child-picker { margin: 0 0 12px; padding: 12px; border: 2px solid var(--border); border-radius: 18px; background: linear-gradient(145deg, #fff, #fdf4ff); }
+        .child-picker-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 9px; font-size: 13px; font-weight: 800; color: var(--purple); }
+        .child-picker-head .hint { text-align: right; }
+        .child-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+        .child-option { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 42px; padding: 8px; border: 2px solid var(--border); border-radius: 14px; background: white; color: var(--purple); font-size: 13px; font-weight: 800; transition: border-color .15s ease, background .15s ease, transform .15s ease; }
+        .child-option[aria-pressed="true"] { border-color: #ec4899; background: linear-gradient(135deg, #f3e8ff, #fce7f3); color: #9333ea; box-shadow: 0 4px 12px #ec489933; }
+        .child-option:active { transform: scale(.97); }
+        .child-option span { font-size: 19px; }
         .grid-2, .buttons, .destinations { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
         .field { min-width: 0; margin-bottom: 12px; }
         label { display: block; margin: 0 0 5px 4px; color: var(--purple); font-size: 11px; font-weight: 800; }
@@ -111,10 +119,32 @@
         .nav button { padding: 8px 4px; border: 0; border-radius: 16px; background: transparent; color: var(--purple); font-size: 12px; font-weight: 800; }
         .nav button.active { background: linear-gradient(135deg, #a855f7, #f472b6); color: white; }
         dialog {
-            width: min(calc(100% - 28px), 390px); padding: 20px; border: 2px solid var(--border);
-            border-radius: 26px; color: #581c87; box-shadow: 0 20px 45px #581c874d;
+            width: min(calc(100% - 28px), 430px); max-height: min(90vh, 760px); max-height: min(90dvh, 760px);
+            overflow-y: auto; padding: 18px; border: 2px solid var(--border);
+            border-radius: 28px; color: #581c87; background: linear-gradient(155deg, #fff 5%, #fdf4ff 100%);
+            box-shadow: 0 24px 70px #581c8752; scrollbar-width: thin; scrollbar-color: #d8b4fe transparent;
         }
         dialog::backdrop { background: #581c8766; backdrop-filter: blur(4px); }
+        .settings-heading { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+        .settings-mark { display: grid; flex: 0 0 48px; width: 48px; height: 48px; place-items: center; border-radius: 17px; background: linear-gradient(135deg, #a855f7, #f472b6); color: white; font-size: 24px; box-shadow: 0 6px 16px #ec489944; }
+        .settings-heading-copy { min-width: 0; flex: 1; }
+        .settings-eyebrow { display: block; margin-bottom: 3px; color: #db2777; font-size: 9px; font-weight: 900; letter-spacing: 1.2px; }
+        .settings-heading h2 { font-size: 19px; }
+        .settings-heading p { margin: 4px 0 0; color: #8b5aa8; font-size: 11px; line-height: 1.35; }
+        .settings-close { flex: 0 0 34px; width: 34px; height: 34px; font-size: 18px; }
+        .settings-section-title { margin: 14px 0 8px; color: var(--purple); font-size: 12px; font-weight: 900; }
+        .rate-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+        .rate-card { min-width: 0; padding: 11px; border: 1.5px solid var(--border); border-radius: 18px; background: rgba(255,255,255,.86); }
+        .rate-card.wide { grid-column: 1 / -1; }
+        .rate-card-head { display: flex; align-items: center; gap: 8px; min-height: 36px; margin-bottom: 8px; }
+        .rate-icon { display: grid; flex: 0 0 34px; width: 34px; height: 34px; place-items: center; border-radius: 12px; background: var(--lilac); font-size: 18px; }
+        .rate-title { color: var(--purple); font-size: 12px; font-weight: 900; line-height: 1.25; }
+        .rate-caption { display: block; margin-top: 2px; color: #9b78ab; font-size: 10px; font-weight: 600; }
+        .rate-input-wrap { position: relative; }
+        .rate-input-wrap input { min-height: 44px; padding-right: 58px; border-radius: 13px; background: #fdfaff; font-size: 16px; font-weight: 900; }
+        .rate-unit { position: absolute; top: 50%; right: 10px; transform: translateY(-50%); color: #9b78ab; font-size: 10px; font-weight: 800; pointer-events: none; }
+        .settings-note { margin: 12px 1px; padding: 10px 11px; border-radius: 14px; background: #f3e8ff; color: var(--purple); font-size: 11px; font-weight: 650; line-height: 1.45; }
+        .settings-save { min-height: 48px; }
         .toast {
             position: fixed; z-index: 10; top: 14px; left: 50%; transform: translate(-50%, -80px);
             padding: 10px 16px; border: 2px solid #f9a8d4; border-radius: 999px;
@@ -137,6 +167,16 @@
             .card-head, .duration, .total { flex-wrap: wrap; }
             .item { min-width: 0; }
             .nav button { min-width: 0; }
+            dialog { width: calc(100% - 20px); max-height: 92vh; max-height: 92dvh; padding: 14px; border-radius: 24px; }
+            .settings-heading { gap: 9px; }
+            .settings-heading h2 { font-size: 17px; }
+            .rate-grid { gap: 7px; }
+            .rate-card { padding: 9px; }
+            .rate-card-head { gap: 6px; }
+            .rate-icon { flex-basis: 30px; width: 30px; height: 30px; font-size: 16px; }
+            .rate-title { font-size: 11px; }
+            .rate-input-wrap input { padding: 8px 49px 8px 9px; font-size: 15px; }
+            .rate-unit { right: 7px; font-size: 9px; }
         }
         @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
     </style>
@@ -153,6 +193,13 @@
                 <article class="card">
                     <div class="card-head"><h2>⏰ Робочий день</h2><span class="badge" id="shiftStatus"></span></div>
                     <div class="duration"><span>✨ Тривалість</span><strong id="duration">0 год 00 хв</strong></div>
+                    <div class="child-picker">
+                        <div class="child-picker-head"><span>👶 Скільки дітей сьогодні?</span><span class="hint" id="selectedRate"></span></div>
+                        <div class="child-options" role="group" aria-label="Кількість дітей">
+                            <button class="child-option" type="button" data-child-count="1" aria-pressed="true"><span>👧</span>1 дитина</button>
+                            <button class="child-option" type="button" data-child-count="2" aria-pressed="false"><span>👧👦</span>2 дітей</button>
+                        </div>
+                    </div>
                     <div class="buttons btn-row">
                         <button class="btn" id="startDay" type="button">▶️ Старт дня</button>
                         <button class="btn" id="finishDay" type="button">🏁 Фініш дня</button>
@@ -231,12 +278,51 @@
 
     <dialog id="settingsDialog">
         <form method="dialog" id="settingsForm">
-            <div class="card-head"><h2>⚙️ Налаштування тарифів</h2><button class="delete" aria-label="Закрити">×</button></div>
-            <div class="field"><label for="hourlyRate">⏰ Вартість години роботи (грн/год)</label><input id="hourlyRate" type="number" min="0" step="1"></div>
-            <div class="field"><label for="fuelRate">⛽ Вартість бензину (грн/км)</label><input id="fuelRate" type="number" min="0" step="0.1"></div>
-            <div class="field"><label for="overnightRate">🧳 Ночівля / Відрядження (грн)</label><input id="overnightRate" type="number" min="0" step="10"></div>
-            <p class="hint">🏖️ У режимі вихідного оплата за робочий час дорівнює 0 грн.</p>
-            <button class="btn" id="saveSettings" type="button" style="width:100%">💖 Зберегти тарифи</button>
+            <div class="settings-heading">
+                <div class="settings-mark" aria-hidden="true">✨</div>
+                <div class="settings-heading-copy">
+                    <span class="settings-eyebrow">ВАШІ ПРАВИЛА ОПЛАТИ</span>
+                    <h2>Налаштуймо тарифи</h2>
+                    <p>Задайте свої ціни — ми порахуємо підсумок за вас.</p>
+                </div>
+                <button class="delete settings-close" aria-label="Закрити">×</button>
+            </div>
+            <div class="settings-section-title">💜 Робочий час</div>
+            <div class="rate-grid">
+                <div class="rate-card">
+                    <label class="rate-card-head" for="hourlyRate">
+                        <span class="rate-icon">👧</span>
+                        <span class="rate-title">Одна дитина<span class="rate-caption">за годину роботи</span></span>
+                    </label>
+                    <div class="rate-input-wrap"><input id="hourlyRate" type="number" min="0" step="1" inputmode="decimal" aria-label="Тариф за час для однієї дитини"><span class="rate-unit">грн/год</span></div>
+                </div>
+                <div class="rate-card">
+                    <label class="rate-card-head" for="hourlyRateTwo">
+                        <span class="rate-icon">👧👦</span>
+                        <span class="rate-title">Дві дитини<span class="rate-caption">за годину роботи</span></span>
+                    </label>
+                    <div class="rate-input-wrap"><input id="hourlyRateTwo" type="number" min="0" step="1" inputmode="decimal" aria-label="Тариф за час для двох дітей"><span class="rate-unit">грн/год</span></div>
+                </div>
+            </div>
+            <div class="settings-section-title">✨ Додаткові тарифи</div>
+            <div class="rate-grid">
+                <div class="rate-card">
+                    <label class="rate-card-head" for="fuelRate">
+                        <span class="rate-icon">⛽</span>
+                        <span class="rate-title">Пальне<span class="rate-caption">за кілометр</span></span>
+                    </label>
+                    <div class="rate-input-wrap"><input id="fuelRate" type="number" min="0" step="0.1" inputmode="decimal" aria-label="Вартість пального за кілометр"><span class="rate-unit">грн/км</span></div>
+                </div>
+                <div class="rate-card">
+                    <label class="rate-card-head" for="overnightRate">
+                        <span class="rate-icon">🧳</span>
+                        <span class="rate-title">Ночівля<span class="rate-caption">за день</span></span>
+                    </label>
+                    <div class="rate-input-wrap"><input id="overnightRate" type="number" min="0" step="10" inputmode="decimal" aria-label="Вартість ночівлі за день"><span class="rate-unit">грн</span></div>
+                </div>
+            </div>
+            <p class="settings-note">🏖️ У режимі вихідного робочі години не оплачуються. Пальне, ночівля та витрати враховуються окремо.</p>
+            <button class="btn settings-save" id="saveSettings" type="button" style="width:100%">💖 Зберегти тарифи</button>
         </form>
     </dialog>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -247,9 +333,9 @@
             var storageKey = 'nanny_assistant_v2_data';
             var icons = { 'Школа': '🏫', 'Садочок': '🧸', 'Гуртки': '🎨', 'Відпочинок': '🌈', 'Розваги': '🎡', 'Інше': '✨' };
             var defaults = {
-                settings: { hourlyRate: 200, fuelRatePerKm: 5, overnightRate: 1000 },
+                settings: { hourlyRate: 200, hourlyRateTwoChildren: 300, fuelRatePerKm: 5, overnightRate: 1000 },
                 shift: { status: 'idle', startTime: '', finishTime: '' },
-                isDayOff: false, isOvernight: false, dailyKm: 0, dailyNote: '',
+                isDayOff: false, isOvernight: false, dailyKm: 0, dailyNote: '', childrenCount: 1,
                 activities: [], expenses: [], archive: []
             };
             function loadState() {
@@ -261,6 +347,7 @@
                         isDayOff: Boolean(parsed.isDayOff), isOvernight: Boolean(parsed.isOvernight),
                         dailyKm: Number(parsed.dailyKm) || 0,
                         dailyNote: typeof parsed.dailyNote === 'string' ? parsed.dailyNote : '',
+                        childrenCount: parsed.childrenCount === 2 ? 2 : 1,
                         activities: Array.isArray(parsed.activities) ? parsed.activities : [],
                         expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
                         archive: Array.isArray(parsed.archive) ? parsed.archive : []
@@ -310,7 +397,10 @@
                 return Math.floor(minutes / 60) + ' год ' + String(minutes % 60).padStart(2, '0') + ' хв';
             }
             function workCost() {
-                return state.isDayOff ? 0 : durationMinutes() / 60 * (Number(state.settings.hourlyRate) || 0);
+                return state.isDayOff ? 0 : durationMinutes() / 60 * hourlyRate();
+            }
+            function hourlyRate() {
+                return Number(state.childrenCount === 2 ? state.settings.hourlyRateTwoChildren : state.settings.hourlyRate) || 0;
             }
             function fuelCost() { return (Number(state.dailyKm) || 0) * (Number(state.settings.fuelRatePerKm) || 0); }
             function overnightCost() { return state.isOvernight ? Number(state.settings.overnightRate) || 0 : 0; }
@@ -330,7 +420,8 @@
                     lines.push('⏰ Робочий день:', '• Початок: ' + state.shift.startTime);
                     if (state.shift.finishTime) lines.push('• Завершення: ' + state.shift.finishTime);
                     lines.push('• Тривалість: ' + durationText(durationMinutes()));
-                    lines.push('• Оплата часу (' + money(state.settings.hourlyRate) + ' грн/год): ' + money(workCost()) + ' грн');
+                    lines.push('• Дітей: ' + state.childrenCount);
+                    lines.push('• Оплата часу (' + money(hourlyRate()) + ' грн/год): ' + money(workCost()) + ' грн');
                 } else lines.push('⏰ Робочий день: не розпочато');
                 if (state.dailyKm > 0) lines.push('', '⛽ Бензин (' + money(state.dailyKm) + ' км × ' + money(state.settings.fuelRatePerKm) + ' грн): ' + money(fuelCost()) + ' грн');
                 if (state.isOvernight) lines.push('', '🧳 Ночівля / Відрядження: ' + money(overnightCost()) + ' грн');
@@ -364,7 +455,10 @@
             function renderArchive() {
                 el('archiveCount').textContent = String(state.archive.length);
                 el('archiveList').innerHTML = state.archive.length ? state.archive.map(function (item) {
-                    return '<div class="archive-item"><div class="row"><strong>📅 ' + escapeHtml(item.date) + '</strong><button class="delete" type="button" data-delete-archive="' + escapeHtml(item.id) + '" aria-label="Видалити">×</button></div><div class="sub">' + (item.isDayOff ? '🏖️ Вихідний' : '⏰ ' + escapeHtml(item.startTime || '--:--') + ' – ' + escapeHtml(item.finishTime || '--:--') + ' (' + escapeHtml(item.duration) + ')') + '</div><div>🦄 Активностей: ' + Number(item.activitiesCount || 0) + ' • 👛 Витрат: ' + money(item.expensesTotal) + ' грн' + (item.dailyKm > 0 ? ' • ⛽ ' + money(item.dailyKm) + ' км' : '') + (item.isOvernight ? ' • 🧳 Ночівля' : '') + '</div><strong class="sub">💖 Разом: ' + money(item.grandTotal) + ' грн</strong></div>';
+                    var rateLine = item.childrenCount === 1 || item.childrenCount === 2
+                        ? '<div>👶 Дітей: ' + item.childrenCount + (item.hourlyRate == null ? '' : ' • 💵 Тариф: ' + money(item.hourlyRate) + ' грн/год') + '</div>'
+                        : '';
+                    return '<div class="archive-item"><div class="row"><strong>📅 ' + escapeHtml(item.date) + '</strong><button class="delete" type="button" data-delete-archive="' + escapeHtml(item.id) + '" aria-label="Видалити">×</button></div><div class="sub">' + (item.isDayOff ? '🏖️ Вихідний' : '⏰ ' + escapeHtml(item.startTime || '--:--') + ' – ' + escapeHtml(item.finishTime || '--:--') + ' (' + escapeHtml(item.duration) + ')') + '</div>' + rateLine + '<div>🦄 Активностей: ' + Number(item.activitiesCount || 0) + ' • 👛 Витрат: ' + money(item.expensesTotal) + ' грн' + (item.dailyKm > 0 ? ' • ⛽ ' + money(item.dailyKm) + ' км' : '') + (item.isOvernight ? ' • 🧳 Ночівля' : '') + '</div><strong class="sub">💖 Разом: ' + money(item.grandTotal) + ' грн</strong></div>';
                 }).join('') : '<div class="empty">Архів поки порожній. Збережіть завершений день у вкладці «Звіт» 📦</div>';
             }
             function render() {
@@ -373,6 +467,11 @@
                 status.className = 'badge' + (state.shift.status === 'active' ? ' active' : state.shift.status === 'finished' ? ' done' : '');
                 status.textContent = state.shift.status === 'active' ? '✨ Триває' : state.shift.status === 'finished' ? '🏁 Завершено' : '💤 Не розпочато';
                 el('duration').textContent = durationText(durationMinutes());
+                document.querySelectorAll('.child-option').forEach(function (button) {
+                    var selected = Number(button.dataset.childCount) === state.childrenCount;
+                    button.setAttribute('aria-pressed', String(selected));
+                });
+                el('selectedRate').textContent = money(hourlyRate()) + ' грн/год';
                 if (document.activeElement !== el('startTime')) el('startTime').value = state.shift.startTime;
                 if (document.activeElement !== el('finishTime')) el('finishTime').value = state.shift.finishTime;
                 if (document.activeElement !== el('dailyKm')) el('dailyKm').value = state.dailyKm || '';
@@ -401,18 +500,26 @@
 
             el('settingsOpen').addEventListener('click', function () {
                 el('hourlyRate').value = state.settings.hourlyRate;
+                el('hourlyRateTwo').value = state.settings.hourlyRateTwoChildren;
                 el('fuelRate').value = state.settings.fuelRatePerKm;
                 el('overnightRate').value = state.settings.overnightRate;
                 el('settingsDialog').showModal();
             });
             el('saveSettings').addEventListener('click', function () {
                 state.settings.hourlyRate = Math.max(0, Number(el('hourlyRate').value) || 0);
+                state.settings.hourlyRateTwoChildren = Math.max(0, Number(el('hourlyRateTwo').value) || 0);
                 state.settings.fuelRatePerKm = Math.max(0, Number(el('fuelRate').value) || 0);
                 state.settings.overnightRate = Math.max(0, Number(el('overnightRate').value) || 0);
                 save(); el('settingsDialog').close(); render(); toast('⚙️ Тарифи збережено!');
             });
             el('settingsDialog').addEventListener('click', function (event) {
                 if (event.target === el('settingsDialog')) el('settingsDialog').close();
+            });
+            document.querySelectorAll('.child-option').forEach(function (button) {
+                button.addEventListener('click', function () {
+                    state.childrenCount = Number(button.dataset.childCount) === 2 ? 2 : 1;
+                    save(); render();
+                });
             });
             el('startDay').addEventListener('click', function () {
                 state.shift.startTime = nowTime(); state.shift.finishTime = ''; state.shift.status = 'active';
@@ -474,10 +581,11 @@
                     id: makeId(), date: dateText(new Date()), startTime: state.shift.startTime,
                     finishTime: state.shift.finishTime, duration: durationText(durationMinutes()),
                     isDayOff: state.isDayOff, isOvernight: state.isOvernight, dailyKm: state.dailyKm,
+                    childrenCount: state.childrenCount, hourlyRate: hourlyRate(),
                     activitiesCount: state.activities.length, expensesTotal: expenseCost(), grandTotal: totalCost()
                 });
                 state.shift = { status: 'idle', startTime: '', finishTime: '' };
-                state.isDayOff = false; state.isOvernight = false; state.dailyKm = 0;
+                state.isDayOff = false; state.isOvernight = false; state.dailyKm = 0; state.childrenCount = 1;
                 state.dailyNote = ''; state.activities = []; state.expenses = [];
                 save(); render(); toast('📦 День збережено в Архів!');
             });
