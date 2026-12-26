@@ -122,7 +122,7 @@
         @keyframes fade { from { opacity: .4; transform: translateY(4px); } to { opacity: 1; transform: none; } }
         .nav {
             position: fixed; z-index: 5; bottom: 12px; left: 50%; transform: translateX(-50%);
-            display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+            display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px;
             width: min(calc(100% - 24px), 476px); padding: 6px; border: 2px solid var(--border);
             border-radius: 24px; background: rgba(255,255,255,.97); box-shadow: var(--shadow);
         }
@@ -274,6 +274,10 @@
                     <button class="btn" id="addExpense" type="button" style="width:100%">➕ Додати витрату</button>
                     <div class="list" id="expensesList"></div>
                 </article>
+                <section class="card" id="archiveSection">
+                    <div class="card-head"><h2>📚 Архів днів</h2><span class="badge" id="archiveCount">0</span></div>
+                    <div id="archiveList"></div>
+                </section>
             </section>
 
             <section class="tab" id="reportTab">
@@ -293,19 +297,12 @@
                 </article>
             </section>
 
-            <section class="tab" id="archiveTab">
-                <article class="card">
-                    <div class="card-head"><h2>📚 Архів днів</h2><span class="badge" id="archiveCount">0</span></div>
-                    <div id="archiveList"></div>
-                </article>
-            </section>
         </main>
     </div>
 
     <nav class="nav" aria-label="Навігація">
         <button type="button" class="active" data-tab="todayTab">🌸<br>Сьогодні</button>
         <button type="button" data-tab="reportTab">💌<br>Звіт</button>
-        <button type="button" data-tab="archiveTab">📚<br>Архів</button>
     </nav>
 
     <dialog id="settingsDialog">
@@ -543,6 +540,12 @@
                 el('grandTotal').textContent = money(totalCost()) + ' грн';
                 el('reportText').textContent = report();
                 renderArchive();
+            }
+            function renderLiveTotals() {
+                el('duration').textContent = durationText(durationMinutes());
+                el('sumWork').textContent = money(workCost()) + (state.isDayOff ? ' грн (вихідний)' : ' грн');
+                el('grandTotal').textContent = money(totalCost()) + ' грн';
+                el('reportText').textContent = report();
             }
             function setShiftStatus() {
                 if (state.shift.startTime && state.shift.finishTime) state.shift.status = 'finished';
@@ -812,7 +815,7 @@
                 });
             });
             render();
-            setInterval(function () { if (state.shift.status === 'active') render(); }, 15000);
+            setInterval(function () { if (state.shift.status === 'active') renderLiveTotals(); }, 15000);
         })();
     </script>
 </body>
