@@ -1,738 +1,398 @@
+```html
 <!DOCTYPE html>
 <html lang="uk">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0f172a" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>NannyTrack — Облік змін, поїздок та витрат</title>
-  <style>
-    :root {
-      --bg: #f3f5f9;
-      --surface: #ffffff;
-      --header-bg: #111827;
-      --header-text: #f9fafb;
-      --text: #1f2937;
-      --muted: #6b7280;
-      --border: #e5e7eb;
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --success: #16a34a;
-      --success-hover: #15803d;
-      --danger: #dc2626;
-      --danger-hover: #b91c1c;
-      --radius: 16px;
-      --shadow: 0 4px 16px rgba(17, 24, 39, 0.06);
-      --bottom-nav-h: 68px;
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Няня Помічниця ✨</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Nunito for a cute, friendly, rounded cartoonish look -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        nunito: ['Nunito', 'sans-serif'],
+                    },
+                    colors: {
+                        pearl: '#FAF5FF',
+                        lilac: {
+                            100: '#F3E8FF',
+                            200: '#E9D5FF',
+                            300: '#D8B4FE',
+                            400: '#C084FC',
+                        },
+                        berry: {
+                            500: '#9333EA',
+                            600: '#7E22CE',
+                            700: '#6B21A8',
+                        },
+                        bubblegum: {
+                            100: '#FCE7F3',
+                            200: '#FBCFE8',
+                            300: '#F9A8D4',
+                            400: '#F472B6',
+                            500: '#EC4899',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #FAF5FF;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(251, 207, 232, 0.45) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(233, 213, 255, 0.6) 0%, transparent 40%),
+                radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.8) 0%, transparent 60%);
+            background-attachment: fixed;
+            -webkit-tap-highlight-color: transparent;
+            color: #581C87;
+        }
 
-    html, body {
-      width: 100%;
-      overflow-x: hidden;
-    }
+        /* Bouncy cute shadows */
+        .cute-card {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(8px);
+            border: 2px solid #F3E8FF;
+            box-shadow: 0 8px 20px -4px rgba(147, 51, 234, 0.12), 0 4px 8px -2px rgba(244, 114, 182, 0.08);
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+        }
 
-    body {
-      margin: 0;
-      min-height: 100dvh;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.45;
-      padding-bottom: calc(var(--bottom-nav-h) + 28px + env(safe-area-inset-bottom, 0px));
-    }
+        .cute-btn {
+            transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease;
+            box-shadow: 0 6px 0 #7E22CE, 0 10px 18px rgba(126, 34, 206, 0.25);
+        }
+        .cute-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #7E22CE, 0 4px 8px rgba(126, 34, 206, 0.2);
+        }
 
-    header {
-      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-      color: var(--header-text);
-      padding: calc(12px + env(safe-area-inset-top, 0px)) 14px 14px;
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
-    }
+        .cute-btn-pink {
+            transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease;
+            box-shadow: 0 6px 0 #DB2777, 0 10px 18px rgba(236, 72, 153, 0.25);
+        }
+        .cute-btn-pink:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #DB2777, 0 4px 8px rgba(236, 72, 153, 0.2);
+        }
 
-    .header-inner {
-      max-width: 720px;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
+        .dest-card {
+            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .dest-card:active {
+            transform: scale(0.95);
+        }
+        .dest-card.done {
+            background: linear-gradient(135deg, #F3E8FF 0%, #FCE7F3 100%);
+            border-color: #C084FC;
+            box-shadow: 0 6px 14px rgba(192, 132, 252, 0.25);
+        }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-      flex: 1;
-    }
+        /* Twinkling background stars */
+        @keyframes twinkle {
+            0%, 100% { transform: scale(0.75) rotate(0deg); opacity: 0.45; }
+            50% { transform: scale(1.15) rotate(18deg); opacity: 1; }
+        }
+        .star-twinkle {
+            animation: twinkle 3s ease-in-out infinite;
+        }
+        .star-delay-1 { animation-delay: 0.7s; }
+        .star-delay-2 { animation-delay: 1.4s; }
+        .star-delay-3 { animation-delay: 2.1s; }
 
-    .brand-icon {
-      width: 36px;
-      height: 36px;
-      flex-shrink: 0;
-      border-radius: 11px;
-      background: rgba(59, 130, 246, 0.22);
-      border: 1px solid rgba(147, 197, 253, 0.35);
-      display: grid;
-      place-items: center;
-      font-size: 19px;
-    }
+        /* Floating gentle bounce */
+        @keyframes floatY {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .float-cute {
+            animation: floatY 3.5s ease-in-out infinite;
+        }
 
-    .brand-text {
-      min-width: 0;
-    }
+        /* Sparkle burst particles on click */
+        .sparkle-particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            font-size: 18px;
+            animation: sparkleFly 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes sparkleFly {
+            0% {
+                transform: translate(-50%, -50%) scale(0.4) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1.25) rotate(180deg);
+                opacity: 0;
+            }
+        }
 
-    .brand h1 {
-      margin: 0;
-      font-size: 19px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      line-height: 1.2;
-    }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FAF5FF;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #E9D5FF;
+            border-radius: 99px;
+        }
 
-    .brand p {
-      margin: 1px 0 0;
-      font-size: 11px;
-      color: #cbd5e1;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .status-badge {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 6px 10px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.12);
-      color: #e2e8f0;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .status-badge.active {
-      background: rgba(22, 163, 74, 0.24);
-      color: #86efac;
-      border: 1px solid rgba(134, 239, 172, 0.4);
-    }
-
-    .container {
-      max-width: 720px;
-      margin: 12px auto 0;
-      padding: 0 12px;
-    }
-
-    /* One-handed bottom navigation bar */
-    .tabs {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      z-index: 30;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border);
-      padding: 8px 12px calc(10px + env(safe-area-inset-bottom, 0px));
-      box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.08);
-    }
-
-    @media (min-width: 768px) {
-      body {
-        padding-bottom: 32px;
-      }
-      .tabs {
-        position: static;
-        background: #e5e7eb;
-        border-top: none;
-        border-radius: 14px;
-        padding: 5px;
-        margin-bottom: 14px;
-        box-shadow: none;
-      }
-    }
-
-    .tab-btn {
-      border: none;
-      background: transparent;
-      color: #4b5563;
-      font-size: 13px;
-      font-weight: 700;
-      padding: 10px 6px;
-      min-height: 48px;
-      border-radius: 12px;
-      cursor: pointer;
-      touch-action: manipulation;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      transition: all 0.18s ease;
-    }
-
-    .tab-btn.active {
-      background: #eff6ff;
-      color: var(--primary);
-      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.12);
-    }
-
-    .tab-panel {
-      display: none;
-    }
-
-    .tab-panel.active {
-      display: block;
-    }
-
-    .card {
-      background: var(--surface);
-      border-radius: var(--radius);
-      padding: 16px;
-      margin-bottom: 12px;
-      box-shadow: var(--shadow);
-      border: 1px solid rgba(229, 231, 235, 0.75);
-    }
-
-    .card-title {
-      margin: 0 0 12px;
-      font-size: 15px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    /* Controls positioned at the TOP of the control area */
-    .btn-row {
-      display: grid;
-      grid-template-columns: 1.35fr 1fr;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .btn {
-      min-height: 54px;
-      border: none;
-      border-radius: 14px;
-      font-size: 16px;
-      font-weight: 700;
-      cursor: pointer;
-      padding: 12px 14px;
-      touch-action: manipulation;
-      user-select: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: transform 0.08s ease, background 0.18s ease, opacity 0.18s ease;
-    }
-
-    .btn:active:not(:disabled) {
-      transform: scale(0.97);
-    }
-
-    .btn:disabled {
-      opacity: 0.42;
-      cursor: not-allowed;
-      transform: none;
-    }
-
-    .btn-start {
-      background: var(--success);
-      color: #fff;
-      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);
-    }
-    .btn-start:hover:not(:disabled) { background: var(--success-hover); }
-
-    .btn-stop {
-      background: var(--danger);
-      color: #fff;
-    }
-    .btn-stop:hover:not(:disabled) { background: var(--danger-hover); }
-
-    .btn-primary {
-      background: var(--primary);
-      color: #fff;
-      width: 100%;
-      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.22);
-    }
-    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
-
-    .btn-outline {
-      background: #f3f4f6;
-      color: #374151;
-      border: 1px solid var(--border);
-    }
-
-    .btn-small {
-      min-height: 38px;
-      padding: 6px 12px;
-      font-size: 12px;
-      border-radius: 10px;
-      font-weight: 600;
-    }
-
-    .timer-display {
-      text-align: center;
-      font-variant-numeric: tabular-nums;
-      font-size: clamp(38px, 11vw, 56px);
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      color: #0f172a;
-      margin: 4px 0 4px;
-      line-height: 1.1;
-    }
-
-    .timer-sub {
-      text-align: center;
-      color: var(--muted);
-      font-size: 13px;
-      margin: 0;
-    }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      margin-bottom: 10px;
-      min-width: 0;
-    }
-
-    .field.full {
-      grid-column: 1 / -1;
-    }
-
-    label {
-      font-size: 12px;
-      font-weight: 600;
-      color: #4b5563;
-    }
-
-    input, select, textarea {
-      width: 100%;
-      min-height: 48px;
-      border: 1px solid #d1d5db;
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 16px;
-      font-family: inherit;
-      color: var(--text);
-      background: #fff;
-      outline: none;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    input:focus, select:focus, textarea:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
-    }
-
-    .calc-preview {
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 12px;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      font-size: 13px;
-    }
-
-    .calc-preview strong {
-      display: block;
-      font-size: 17px;
-      color: #1e40af;
-      margin-top: 2px;
-    }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-bottom: 4px;
-    }
-
-    .stat-box {
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-    }
-
-    .stat-label {
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .stat-value {
-      font-size: 18px;
-      font-weight: 800;
-      margin-top: 3px;
-      color: #0f172a;
-    }
-
-    .item-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .item {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      background: #fafafa;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-    }
-
-    .item-main {
-      min-width: 0;
-      flex: 1;
-    }
-
-    .item-title {
-      font-size: 14px;
-      font-weight: 700;
-      margin: 0 0 3px;
-      color: #111827;
-    }
-
-    .item-meta {
-      font-size: 12px;
-      color: var(--muted);
-      margin: 0;
-      word-break: break-word;
-    }
-
-    .item-amount {
-      font-size: 15px;
-      font-weight: 800;
-      color: #0f172a;
-      text-align: right;
-      white-space: nowrap;
-    }
-
-    .del-btn {
-      margin-top: 6px;
-      background: #fee2e2;
-      color: #b91c1c;
-      border: none;
-      border-radius: 8px;
-      padding: 7px 12px;
-      min-height: 36px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      touch-action: manipulation;
-    }
-
-    .empty {
-      text-align: center;
-      color: var(--muted);
-      font-size: 14px;
-      padding: 20px 10px;
-    }
-
-    .toast {
-      position: fixed;
-      left: 50%;
-      bottom: calc(var(--bottom-nav-h) + 14px + env(safe-area-inset-bottom, 0px));
-      transform: translateX(-50%) translateY(20px);
-      background: #111827;
-      color: #fff;
-      padding: 10px 16px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.25s ease;
-      z-index: 50;
-      max-width: calc(100vw - 32px);
-      text-align: center;
-    }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-
-    @media (max-width: 420px) {
-      .form-grid {
-        grid-template-columns: 1fr;
-      }
-      .calc-preview {
-        grid-template-columns: 1fr;
-      }
-      .btn-row {
-        grid-template-columns: 1.2fr 1fr;
-      }
-    }
-  </style>
+        /* Tab active state */
+        .tab-active {
+            background: linear-gradient(135deg, #9333EA 0%, #EC4899 100%);
+            color: #FFFFFF;
+            box-shadow: 0 4px 12px rgba(147, 51, 234, 0.3);
+        }
+    </style>
 </head>
-<body>
-  <header>
-    <div class="header-inner">
-      <div class="brand">
-        <div class="brand-icon">🚗</div>
-        <div class="brand-text">
-          <h1>NannyTrack</h1>
-          <p>Зміни, кілометраж та витрати</p>
-        </div>
-      </div>
-      <div id="headerStatus" class="status-badge">Очікування</div>
+<body class="min-h-screen pb-24 relative overflow-x-hidden">
+
+    <!-- Decorative Floating SVG Stars (No blue anywhere!) -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+        <svg class="absolute top-6 left-4 w-7 h-7 text-bubblegum-300 star-twinkle" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2L14.8 8.5L22 9.3L16.5 14L18.2 21L12 17.3L5.8 21L7.5 14L2 9.3L9.2 8.5L12 2Z"/>
+        </svg>
+        <svg class="absolute top-24 right-5 w-5 h-5 text-lilac-400 star-twinkle star-delay-1" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 1L14.5 9.5L23 12L14.5 14.5L12 23L9.5 14.5L1 12L9.5 9.5L12 1Z"/>
+        </svg>
+        <svg class="absolute bottom-32 left-6 w-6 h-6 text-lilac-300 star-twinkle star-delay-2" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2L14.8 8.5L22 9.3L16.5 14L18.2 21L12 17.3L5.8 21L7.5 14L2 9.3L9.2 8.5L12 2Z"/>
+        </svg>
+        <svg class="absolute bottom-16 right-8 w-8 h-8 text-bubblegum-200 star-twinkle star-delay-3" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 1L14.5 9.5L23 12L14.5 14.5L12 23L9.5 14.5L1 12L9.5 9.5L12 1Z"/>
+        </svg>
     </div>
-  </header>
 
-  <main class="container">
-    <!-- SHIFT & MILEAGE TAB -->
-    <section id="tab-shift" class="tab-panel active">
-      <div class="card">
-        <div class="card-title">
-          <span>Таймер зміни</span>
-          <span id="shiftEarnPreview" style="color:#16a34a;font-size:15px;">0.00 грн</span>
-        </div>
-        <!-- Primary controls moved to the TOP of the control area for easy one-handed access -->
-        <div class="btn-row">
-          <button type="button" id="btnStart" class="btn btn-start">▶ Старт</button>
-          <button type="button" id="btnStop" class="btn btn-stop" disabled>■ Стоп</button>
-        </div>
-        <div id="timerDisplay" class="timer-display">00:00:00</div>
-        <div id="timerSub" class="timer-sub">Натисніть «Старт», щоб почати відлік зміни</div>
-      </div>
+    <!-- Main Mobile-First Container -->
+    <div class="max-w-md mx-auto px-4 pt-5 relative z-10 space-y-5">
 
-      <div class="card">
-        <div class="card-title">
-          <span>Розрахунок кілометражу та ставки</span>
-        </div>
-        <div class="form-grid">
-          <div class="field">
-            <label for="hourlyRate">Ставка (грн/год)</label>
-            <input id="hourlyRate" type="number" min="0" step="1" value="200" inputmode="decimal" />
-          </div>
-          <div class="field">
-            <label for="kmRate">Компенсація авто (грн/км)</label>
-            <input id="kmRate" type="number" min="0" step="0.5" value="8" inputmode="decimal" />
-          </div>
-          <div class="field">
-            <label for="odoStart">Одометр старт (км)</label>
-            <input id="odoStart" type="number" min="0" step="0.1" placeholder="напр. 12450" inputmode="decimal" />
-          </div>
-          <div class="field">
-            <label for="odoEnd">Одометр фініш (км)</label>
-            <input id="odoEnd" type="number" min="0" step="0.1" placeholder="напр. 12475" inputmode="decimal" />
-          </div>
-          <div class="field full">
-            <label for="directKm">Або введіть пробіг напряму (км)</label>
-            <input id="directKm" type="number" min="0" step="0.1" placeholder="Якщо не заповнено одометр" inputmode="decimal" />
-          </div>
-          <div class="field full">
-            <label for="shiftNote">Маршрут / примітка</label>
-            <input id="shiftNote" type="text" placeholder="напр. Школа → Гурток → Дім" />
-          </div>
-        </div>
+        <!-- 1. HEADER -->
+        <header class="cute-card rounded-[28px] p-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-13 h-13 p-2.5 rounded-2xl bg-gradient-to-br from-lilac-200 to-bubblegum-200 flex items-center justify-center shadow-inner float-cute">
+                    <span class="text-3xl leading-none">👑</span>
+                </div>
+                <div>
+                    <h1 class="text-xl font-black text-berry-700 leading-tight flex items-center gap-1.5">
+                        Няня Помічниця
+                        <span class="text-bubblegum-400 text-lg">✨</span>
+                    </h1>
+                    <p id="currentDateText" class="text-xs font-bold text-berry-500/80 capitalize mt-0.5">
+                        Завантаження дати...
+                    </p>
+                </div>
+            </div>
+            <div class="bg-bubblegum-100 border border-bubblegum-200 px-3 py-1.5 rounded-full flex items-center gap-1">
+                <span class="text-xs">🎀</span>
+                <span class="text-[11px] font-extrabold text-bubblegum-500 tracking-wide">Щодня</span>
+            </div>
+        </header>
 
-        <div class="calc-preview">
-          <div>
-            Пройдено за поїздку
-            <strong id="previewKm">0.0 км</strong>
-          </div>
-          <div>
-            До виплати за авто
-            <strong id="previewKmCost">0.00 грн</strong>
-          </div>
+        <!-- Quick Daily Summary Pill -->
+        <div class="grid grid-cols-2 gap-3">
+            <div class="cute-card rounded-3xl p-3 flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-2xl bg-lilac-100 flex items-center justify-center text-xl">
+                    ⭐
+                </div>
+                <div>
+                    <p class="text-[11px] font-bold text-berry-500/75 uppercase tracking-wide">Виконано</p>
+                    <p class="text-lg font-black text-berry-700 leading-none mt-0.5">
+                        <span id="doneCountBadge">0</span> <span class="text-xs font-bold text-berry-500/70">справ</span>
+                    </p>
+                </div>
+            </div>
+            <div class="cute-card rounded-3xl p-3 flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-2xl bg-bubblegum-100 flex items-center justify-center text-xl">
+                    🌸
+                </div>
+                <div>
+                    <p class="text-[11px] font-bold text-bubblegum-500/80 uppercase tracking-wide">Витрати</p>
+                    <p class="text-lg font-black text-berry-700 leading-none mt-0.5">
+                        <span id="headerTotalSum">0</span> <span class="text-xs font-bold text-berry-500/70">грн</span>
+                    </p>
+                </div>
+            </div>
         </div>
 
-        <button type="button" id="btnSaveTrip" class="btn btn-primary">💾 Зберегти зміну / поїздку в історію</button>
-      </div>
-    </section>
+        <!-- WORKDAY SHIFT CARD (START / FINISH) -->
+        <section class="cute-card rounded-[28px] p-4 space-y-3.5 relative overflow-hidden">
+            <div class="flex items-center justify-between">
+                <h2 class="text-base font-black text-berry-700 flex items-center gap-1.5">
+                    <span>⏰</span> Робочий день
+                </h2>
+                <span id="shiftStatusBadge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-lilac-100 text-berry-600 flex items-center gap-1">
+                    <span>💤</span> Не розпочато
+                </span>
+            </div>
 
-    <!-- EXPENSES TAB -->
-    <section id="tab-expenses" class="tab-panel">
-      <div class="card">
-        <div class="card-title">Фіксація витрат</div>
-        <div class="form-grid">
-          <div class="field">
-            <label for="expCategory">Категорія</label>
-            <select id="expCategory">
-              <option value="Пальне">Пальне</option>
-              <option value="Паркування">Паркування</option>
-              <option value="Дитячі товари">Дитячі товари</option>
-              <option value="Їжа / перекус">Їжа / перекус</option>
-              <option value="Інше">Інше</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="expAmount">Сума (грн)</label>
-            <input id="expAmount" type="number" min="0.01" step="0.01" placeholder="0.00" inputmode="decimal" />
-          </div>
-          <div class="field full">
-            <label for="expDesc">Опис</label>
-            <input id="expDesc" type="text" placeholder="напр. Заправка WOG або квитки" />
-          </div>
-        </div>
-        <button type="button" id="btnAddExpense" class="btn btn-primary">+ Додати витрату</button>
-      </div>
+            <!-- Live Duration Display -->
+            <div class="bg-pearl border-2 border-dashed border-lilac-200 rounded-2xl p-3 flex items-center justify-between">
+                <span class="text-xs font-extrabold text-berry-600 flex items-center gap-1.5">
+                    <span>✨</span> Тривалість:
+                </span>
+                <span id="shiftDurationText" class="text-base font-black text-berry-700">
+                    0 год 00 хв
+                </span>
+            </div>
 
-      <div class="card">
-        <div class="card-title">
-          <span>Список витрат</span>
-          <span id="expensesTotalBadge" style="color:#dc2626;font-size:14px;">0.00 грн</span>
-        </div>
-        <div id="expensesList" class="item-list"></div>
-      </div>
-    </section>
+            <!-- Start / Finish Buttons -->
+            <div class="grid grid-cols-2 gap-3">
+                <button id="startShiftBtn" onclick="startShift(event)" class="cute-btn bg-gradient-to-r from-berry-500 to-lilac-400 text-white font-black py-3 rounded-2xl text-sm flex items-center justify-center gap-1.5">
+                    <span>🌅</span> Старт дня
+                </button>
+                <button id="finishShiftBtn" onclick="finishShift(event)" class="cute-btn-pink bg-gradient-to-r from-bubblegum-400 to-bubblegum-500 text-white font-black py-3 rounded-2xl text-sm flex items-center justify-center gap-1.5">
+                    <span>🌙</span> Фініш дня
+                </button>
+            </div>
 
-    <!-- HISTORY TAB -->
-    <section id="tab-history" class="tab-panel">
-      <div class="card">
-        <div class="card-title">
-          <span>Загальна статистика</span>
-          <div style="display:flex;gap:6px;">
-            <button type="button" id="btnExportCsv" class="btn btn-outline btn-small">CSV</button>
-            <button type="button" id="btnClearAll" class="btn btn-outline btn-small" style="color:#dc2626;">Очистити</button>
-          </div>
-        </div>
-        <div class="stats-grid">
-          <div class="stat-box">
-            <div class="stat-label">Всього змін</div>
-            <div id="statShifts" class="stat-value">0</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Всього пробіг</div>
-            <div id="statKm" class="stat-value">0.0 км</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Заробіток + авто</div>
-            <div id="statEarned" class="stat-value">0.00 грн</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Витрати</div>
-            <div id="statExpenses" class="stat-value">0.00 грн</div>
-          </div>
-        </div>
-      </div>
+            <!-- Manual Time Adjustment Inputs -->
+            <div class="grid grid-cols-2 gap-3 pt-1">
+                <label class="block">
+                    <span class="text-[10px] font-extrabold text-berry-500/80 uppercase tracking-wide block mb-1 pl-1">Початок</span>
+                    <input id="shiftStartInput" type="time" onchange="manualShiftTimeChange()"
+                        class="w-full bg-pearl border-2 border-lilac-200 focus:border-berry-500 focus:outline-none rounded-2xl px-3 py-2 text-sm font-black text-berry-700 text-center">
+                </label>
+                <label class="block">
+                    <span class="text-[10px] font-extrabold text-bubblegum-500/80 uppercase tracking-wide block mb-1 pl-1">Завершення</span>
+                    <input id="shiftFinishInput" type="time" onchange="manualShiftTimeChange()"
+                        class="w-full bg-pearl border-2 border-lilac-200 focus:border-bubblegum-400 focus:outline-none rounded-2xl px-3 py-2 text-sm font-black text-berry-700 text-center">
+                </label>
+            </div>
+        </section>
 
-      <div class="card">
-        <div class="card-title">Історія поїздок та змін</div>
-        <div id="historyList" class="item-list"></div>
-      </div>
-    </section>
-  </main>
+        <!-- Navigation Tabs -->
+        <nav class="cute-card rounded-full p-1.5 flex items-center justify-between gap-1">
+            <button onclick="switchTab('today')" id="tabBtn-today" class="tab-active flex-1 py-2.5 px-3 rounded-full text-xs font-extrabold transition-all flex items-center justify-center gap-1">
+                <span>🌷</span> Сьогодні
+            </button>
+            <button onclick="switchTab('expenses')" id="tabBtn-expenses" class="text-berry-600 flex-1 py-2.5 px-3 rounded-full text-xs font-extrabold transition-all flex items-center justify-center gap-1 hover:bg-lilac-100/60">
+                <span>👛</span> Витрати
+            </button>
+            <button onclick="switchTab('report')" id="tabBtn-report" class="text-berry-600 flex-1 py-2.5 px-3 rounded-full text-xs font-extrabold transition-all flex items-center justify-center gap-1 hover:bg-lilac-100/60">
+                <span>💌</span> Звіт
+            </button>
+            <button onclick="switchTab('history')" id="tabBtn-history" class="text-berry-600 flex-1 py-2.5 px-3 rounded-full text-xs font-extrabold transition-all flex items-center justify-center gap-1 hover:bg-lilac-100/60">
+                <span>📖</span> Архів
+            </button>
+        </nav>
 
-  <nav class="tabs" aria-label="Навігація">
-    <button type="button" class="tab-btn active" data-tab="shift">Зміна і авто</button>
-    <button type="button" class="tab-btn" data-tab="expenses">Витрати</button>
-    <button type="button" class="tab-btn" data-tab="history">Історія</button>
-  </nav>
+        <!-- ==================== TAB 1: СЬОГОДНІ (DESTINATIONS) ==================== -->
+        <section id="tab-today" class="space-y-4">
+            <div class="cute-card rounded-[28px] p-4 space-y-3.5">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-base font-black text-berry-700 flex items-center gap-1.5">
+                        <span>🦄</span> Куди веземо / Активності
+                    </h2>
+                    <span class="text-[11px] font-bold text-berry-500 bg-lilac-100 px-2.5 py-1 rounded-full">
+                        Натисніть картку
+                    </span>
+                </div>
 
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+                <!-- Interactive Destinations Grid -->
+                <div id="destinationsGrid" class="grid grid-cols-2 gap-3">
+                    <!-- Rendered by JS -->
+                </div>
 
-  <script>
-    (function () {
-      const STORAGE_KEYS = {
-        activeShift: "nannytrack_active_shift_v2",
-        trips: "nannytrack_trips_v2",
-        expenses: "nannytrack_expenses_v2",
-        settings: "nannytrack_settings_v2"
-      };
+                <!-- Custom Note / Activity Input -->
+                <div class="pt-2 border-t-2 border-dashed border-lilac-200 space-y-2">
+                    <label class="text-xs font-extrabold text-berry-600 flex items-center gap-1">
+                        <span>📝</span> Додати свою нотатку або активність:
+                    </label>
+                    <div class="flex gap-2">
+                        <input id="customActivityInput" type="text" placeholder="Напр.: на танці, до подружки..." 
+                            class="flex-1 bg-pearl border-2 border-lilac-200 focus:border-bubblegum-400 focus:outline-none rounded-2xl px-3.5 py-2.5 text-sm font-bold text-berry-700 placeholder-berry-500/40 transition-colors">
+                        <button onclick="addCustomActivity(event)" class="cute-btn-pink bg-gradient-to-r from-bubblegum-400 to-bubblegum-500 text-white font-extrabold px-4 rounded-2xl text-lg flex items-center justify-center">
+                            +
+                        </button>
+                    </div>
+                </div>
+            </div>
 
-      const $ = (id) => document.getElementById(id);
+            <!-- Timeline of today's completed activities -->
+            <div class="cute-card rounded-[28px] p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-sm font-black text-berry-700 flex items-center gap-1.5">
+                        <span>🌟</span> Журнал дня
+                    </h3>
+                    <button onclick="clearTodayActivities()" class="text-[11px] font-bold text-bubblegum-500 hover:underline">
+                        Очистити
+                    </button>
+                </div>
+                <div id="todayActivityLog" class="space-y-2">
+                    <!-- Rendered by JS -->
+                </div>
+            </div>
+        </section>
 
-      const loadJSON = (key, fallback) => {
-        try {
-          const raw = localStorage.getItem(key);
-          return raw ? JSON.parse(raw) : fallback;
-        } catch {
-          return fallback;
-        }
-      };
+        <!-- ==================== TAB 2: ВИТРАТИ ==================== -->
+        <section id="tab-expenses" class="hidden space-y-4">
+            <div class="cute-card rounded-[28px] p-4 space-y-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-base font-black text-berry-700 flex items-center gap-1.5">
+                        <span>👛</span> Додати витрату
+                    </h2>
+                    <span class="text-xs font-black text-white bg-gradient-to-r from-berry-500 to-bubblegum-400 px-3 py-1 rounded-full shadow-sm">
+                        Всього: <span id="expenseTotalBadge">0</span> грн
+                    </span>
+                </div>
 
-      const saveJSON = (key, value) => {
-        try {
-          localStorage.setItem(key, JSON.stringify(value));
-        } catch {
-          showToast("Не вдалося зберегти дані у localStorage");
-        }
-      };
+                <!-- Category Selector Badges -->
+                <div>
+                    <p class="text-xs font-extrabold text-berry-600 mb-2">Оберіть категорію:</p>
+                    <div id="expenseCategories" class="grid grid-cols-3 gap-2">
+                        <!-- Rendered by JS -->
+                    </div>
+                </div>
 
-      const escapeHtml = (str) =>
-        String(str || "")
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;")
-          .replace(/'/g, "&#39;");
+                <!-- Amount & Description -->
+                <div class="space-y-3">
+                    <div>
+                        <label class="text-xs font-extrabold text-berry-600 block mb-1">Сума (грн)</label>
+                        <input id="expenseAmount" type="number" inputmode="decimal" placeholder="0" 
+                            class="w-full bg-pearl border-2 border-lilac-200 focus:border-berry-500 focus:outline-none rounded-2xl px-4 py-3 text-lg font-black text-berry-700 placeholder-berry-500/35">
+                    </div>
+                    <div>
+                        <label class="text-xs font-extrabold text-berry-600 block mb-1">Короткий опис</label>
+                        <input id="expenseDesc" type="text" placeholder="Напр.: зошити, морозиво, вхідний квиток..." 
+                            class="w-full bg-pearl border-2 border-lilac-200 focus:border-berry-500 focus:outline-none rounded-2xl px-4 py-3 text-sm font-bold text-berry-700 placeholder-berry-500/40">
+                    </div>
+                    <button onclick="addExpense(event)" class="cute-btn w-full bg-gradient-to-r from-berry-500 to-bubblegum-500 text-white font-black py-3.5 rounded-2xl text-sm flex items-center justify-center gap-2 tracking-wide">
+                        <span>✨</span> Додати витрату <span>✨</span>
+                    </button>
+                </div>
+            </div>
 
-      const fmtMoney = (num) => (Number(num) || 0).toFixed(2) + " грн";
-      const fmtDuration = (ms) => {
-        const totalSec = Math.max(0, Math.floor(ms / 1000));
-        const h = String(Math.floor(totalSec / 3600)).padStart(2, "0");
-        const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
-        const s = String(totalSec % 60).padStart(2, "0");
-        return h + ":" + m + ":" + s;
-      };
+            <!-- List of Today's Expenses -->
+            <div class="cute-card rounded-[28px] p-4 space-y-3">
+                <h3 class="text-sm font-black text-berry-700 flex items-center gap-1.5">
+                    <span>🎀</span> Сьогоднішні витрати
+                </h3>
+                <div id="expensesList" class="space-y-2.5">
+                    <!-- Rendered by JS -->
+                </div>
+            </div>
+        </section>
 
-      let toastTimer = null;
-      const showToast = (msg) => {
-        const el = $("toast");
-        el.textContent = msg;
-        el.classList.add("show");
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
-      };
+        <!-- ==================== TAB 3: ЗВІТ ДЛЯ БАТЬКІВ ==================== -->
+        <section id="tab-report" class="hidden space-y-4">
+            <div class="cute-card rounded-[28px] p-4 space-y-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-base font-black text-berry-700 flex items-center gap-1.5">
+                        <span>💌</span> Звіт для батьків
+                    </h2>
+                    <span class="text-[11px] font-bold text-berry-500 bg-lilac-100 px-2.5 py-1 rounded-full">
+                        Авто-текст
+                    </span>
+                </div>
 
-      let activeShift = loadJSON(STORAGE_KEYS.activeShift, null);
-      let trips = loadJSON(STORAGE_KEYS.trips, []);
-      let expenses = loadJSON(STORAGE_KEYS.expenses, []);
-      const settings = loadJSON(STORAGE_KEYS.settings, { hourlyRate: 200, kmRate: 8 });
-      let lastStoppedDurationMs = 0;
-      let timerInterval = null;
-
-      $("hourlyRate").value = settings.hourlyRate ?? 200;
-      $("kmRate").value = settings.kmRate ?? 8;
-
-      const getRates = () => ({
-        hourlyRate: Math.max(0, parseFloat($("hourlyRate").value) || 0),
-        kmRate: Math.max(0, parseFloat($("kmRate").value) || 0)
-      });
-
-      const persistRates = () => {
-        saveJSON(STORAGE_KEYS.settings, getRates());
-        updatePreviews();
-      };
-
-      const getCalculatedKm = () => {
-        const startVal = $("odoStart").value.trim();
-        const endVal = $("odoEnd").value.trim();
-        if (startVal !== "" && endVal !== "") {
-          const diff = parseFloat(endVal) - parseFloat(startVal);
-          return Number.isFinite(diff) && diff > 0 ? diff : 0;
-        }
-        const direct = parseFloat($("directKm").value);
-        ret
+                <div class="bg-pearl border-2 border-dashed border
