@@ -1,9 +1,8 @@
 <!DOCTYPE html>
 <html>
 <head>
-<!DOCTYPE html>
-<html>
-<head>
+  <meta charset="UTF-8">
+  <title>Додаток</title>
   <style>
     body {
       font-family: sans-serif;
@@ -13,6 +12,8 @@
 </head>
 <body>
   <h1>Додаток працює</h1>
+  <div id="data-container"></div>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
     import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
@@ -29,14 +30,23 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    async function showName() {
-      const docRef = doc(db, "nany", "Name");
-      const snap = await getDoc(docRef);
-      if (snap.exists()) {
-        document.body.innerHTML += `<p>${snap.data().Name}</p>`;
+    async function loadData() {
+      try {
+        const docRef = doc(db, "nany", "Name");
+        const docSnap = await getDoc(docRef);
+        
+        if (docSnap.exists()) {
+          const data = docSnap.data();
+          document.getElementById("data-container").innerHTML = `<p>${data.Name}</p>`;
+        } else {
+          document.getElementById("data-container").innerHTML = "<p>Дані не знайдено</p>";
+        }
+      } catch (error) {
+        console.error("Помилка завантаження даних:", error);
       }
     }
-    showName();
+
+    loadData();
   </script>
 </body>
 </html>
