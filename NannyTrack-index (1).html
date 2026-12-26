@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NannyTrack — Облік змін, поїздок та витрат</title>
+  <style>
+    :root {
+      --bg: #f3f5f9;
+      --surface: #ffffff;
+      --header-bg: #111827;
+      --header-text: #f9fafb;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #16a34a;
+      --success-hover: #15803d;
+      --danger: #dc2626;
+      --danger-hover: #b91c1c;
+      --warning: #d97706;
+      --radius: 16px;
+      --shadow: 0 4px 16px rgba(17, 24, 39, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 32px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: var(--header-text);
+      padding: 18px 16px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+    }
+
+    .header-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: rgba(59, 130, 246, 0.22);
+      border: 1px solid rgba(147, 197, 253, 0.35);
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+
+    .status-badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #e2e8f0;
+      white-space: nowrap;
+    }
+
+    .status-badge.active {
+      background: rgba(22, 163, 74, 0.24);
+      color: #86efac;
+      border: 1px solid rgba(134, 239, 172, 0.4);
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 16px auto 0;
+      padding: 0 14px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: #e5e7eb;
+      padding: 5px;
+      border-radius: 14px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: #374151;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 10px 8px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(229, 231, 235, 0.7);
+    }
+
+    .card-title {
+      margin: 0 0 12px;
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .timer-display {
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(38px, 11vw, 56px);
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: #0f172a;
+      margin: 8px 0 6px;
+    }
+
+    .timer-sub {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn {
+      min-height: 48px;
+      border: none;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 12px 14px;
+      transition: transform 0.08s ease, background 0.18s ease, opacity 0.18s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-start {
+      background: var(--success);
+      color: #fff;
+    }
+    .btn-start:hover:not(:disabled) { background: var(--success-hover); }
+
+    .btn-stop {
+      background: var(--danger);
+      color: #fff;
+    }
+    .btn-stop:hover:not(:disabled) { background: var(--danger-hover); }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      width: 100%;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+
+    .btn-outline {
+      background: #f3f4f6;
+      color: #374151;
+      border: 1px solid var(--border);
+    }
+
+    .btn-small {
+      min-height: 36px;
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 9px;
+      font-weight: 600;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #4b5563;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      min-height: 44px;
+      border: 1px solid #d1d5db;
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 15px;
+      font-family: inherit;
+      color: var(--text);
+      background: #fff;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    .calc-preview {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .calc-preview strong {
+      display: block;
+      font-size: 17px;
+      color: #1e40af;
+      margin-top: 2px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .stat-value {
+      font-size: 19px;
+      font-weight: 800;
+      margin-top: 3px;
+      color: #0f172a;
+    }
+
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      background: #fafafa;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .item-main {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .item-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 0 0 3px;
+      color: #111827;
+    }
+
+    .item-meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0;
+      word-break: break-word;
+    }
+
+    .item-amount {
+      font-size: 15px;
+      font-weight: 800;
+      color: #0f172a;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .del-btn {
+      margin-top: 6px;
+      background: #fee2e2;
+      color: #b91c1c;
+      border: none;
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      padding: 20px 10px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%) translateY(20px);
+      background: #111827;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 50;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 420px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      .calc-preview {
+        grid-template-columns: 1fr;
+      }
+      .tab-btn {
+        font-size: 13px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">🚗</div>
+        <div>
+          <h1>NannyTrack</h1>
+          <p>Зміни, кілометраж та витрати</p>
+        </div>
+      </div>
+      <div id="headerStatus" class="status-badge">Очікування</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="tabs" aria-label="Навігація">
+      <button class="tab-btn active" data-tab="shift">Зміна і авто</button>
+      <button class="tab-btn" data-tab="expenses">Витрати</button>
+      <button class="tab-btn" data-tab="history">Історія</button>
+    </nav>
+
+    <!-- SHIFT & MILEAGE TAB -->
+    <section id="tab-shift" class="tab-panel active">
+      <div class="card">
+        <div class="card-title">
+          <span>Таймер зміни</span>
+          <span id="shiftEarnPreview" style="color:#16a34a;font-size:14px;">0.00 грн</span>
+        </div>
+        <div id="timerDisplay" class="timer-display">00:00:00</div>
+        <div id="timerSub" class="timer-sub">Натисніть «Старт», щоб почати відлік зміни</div>
+        <div class="btn-row">
+          <button id="btnStart" class="btn btn-start">▶ Старт</button>
+          <button id="btnStop" class="btn btn-stop" disabled>■ Стоп</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Розрахунок кілометражу та ставки</span>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="hourlyRate">Ставка (грн/год)</label>
+            <input id="hourlyRate" type="number" min="0" step="1" value="200" inputmode="decimal" />
+          </div>
+          <div class="field">
+            <label for="kmRate">Компенсація авто (грн/км)</label>
+            <input id="kmRate" type="number" min="0" step="0.5" value="8" inputmode="decimal" />
+          </div>
+          <div class="field">
+            <label for="odoStart">Одометр старт (км)</label>
+            <input id="odoStart" type="number" min="0" step="0.1" placeholder="напр. 12450" inputmode="decimal" />
+          </div>
+          <div class="field">
+            <label for="odoEnd">Одометр фініш (км)</label>
+            <input id="odoEnd" type="number" min="0" step="0.1" placeholder="напр. 12475" inputmode="decimal" />
+          </div>
+          <div class="field full">
+            <label for="directKm">Або введіть пробіг напряму (км)</label>
+            <input id="directKm" type="number" min="0" step="0.1" placeholder="Якщо не заповнено одометр" inputmode="decimal" />
+          </div>
+          <div class="field full">
+            <label for="shiftNote">Маршрут / примітка</label>
+            <input id="shiftNote" type="text" placeholder="напр. Школа → Гурток → Дім" />
+          </div>
+        </div>
+
+        <div class="calc-preview">
+          <div>
+            Пройдено за поїздку
+            <strong id="previewKm">0.0 км</strong>
+          </div>
+          <div>
+            До виплати за авто
+            <strong id="previewKmCost">0.00 грн</strong>
+          </div>
+        </div>
+
+        <button id="btnSaveTrip" class="btn btn-primary">💾 Зберегти зміну / поїздку в історію</button>
+      </div>
+    </section>
+
+    <!-- EXPENSES TAB -->
+    <section id="tab-expenses" class="tab-panel">
+      <div class="card">
+        <div class="card-title">Фіксація витрат</div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="expCategory">Категорія</label>
+            <select id="expCategory">
+              <option value="Пальне">Пальне</option>
+              <option value="Паркування">Паркування</option>
+              <option value="Дитячі товари">Дитячі товари</option>
+              <option value="Їжа / перекус">Їжа / перекус</option>
+              <option value="Інше">Інше</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="expAmount">Сума (грн)</label>
+            <input id="expAmount" type="number" min="0.01" step="0.01" placeholder="0.00" inputmode="decimal" />
+          </div>
+          <div class="field full">
+            <label for="expDesc">Опис</label>
+            <input id="expDesc" type="text" placeholder="напр. Заправка WOG або квитки" />
+          </div>
+        </div>
+        <button id="btnAddExpense" class="btn btn-primary">+ Додати витрату</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Список витрат</span>
+          <span id="expensesTotalBadge" style="color:#dc2626;font-size:14px;">0.00 грн</span>
+        </div>
+        <div id="expensesList" class="item-list"></div>
+      </div>
+    </section>
+
+    <!-- HISTORY TAB -->
+    <section id="tab-history" class="tab-panel">
+      <div class="card">
+        <div class="card-title">
+          <span>Загальна статистика</span>
+          <div style="display:flex;gap:6px;">
+            <button id="btnExportCsv" class="btn btn-outline btn-small">CSV</button>
+            <button id="btnClearAll" class="btn btn-outline btn-small" style="color:#dc2626;">Очистити</button>
+          </div>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-label">Всього змін</div>
+            <div id="statShifts" class="stat-value">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Всього пробіг</div>
+            <div id="statKm" class="stat-value">0.0 км</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Заробіток + авто</div>
+            <div id="statEarned" class="stat-value">0.00 грн</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Витрати</div>
+            <div id="statExpenses" class="stat-value">0.00 грн</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Історія поїздок та змін</div>
+        <div id="historyList" class="item-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEYS = {
+        activeShift: "nannytrack_active_shift_v2",
+        trips: "nannytrack_trips_v2",
+        expenses: "nannytrack_expenses_v2",
+        settings: "nannytrack_settings_v2"
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      const loadJSON = (key, fallback) => {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch {
+          return fallback;
+        }
+      };
+
+      const saveJSON = (key, value) => {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch {
+          showToast("Не вдалося зберегти дані у localStorage");
+        }
+      };
+
+      const escapeHtml = (str) =>
+        String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+
+      const fmtMoney = (num) => (Number(num) || 0).toFixed(2) + " грн";
+      const fmtDuration = (ms) => {
+        const totalSec = Math.max(0, Math.floor(ms / 1000));
+        const h = String(Math.floor(totalSec / 3600)).padStart(2, "0");
+        const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
+        const s = String(totalSec % 60).padStart(2, "0");
+        return h + ":" + m + ":" + s;
+      };
+
+      let toastTimer = null;
+      const showToast = (msg) => {
+        const el = $("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+      };
+
+      let activeShift = loadJSON(STORAGE_KEYS.activeShift, null);
+      let trips = loadJSON(STORAGE_KEYS.trips, []);
+      let expenses = loadJSON(STORAGE_KEYS.expenses, []);
+      const settings = loadJSON(STORAGE_KEYS.settings, { hourlyRate: 200, kmRate: 8 });
+      let lastStoppedDurationMs = 0;
+      let timerInterval = null;
+
+      $("hourlyRate").value = settings.hourlyRate ?? 200;
+      $("kmRate").value = settings.kmRate ?? 8;
+
+      const getRates = () => ({
+        hourlyRate: Math.max(0, parseFloat($("hourlyRate").value) || 0),
+        kmRate: Math.max(0, parseFloat($("kmRate").value) || 0)
+      });
+
+      const persistRates = () => {
+        saveJSON(STORAGE_KEYS.settings, getRates());
+        updatePreviews();
+      };
+
+      const getCalculatedKm = () => {
+        const startVal = $("odoStart").value.trim();
+        const endVal = $("odoEnd").value.trim();
+        if (startVal !== "" && endVal !== "") {
+          const diff = parseFloat(endVal) - parseFloat(startVal);
+          return Number.isFinite(diff) && diff > 0 ? diff : 0;
+        }
+        const direct = parseFloat($("directKm").value);
+        return Number.isFinite(direct) && direct > 0 ? direct : 0;
+      };
+
+      const getCurrentElapsedMs = () => {
+        if (activeShift && activeShift.startMs) {
+          return Date.now() - activeShift.startMs;
+        }
+        return lastStoppedDurationMs;
+      };
+
+      const updateTimerUI = () => {
+        const elapsed = getCurrentElapsedMs();
+        $("timerDisplay").textContent = fmtDuration(elapsed);
+
+        const { hourlyRate } = getRates();
+        const hours = elapsed / 3600000;
+        $("shiftEarnPreview").textContent = fmtMoney(hours * hourlyRate);
+
+        const running = Boolean(activeShift && activeShift.startMs);
+        $("btnStart").disabled = running;
+        $("btnStop").disabled = !running;
+
+        const badge = $("headerStatus");
+        if (running) {
+          badge.textContent = "Зміна активна";
+          badge.classList.add("active");
+          $("timerSub").textContent =
+            "Початок: " + new Date(activeShift.startMs).toLocaleTimeString("uk-UA", { hour: "2-digit", minute: "2-digit" });
+        } else {
+          badge.textContent = "Очікування";
+          badge.classList.remove("active");
+          $("timerSub").textContent =
+            lastStoppedDurationMs > 0
+              ? "Зміну зупинено. Можете зберегти її нижче."
+              : "Натисніть «Старт», щоб почати відлік зміни";
+        }
+      };
+
+      const updatePreviews = () => {
+        const km = getCalculatedKm();
+        const { kmRate } = getRates();
+        $("previewKm").textContent = km.toFixed(1) + " км";
+        $("previewKmCost").textContent = fmtMoney(km * kmRate);
+        updateTimerUI();
+      };
+
+      const startTimerLoop = () => {
+        clearInterval(timerInterval);
+        timerInterval = setInterval(updateTimerUI, 1000);
+      };
+
+      // Tabs
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+          document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+          btn.classList.add("active");
+          $("tab-" + btn.dataset.tab).classList.add("active");
+        });
+      });
+
+      // Timer controls
+      $("btnStart").addEventListener("click", () => {
+        activeShift = { startMs: Date.now() };
+        lastStoppedDurationMs = 0;
+        saveJSON(STORAGE_KEYS.activeShift, activeShift);
+        updateTimerUI();
+        startTimerLoop();
+        showToast("Зміну розпочато");
+      });
+
+      $("btnStop").addEventListener("click", () => {
+        if (!activeShift || !activeShift.startMs) return;
+        lastStoppedDurationMs = Date.now() - activeShift.startMs;
+        activeShift = null;
+        saveJSON(STORAGE_KEYS.activeShift, null);
+        clearInterval(timerInterval);
+        updateTimerUI();
+        showToast("Таймер зупинено");
+      });
+
+      // Live recalculations
+      ["hourlyRate", "kmRate"].forEach((id) => $(id).addEventListener("input", persistRates));
+      ["odoStart", "odoEnd", "directKm"].forEach((id) => $(id).addEventListener("input", updatePreviews));
+
+      // Save trip / shift
+      $("btnSaveTrip").addEventListener("click", () => {
+        const startVal = $("odoStart").value.trim();
+        const endVal = $("odoEnd").value.trim();
+        if (startVal !== "" && endVal !== "" && parseFloat(endVal) < parseFloat(startVal)) {
+          showToast("Кінцевий одометр не може бути меншим за початковий");
+          return;
+        }
+
+        const durationMs = getCurrentElapsedMs();
+        const km = getCalculatedKm();
+        const note = $("shiftNote").value.trim();
+        const { hourlyRate, kmRate } = getRates();
+
+        if (durationMs <= 0 && km <= 0 && !note) {
+          showToast("Запустіть таймер або введіть пробіг");
+          return;
+        }
+
+        const hours = durationMs / 3600000;
+        const shiftPay = hours * hourlyRate;
+        const kmPay = km * kmRate;
+
+        const record = {
+          id: Date.now().toString(),
+          date: new Date().toLocaleString("uk-UA"),
+          durationMs,
+          km,
+          shiftPay,
+          kmPay,
+          totalPay: shiftPay + kmPay,
+          note: note || "Поїздка / зміна"
+        };
+
+        trips.unshift(record);
+        saveJSON(STORAGE_KEYS.trips, trips);
+
+        // Reset active shift & inputs
+        activeShift = null;
+        lastStoppedDurationMs = 0;
+        saveJSON(STORAGE_KEYS.activeShift, null);
+        clearInterval(timerInterval);
+
+        $("odoStart").value = "";
+        $("odoEnd").value = "";
+        $("directKm").value = "";
+        $("shiftNote").value = "";
+
+        updatePreviews();
+        renderHistory();
+        showToast("Зміну збережено в історію");
+      });
+
+      // Expenses
+      $("btnAddExpense").addEventListener("click", () => {
+        const category = $("expCategory").value;
+        const amount = parseFloat($("expAmount").value);
+        const desc = $("expDesc").value.trim();
+
+        if (!Number.isFinite(amount) || amount <= 0) {
+          showToast("Введіть коректну суму витрати");
+          return;
+        }
+
+        expenses.unshift({
+          id: Date.now().toString(),
+          date: new Date().toLocaleString("uk-UA"),
+          category,
+          amount,
+          desc
+        });
+        saveJSON(STORAGE_KEYS.expenses, expenses);
+
+        $("expAmount").value = "";
+        $("expDesc").value = "";
+        renderExpenses();
+        renderHistory();
+        showToast("Витрату додано");
+      });
+
+      const renderExpenses = () => {
+        const list = $("expensesList");
+        const total = expenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+        $("expensesTotalBadge").textContent = fmtMoney(total);
+
+        if (!expenses.length) {
+          list.innerHTML = '<div class="empty">Поки що немає витрат</div>';
+          return;
+        }
+
+        list.innerHTML = expenses
+          .map(
+            (e) => `
+          <div class="item">
+            <div class="item-main">
+              <div class="item-title">${escapeHtml(e.category)}</div>
+              <p class="item-meta">${escapeHtml(e.desc || "Без опису")} • ${escapeHtml(e.date)}</p>
+            </div>
+            <div>
+              <div class="item-amount">${fmtMoney(e.amount)}</div>
+              <button class="del-btn" data-del-exp="${escapeHtml(e.id)}">Видалити</button>
+            </div>
+          </div>`
+          )
+          .join("");
+
+        list.querySelectorAll("[data-del-exp]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            expenses = expenses.filter((x) => x.id !== btn.dataset.delExp);
+            saveJSON(STORAGE_KEYS.expenses, expenses);
+            renderExpenses();
+            renderHistory();
+          });
+        });
+      };
+
+      const renderHistory = () => {
+        const list = $("historyList");
+        const totalKm = trips.reduce((s, t) => s + (Number(t.km) || 0), 0);
+        const totalEarned = trips.reduce((s, t) => s + (Number(t.totalPay) || 0), 0);
+        const totalExp = expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+
+        $("statShifts").textContent = String(trips.length);
+        $("statKm").textContent = totalKm.toFixed(1) + " км";
+        $("statEarned").textContent = fmtMoney(totalEarned);
+        $("statExpenses").textContent = fmtMoney(totalExp);
+
+        if (!trips.length) {
+          list.innerHTML = '<div class="empty">Історія поїздок порожня</div>';
+          return;
+        }
+
+        list.innerHTML = trips
+          .map(
+            (t) => `
+          <div class="item">
+            <div class="item-main">
+              <div class="item-title">${escapeHtml(t.note)}</div>
+              <p class="item-meta">${escapeHtml(t.date)} • Час: ${fmtDuration(t.durationMs)} • ${(Number(t.km) || 0).toFixed(1)} км</p>
+              <p class="item-meta">Зміна: ${fmtMoney(t.shiftPay)} + Авто: ${fmtMoney(t.kmPay)}</p>
+            </div>
+            <div>
+              <div class="item-amount">${fmtMoney(t.totalPay)}</div>
+              <button class="del-btn" data-del-trip="${escapeHtml(t.id)}">Видалити</button>
+            </div>
+          </div>`
+          )
+          .join("");
+
+        list.querySelectorAll("[data-del-trip]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            trips = trips.filter((x) => x.id !== btn.dataset.delTrip);
+            saveJSON(STORAGE_KEYS.trips, trips);
+            renderHistory();
+          });
+        });
+      };
+
+      // Export CSV
+      $("btnExportCsv").addEventListener("click", () => {
+        if (!trips.length && !expenses.length) {
+          showToast("Немає даних для експорту");
+          return;
+        }
+        const rows = [["Тип", "Дата", "Опис / Категорія", "Час", "Км", "Сума (грн)"]];
+        trips.forEach((t) =>
+          rows.push(["Зміна/Поїздка", t.date, t.note, fmtDuration(t.durationMs), (t.km || 0).toFixed(1), (t.totalPay || 0).toFixed(2)])
+        );
+        expenses.forEach((e) =>
+          rows.push(["Витрата", e.date, e.category + (e.desc ? ": " + e.desc : ""), "", "", (-Math.abs(e.amount || 0)).toFixed(2)])
+        );
+        const csv = "﻿" + rows.map((r) => r.map((v) => '"' + String(v).replace(/"/g, '""') + '"').join(",")).join("
+");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "nannytrack-export.csv";
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("CSV експортовано");
+      });
+
+      // Clear all
+      $("btnClearAll").addEventListener("click", () => {
+        if (!confirm("Очистити всю історію поїздок та витрат?")) return;
+        trips = [];
+        expenses = [];
+        saveJSON(STORAGE_KEYS.trips, trips);
+        saveJSON(STORAGE_KEYS.expenses, expenses);
+        renderExpenses();
+        renderHistory();
+        showToast("Історію очищено");
+      });
+
+      // Init
+      updatePreviews();
+      if (activeShift && activeShift.startMs) {
+        startTimerLoop();
+      }
+      renderExpenses();
+      renderHistory();
+    })();
+  </script>
+</body>
+</html>
