@@ -52,50 +52,10 @@ const analytics = getAnalytics(app);
   const app = initializeApp(firebaseConfig);
   const analytics = getAnalytics(app);
   </script>
-  <div>
-
-  <input type="text" id="searchInput" placeholder="Пошук за іменем...">
-  <div id="nannies-list"></div>
-  </div>
+<div style="margin-top: 20px;">
+  <h2>Іриска</h2>
+  <p>Няня</p>
+</div>
   
-<script type="module">
-  import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
-
-  const db = getFirestore();
-  const searchInput = document.getElementById('searchInput');
-  const nanniesList = document.getElementById('nannies-list');
-
-  searchInput.addEventListener('input', async (e) => {
-    const searchTerm = e.target.value.toLowerCase();
-    nanniesList.innerHTML = 'Пошук...';
-
-    try {
-      const querySnapshot = await getDocs(collection(db, 'nannies'));
-      nanniesList.innerHTML = '';
-      
-      let found = false;
-      querySnapshot.forEach((doc) => {
-        const nanny = doc.data();
-        if (Nanys.Taitle && Nanys.Taitle.toLowerCase().includes(searchTerm)) {
-          found = true;
-          const nannyItem = document.createElement('div');
-          nannyItem.style.margin = '10px 0';
-          nannyItem.style.padding = '10px';
-          nannyItem.style.border = '1px solid #ccc';
-          nannyItem.textContent = `ім'я: ${Nanys.Taitle}`;
-          nanniesList.appendChild(nannyItem);
-        }
-      });
-
-      if (!found) {
-        nanniesList.textContent = 'Нянь за таким ім’ям не знайдено.';
-      }
-    } catch (error) {
-      console.error('Помилка завантаження:', error);
-      nanniesList.textContent = 'Не вдалося завантажити дані.';
-    }
-  });
-</script>
-
 </body>
 </html>
