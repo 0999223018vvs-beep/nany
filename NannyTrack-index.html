@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NannyTrack — Облік змін, поїздок та палива</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --header-bg: #0f172a;
+      --header-accent: #1e293b;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --warning: #d97706;
+      --warning-bg: #fef3c7;
+      --border: #e2e8f0;
+      --radius: 16px;
+      --radius-sm: 10px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      --shadow-lg: 0 10px 28px rgba(15, 23, 42, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 40px;
+    }
+
+    /* Dark Header */
+    .app-header {
+      background: linear-gradient(135deg, var(--header-bg) 0%, #1e293b 100%);
+      color: #f8fafc;
+      padding: 18px 16px 0;
+      box-shadow: var(--shadow-lg);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .header-inner {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: rgba(59, 130, 246, 0.2);
+      border: 1px solid rgba(147, 197, 253, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    .brand h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      font-size: 0.78rem;
+      color: #94a3b8;
+    }
+
+    .rate-pill {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #e2e8f0;
+      font-size: 0.75rem;
+      padding: 6px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 11px 12px;
+      border-bottom: 3px solid transparent;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .tab-btn.active {
+      color: #ffffff;
+      border-bottom-color: #3b82f6;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 10px 10px 0 0;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 720px;
+      margin: 16px auto 0;
+      padding: 0 14px;
+    }
+
+    .tab-panel {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .tab-panel.active {
+      display: flex;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Action Controls: Timer & Door Trip */
+    .quick-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 560px) {
+      .quick-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .control-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .control-box.active-state {
+      border-color: #3b82f6;
+      background: #eff6ff;
+    }
+
+    .control-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .timer-display {
+      font-size: 1.8rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .status-note {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease, opacity 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-secondary { background: #e2e8f0; color: var(--text); }
+    .btn-outline {
+      background: transparent;
+      border: 1.5px solid var(--border);
+      color: var(--text);
+    }
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+      flex: 0 0 auto;
+    }
+
+    /* Form */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .form-group.full { grid-column: 1 / -1; }
+
+    label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.92rem;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+    }
+
+    /* Calendar */
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .cal-month {
+      font-weight: 700;
+      font-size: 0.95rem;
+      text-transform: capitalize;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+    }
+
+    .cal-weekday {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 4px 0;
+    }
+
+    .cal-day {
+      min-height: 52px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 2px;
+      cursor: pointer;
+      font-size: 0.78rem;
+    }
+
+    .cal-day.empty {
+      background: transparent;
+      border-color: transparent;
+      cursor: default;
+    }
+
+    .cal-day.today {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+
+    .cal-day.selected {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .cal-day.selected .cal-badge {
+      background: rgba(255, 255, 255, 0.25);
+      color: #fff;
+    }
+
+    .cal-badge {
+      font-size: 0.62rem;
+      font-weight: 700;
+      background: var(--warning-bg);
+      color: var(--warning);
+      padding: 1px 4px;
+      border-radius: 4px;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* List */
+    .entry-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .entry-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      background: var(--surface-alt);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .entry-main {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .entry-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .badge-trip { background: #dbeafe; color: #1e40af; }
+    .badge-shift { background: var(--success-bg); color: #166534; }
+    .badge-fuel { background: var(--warning-bg); color: #92400e; }
+
+    .entry-date {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .entry-desc {
+      font-size: 0.88rem;
+      font-weight: 600;
+      word-break: break-word;
+    }
+
+    .entry-meta {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .entry-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .entry-amount {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    /* Reports KPI */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    @media (min-width: 560px) {
+      .kpi-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .kpi-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .kpi-val {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .kpi-lbl {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .report-preview {
+      width: 100%;
+      min-height: 180px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      white-space: pre-wrap;
+      color: var(--text);
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      padding: 20px 10px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      transition: all 0.25s ease;
+      z-index: 100;
+      pointer-events: none;
+    }
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-row">
+        <div class="brand">
+          <div class="brand-icon">🚗</div>
+          <div>
+            <h1>NannyTrack</h1>
+            <p>Облік змін, поїздок та палива</p>
+          </div>
+        </div>
+        <div class="rate-pill" id="headerRatePill">12 ₴/км • 200 ₴/год</div>
+      </div>
+      <nav class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="shifts">Зміни та поїздки</button>
+        <button class="tab-btn" data-tab="reports">Звіти</button>
+        <button class="tab-btn" data-tab="tariffs">Тарифи</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: Зміни та поїздки -->
+    <section id="tab-shifts" class="tab-panel active">
+      <!-- Timers / Quick actions -->
+      <div class="card">
+        <div class="card-title">Швидка фіксація</div>
+        <div class="quick-grid">
+          <!-- Work Timer -->
+          <div class="control-box" id="workTimerBox">
+            <div class="control-label">Робочий таймер (погодинна оплата)</div>
+            <div class="timer-display" id="workTimerDisplay">00:00:00</div>
+            <div class="status-note" id="workTimerStatus">Готовий до запуску</div>
+            <div class="btn-row">
+              <button class="btn btn-success" id="workStartBtn">▶ Старт зміни</button>
+              <button class="btn btn-danger" id="workStopBtn" disabled>⏹ Стоп</button>
+            </div>
+          </div>
+
+          <!-- Door Trip Start/Finish -->
+          <div class="control-box" id="tripTimerBox">
+            <div class="control-label">Поїздка біля дверей</div>
+            <div class="timer-display" id="tripTimerDisplay">--:--</div>
+            <div class="status-note" id="tripTimerStatus">Поїздку не розпочато</div>
+            <div class="btn-row">
+              <button class="btn btn-primary" id="tripStartBtn">🚀 Старт</button>
+              <button class="btn btn-success" id="tripFinishBtn" disabled>🏁 Фініш</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Manual Entry Form -->
+      <div class="card">
+        <div class="card-title">Додати запис вручну</div>
+        <form id="entryForm" class="form-grid">
+          <div class="form-group">
+            <label for="entryType">Тип запису</label>
+            <select id="entryType">
+              <option value="trip">🚗 Поїздка</option>
+              <option value="shift">⏱ Робоча зміна</option>
+              <option value="fuel">⛽ Паливо</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="entryDate">Дата</label>
+            <input type="date" id="entryDate" required />
+          </div>
+          <div class="form-group" id="kmGroup">
+            <label for="entryKm">Пробіг (км)</label>
+            <input type="number" id="entryKm" step="0.1" min="0" placeholder="0" />
+          </div>
+          <div class="form-group" id="hoursGroup" style="display:none;">
+            <label for="entryHours">Тривалість (год)</label>
+            <input type="number" id="entryHours" step="0.05" min="0" placeholder="0" />
+          </div>
+          <div class="form-group" id="fuelGroup">
+            <label for="entryFuel">Витрати на паливо (₴)</label>
+            <input type="number" id="entryFuel" step="1" min="0" placeholder="0" />
+          </div>
+          <div class="form-group full">
+            <label for="entryNote">Маршрут / Коментар</label>
+            <input type="text" id="entryNote" placeholder="Наприклад: Дім → Школа → Гурток" />
+          </div>
+          <div class="form-group full">
+            <button type="submit" class="btn btn-primary">＋ Зберегти запис</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Calendar with daily fuel/expense totals -->
+      <div class="card">
+        <div class="card-title">
+          <span>Календар витрат на паливо</span>
+          <button class="btn btn-outline btn-sm" id="clearDayFilterBtn" style="display:none;">Показати всі</button>
+        </div>
+        <div class="cal-header">
+          <button class="btn btn-outline btn-sm" id="prevMonthBtn">◀</button>
+          <div class="cal-month" id="calMonthLabel"></div>
+          <button class="btn btn-outline btn-sm" id="nextMonthBtn">▶</button>
+        </div>
+        <div class="cal-grid" id="calWeekdays"></div>
+        <div class="cal-grid" id="calDays" style="margin-top:4px;"></div>
+      </div>
+
+      <!-- Entries List -->
+      <div class="card">
+        <div class="card-title">
+          <span>Повний список записів</span>
+          <span class="entry-date" id="listCountLabel">0 записів</span>
+        </div>
+        <div class="entry-list" id="entryList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: Звіти -->
+    <section id="tab-reports" class="tab-panel">
+      <div class="card">
+        <div class="card-title">Параметри звіту</div>
+        <div class="btn-row" style="margin-bottom:12px;">
+          <button class="btn btn-primary btn-sm" data-period="week">Тиждень</button>
+          <button class="btn btn-outline btn-sm" data-period="month">Місяць</button>
+          <button class="btn btn-outline btn-sm" data-period="custom">Довільний період</button>
+        </div>
+        <div class="form-grid" id="customRangeRow" style="display:none; margin-bottom:12px;">
+          <div class="form-group">
+            <label for="reportStart">Від</label>
+            <input type="date" id="reportStart" />
+          </div>
+          <div class="form-group">
+            <label for="reportEnd">До</label>
+            <input type="date" id="reportEnd" />
+          </div>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi-box">
+            <div class="kpi-val" id="kpiKm">0</div>
+            <div class="kpi-lbl">Пробіг (км)</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-val" id="kpiHours">0</div>
+            <div class="kpi-lbl">Годин роботи</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-val" id="kpiFuel">0 ₴</div>
+            <div class="kpi-lbl">Паливо</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-val" id="kpiTotal">0 ₴</div>
+            <div class="kpi-lbl">До оплати</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Текст звіту для Telegram / Viber</div>
+        <pre class="report-preview" id="reportPreview"></pre>
+        <div class="btn-row" style="margin-top:12px;">
+          <button class="btn btn-primary" id="copyReportBtn">📋 Копіювати текст</button>
+          <button class="btn btn-secondary" id="exportCsvBtn">📥 Експорт CSV</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: Тарифи -->
+    <section id="tab-tariffs" class="tab-panel">
+      <div class="card">
+        <div class="card-title">Налаштування тарифів</div>
+        <form id="tariffForm" class="form-grid">
+          <div class="form-group">
+            <label for="ratePerKm">Ставка за 1 км</label>
+            <input type="number" id="ratePerKm" step="0.5" min="0" required />
+          </div>
+          <div class="form-group">
+            <label for="ratePerHour">Погодинна ставка</label>
+            <input type="number" id="ratePerHour" step="1" min="0" required />
+          </div>
+          <div class="form-group full">
+            <label for="currencySymbol">Валюта</label>
+            <input type="text" id="currencySymbol" maxlength="5" required />
+          </div>
+          <div class="form-group full">
+            <button type="submit" class="btn btn-primary">💾 Зберегти тарифи</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Управління даними</div>
+        <p class="status-note" style="margin-bottom:12px;">Усі дані зберігаються локально у вашому браузері (localStorage).</p>
+        <button class="btn btn-danger" id="clearAllDataBtn">🗑 Очистити всі записи</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "nannytrack_data_v1";
+
+      const defaultState = {
+        rates: { km: 12, hour: 200, currency: "₴" },
+        entries: [],
+        workTimerStart: null,
+        tripTimerStart: null
+      };
+
+      let state = loadState();
+      let calDate = new Date();
+      let selectedDay = null;
+      let reportPeriod = "week";
+      let timerInterval = null;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return structuredClone(defaultState);
+          const parsed = JSON.parse(raw);
+          return {
+            rates: { ...defaultState.rates, ...(parsed.rates || {}) },
+            entries: Array.isArray(parsed.entries) ? parsed.entries : [],
+            workTimerStart: parsed.workTimerStart || null,
+            tripTimerStart: parsed.tripTimerStart || null
+          };
+        } catch {
+          return structuredClone(defaultState);
+        }
+      }
+
+      function saveState() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.remove("show"), 2200);
+      }
+
+      function todayISO() {
+        const d = new Date();
+        return d.toISOString().slice(0, 10);
+      }
+
+      function formatDuration(ms) {
+        const totalSec = Math.max(0, Math.floor(ms / 1000));
+        const h = String(Math.floor(totalSec / 3600)).padStart(2, "0");
+        const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
+        const s = String(totalSec % 60).padStart(2, "0");
+        return h + ":" + m + ":" + s;
+      }
+
+      function formatTimeShort(ts) {
+        const d = new Date(ts);
+        return d.toLocaleTimeString("uk-UA", { hour: "2-digit", minute: "2-digit" });
+      }
+
+      function calcEntryTotal(e) {
+        const kmPay = (Number(e.km) || 0) * state.rates.km;
+        const hrPay = (Number(e.hours) || 0) * state.rates.hour;
+        const fuel = Number(e.fuel) || 0;
+        if (e.type === "trip") return kmPay + fuel;
+        if (e.type === "shift") return hrPay;
+        if (e.type === "fuel") return fuel;
+        return 0;
+      }
+
+      function updateHeaderPill() {
+        const { km, hour, currency } = state.rates;
+        document.getElementById("headerRatePill").textContent =
+          km + " " + currency + "/км • " + hour + " " + currency + "/год";
+      }
+
+      // Tabs
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+          document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+          btn.classList.add("active");
+          document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+          if (btn.dataset.tab === "reports") renderReports();
+        });
+      });
+
+      // Entry type toggle
+      const entryTypeEl = document.getElementById("entryType");
+      function syncFormFields() {
+        const t = entryTypeEl.value;
+        document.getElementById("kmGroup").style.display = t === "trip" ? "flex" : "none";
+        document.getElementById("fuelGroup").style.display = t === "trip" || t === "fuel" ? "flex" : "none";
+        document.getElementById("hoursGroup").style.display = t === "shift" ? "flex" : "none";
+      }
+      entryTypeEl.addEventListener("change", syncFormFields);
+      document.getElementById("entryDate").value = todayISO();
+      syncFormFields();
+
+      // Work Timer
+      function renderTimers() {
+        const workBox = document.getElementById("workTimerBox");
+        const workDisp = document.getElementById("workTimerDisplay");
+        const workStat = document.getElementById("workTimerStatus");
+        const workStartBtn = document.getElementById("workStartBtn");
+        const workStopBtn = document.getElementById("workStopBtn");
+
+        if (state.workTimerStart) {
+          workBox.classList.add("active-state");
+          workDisp.textContent = formatDuration(Date.now() - state.workTimerStart);
+          workStat.textContent = "Старт: " + formatTimeShort(state.workTimerStart);
+          workStartBtn.disabled = true;
+          workStopBtn.disabled = false;
+        } else {
+          workBox.classList.remove("active-state");
+          workDisp.textContent = "00:00:00";
+          workStat.textContent = "Готовий до запуску";
+          workStartBtn.disabled = false;
+          workStopBtn.disabled = true;
+        }
+
+        const tripBox = document.getElementById("tripTimerBox");
+        const tripDisp = document.getElementById("tripTimerDisplay");
+        const tripStat = document.getElementById("tripTimerStatus");
+        const tripStartBtn = document.getElementById("tripStartBtn");
+        const tripFinishBtn = document.getElementById("tripFinishBtn");
+
+        if (state.tripTimerStart) {
+          tripBox.classList.add("active-state");
+          tripDisp.textContent = formatTimeShort(state.tripTimerStart);
+          tripStat.textContent = "У дорозі з " + formatTimeShort(state.tripTimerStart);
+          tripStartBtn.disabled = true;
+          tripFinishBtn.disabled = false;
+        } else {
+          tripBox.classList.remove("active-state");
+          tripDisp.textContent = "--:--";
+          tripStat.textContent = "Поїздку не розпочато";
+          tripStartBtn.disabled = false;
+          tripFinishBtn.disabled = true;
+        }
+      }
+
+      document.getElementById("workStartBtn").addEventListener("click", () => {
+        state.workTimerStart = Date.now();
+        saveState();
+        renderTimers();
+        showToast("Робочу зміну розпочато");
+      });
+
+      document.getElementById("workStopBtn").addEventListener("click", () => {
+        if (!state.workTimerStart) return;
+        const start = state.workTimerStart;
+        const end = Date.now();
+        const hours = Number(((end - start) / 3600000).toFixed(2));
+        state.entries.unshift({
+          id: "e_" + Date.now(),
+          type: "shift",
+          date: todayISO(),
+          timeRange: formatTimeShort(start) + "–" + formatTimeShort(end),
+          hours: Math.max(hours, 0.01),
+          km: 0,
+          fuel: 0,
+          note: "Зміна за таймером (" + formatTimeShort(start) + "–" + formatTimeShort(end) + ")"
+        });
+        state.workTimerStart = null;
+        saveState();
+        renderAll();
+        showToast("Зміну збережено (" + hours + " год)");
+      });
+
+      document.getElementById("tripStartBtn").addEventListener("click", () => {
+        state.tripTimerStart = Date.now();
+        saveState();
+        renderTimers();
+        showToast("Старт поїздки зафіксовано");
+      });
+
+      document.getElementById("tripFinishBtn").addEventListener("click", () => {
+        if (!state.tripTimerStart) return;
+        const start = state.tripTimerStart;
+        const end = Date.now();
+        const kmStr = prompt("Введіть пробіг поїздки (км):", "10");
+        if (kmStr === null) return;
+        const fuelStr = prompt("Витрати на паливо (₴, якщо були):", "0");
+        if (fuelStr === null) return;
+        const noteStr = prompt("Маршрут або коментар:", "Поїздка біля дверей");
+        state.entries.unshift({
+          id: "e_" + Date.now(),
+          type: "trip",
+          date: todayISO(),
+          timeRange: formatTimeShort(start) + "–" + formatTimeShort(end),
+          km: Math.max(0, parseFloat(kmStr.replace(",", ".")) || 0),
+          fuel: Math.max(0, parseFloat(fuelStr.replace(",", ".")) || 0),
+          hours: 0,
+          note: (noteStr || "Поїздка").trim()
+        });
+        state.tripTimerStart = null;
+        saveState();
+        renderAll();
+        showToast("Поїздку завершено та збережено");
+      });
+
+      // Manual form submit
+      document.getElementById("entryForm").addEventListener("submit", (ev) => {
+        ev.preventDefault();
+        const type = entryTypeEl.value;
+        const date = document.getElementById("entryDate").value || todayISO();
+        const km = parseFloat(document.getElementById("entryKm").value) || 0;
+        const hours = parseFloat(document.getElementById("entryHours").value) || 0;
+        const fuel = parseFloat(document.getElementById("entryFuel").value) || 0;
+        const note = document.getElementById("entryNote").value.trim() ||
+          (type === "trip" ? "Поїздка" : type === "shift" ? "Робоча зміна" : "Заправка палива");
+
+        state.entries.unshift({
+          id: "e_" + Date.now(),
+          type,
+          date,
+          km: type === "trip" ? km : 0,
+          hours: type === "shift" ? hours : 0,
+          fuel: type === "trip" || type === "fuel" ? fuel : 0,
+          note
+        });
+        saveState();
+        ev.target.reset();
+        document.getElementById("entryDate").value = todayISO();
+        syncFormFields();
+        renderAll();
+        showToast("Запис додано");
+      });
+
+      // Calendar
+      const weekdays = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Нд"];
+      document.getElementById("calWeekdays").innerHTML = weekdays
+        .map((w) => '<div class="cal-weekday">' + w + "</div>")
+        .join("");
+
+      function renderCalendar() {
+        const year = calDate.getFullYear();
+        const month = calDate.getMonth();
+        document.getElementById("calMonthLabel").textContent =
+          calDate.toLocaleDateString("uk-UA", { month: "long", year: "numeric" });
+
+        const firstDay = new Date(year, month, 1);
+        const startOffset = (firstDay.getDay() + 6) % 7; // Mon = 0
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+        const fuelByDay = {};
+        state.entries.forEach((e) => {
+          if (e.date && (e.fuel > 0)) {
+            fuelByDay[e.date] = (fuelByDay[e.date] || 0) + Number(e.fuel);
+          }
+        });
+
+        const grid = document.getElementById("calDays");
+        let html = "";
+        for (let i = 0; i < startOffset; i++) {
+          html += '<div class="cal-day empty"></div>';
+        }
+        const today = todayISO();
+        for (let d = 1; d <= daysInMonth; d++) {
+          const iso = year + "-" + String(month + 1).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+          const classes = ["cal-day"];
+          if (iso === today) classes.push("today");
+          if (iso === selectedDay) classes.push("selected");
+          const fuelSum = fuelByDay[iso] || 0;
+          html +=
+            '<div class="' + classes.join(" ") + '" data-day="' + iso + '">' +
+            "<span>" + d + "</span>" +
+            (fuelSum > 0 ? '<span class="cal-badge">' + Math.round(fuelSum) + state.rates.currency + "</span>" : "") +
+            "</div>";
+        }
+        grid.innerHTML = html;
+
+        grid.querySelectorAll(".cal-day[data-day]").forEach((el) => {
+          el.addEventListener("click", () => {
+            selectedDay = selectedDay === el.dataset.day ? null : el.dataset.day;
+            document.getElementById("clearDayFilterBtn").style.display = selectedDay ? "inline-flex" : "none";
+            renderCalendar();
+            renderList();
+          });
+        });
+      }
+
+      document.getElementById("prevMonthBtn").addEventListener("click", () => {
+        calDate.setMonth(calDate.getMonth() - 1);
+        renderCalendar();
+      });
+      document.getElementById("nextMonthBtn").addEventListener("click", () => {
+        calDate.setMonth(calDate.getMonth() + 1);
+        renderCalendar();
+      });
+      document.getElementById("clearDayFilterBtn").addEventListener("click", () => {
+        selectedDay = null;
+        document.getElementById("clearDayFilterBtn").style.display = "none";
+        renderCalendar();
+        renderList();
+      });
+
+      // Entries List
+      function renderList() {
+        const listEl = document.getElementById("entryList");
+        const filtered = selectedDay
+          ? state.entries.filter((e) => e.date === selectedDay)
+          : state.entries;
+
+        document.getElementById("listCountLabel").textContent =
+          filtered.length + " записів" + (selectedDay ? " за " + selectedDay : "");
+
+        if (!filtered.length) {
+          listEl.innerHTML = '<div class="empty-state">Записів поки немає. Додайте поїздку або запустіть таймер.</div>';
+          return;
+        }
+
+        const cur = state.rates.currency;
+        listEl.innerHTML = filtered
+          .map((e) => {
+            const badgeClass = e.type === "trip" ? "badge-trip" : e.type === "shift" ? "badge-shift" : "badge-fuel";
+            const badgeText = e.type === "trip" ? "Поїздка" : e.type === "shift" ? "Зміна" : "Паливо";
+            const metaParts = [];
+            if (e.timeRange) metaParts.push("🕒 " + e.timeRange);
+            if (e.km > 0) metaParts.push(e.km + " км");
+            if (e.hours > 0) metaParts.push(e.hours + " год");
+            if (e.fuel > 0) metaParts.push("Паливо: " + e.fuel + " " + cur);
+            const total = calcEntryTotal(e);
+            return (
+              '<div class="entry-item">' +
+              '<div class="entry-main">' +
+              '<div class="entry-top">' +
+              '<span class="badge ' + badgeClass + '">' + badgeText + "</span>" +
+              '<span class="entry-date">' + e.date + "</span>" +
+              "</div>" +
+              '<div class="entry-desc">' + escapeHtml(e.note || "") + "</div>" +
+              '<div class="entry-meta">' + metaParts.join(" • ") + "</div>" +
+              "</div>" +
+              '<div class="entry-right">' +
+              '<div class="entry-amount">' + total.toFixed(0) + " " + cur + "</div>" +
+              '<button class="btn btn-outline btn-sm" data-del="' + e.id + '">✕</button>' +
+              "</div>" +
+              "</div>"
+            );
+          })
+          .join("");
+
+        listEl.querySelectorAll("[data-del]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.entries = state.entries.filter((e) => e.id !== btn.dataset.del);
+            saveState();
+            renderAll();
+            showToast("Запис видалено");
+          });
+        });
+      }
+
+      function escapeHtml(s) {
+        return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      }
+
+      // Reports
+      document.querySelectorAll("[data-period]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          reportPeriod = btn.dataset.period;
+          document.querySelectorAll("[data-period]").forEach((b) => {
+            b.className = b === btn ? "btn btn-primary btn-sm" : "btn btn-outline btn-sm";
+          });
+          document.getElementById("customRangeRow").style.display = reportPeriod === "custom" ? "grid" : "none";
+          renderReports();
+        });
+      });
+
+      document.getElementById("reportStart").addEventListener("change", renderReports);
+      document.getElementById("reportEnd").addEventListener("change", renderReports);
+
+      function getFilteredReportEntries() {
+        const now = new Date();
+        let startStr = "";
+        let endStr = todayISO();
+
+        if (reportPeriod === "week") {
+          const d = new Date(now);
+          d.setDate(d.getDate() - 6);
+          startStr = d.toISOString().slice(0, 10);
+        } else if (reportPeriod === "month") {
+          startStr = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-01";
+        } else {
+          startStr = document.getElementById("reportStart").value || "2000-01-01";
+          endStr = document.getElementById("reportEnd").value || todayISO();
+        }
+        const items = state.entries.filter((e) => e.date >= startStr && e.date <= endStr);
+        return { items, startStr, endStr };
+      }
+
+      function renderReports() {
+        const { items, startStr, endStr } = getFilteredReportEntries();
+        const cur = state.rates.currency;
+        let sumKm = 0, sumHours = 0, sumFuel = 0, sumTotal = 0;
+
+        items.forEach((e) => {
+          sumKm += Number(e.km) || 0;
+          sumHours += Number(e.hours) || 0;
+          sumFuel += Number(e.fuel) || 0;
+          sumTotal += calcEntryTotal(e);
+        });
+
+        document.getElementById("kpiKm").textContent = sumKm.toFixed(1);
+        document.getElementById("kpiHours").textContent = sumHours.toFixed(2);
+        document.getElementById("kpiFuel").textContent = sumFuel.toFixed(0) + " " + cur;
+        document.getElementById("kpiTotal").textContent = sumTotal.toFixed(0) + " " + cur;
+
+        const periodLabel = reportPeriod === "week" ? "За тиждень" : reportPeriod === "month" ? "За місяць" : "За період";
+        const lines = [
+          "📊 Звіт NannyTrack (" + periodLabel + ": " + startStr + " — " + endStr + ")",
+          "────────────────────",
+          "🚗 Пробіг: " + sumKm.toFixed(1) + " км (× " + state.rates.km + " " + cur + ")",
+          "⏱ Годин роботи: " + sumHours.toFixed(2) + " год (× " + state.rates.hour + " " + cur + ")",
+          "⛽ Витрати на паливо: " + sumFuel.toFixed(0) + " " + cur,
+          "💰 Разом до оплати: " + sumTotal.toFixed(0) + " " + cur,
+          "────────────────────",
+          "Записів: " + items.length
+        ];
+        items.slice(0, 15).forEach((e) => {
+          const icon = e.type === "trip" ? "🚗" : e.type === "shift" ? "⏱" : "⛽";
+          lines.push(e.date + " " + icon + " " + e.note + " — " + calcEntryTotal(e).toFixed(0) + " " + cur);
+        });
+        document.getElementById("reportPreview").textContent = lines.join("\n");
+      }
+
+      document.getElementById("copyReportBtn").addEventListener("click", async () => {
+        const text = document.getElementById("reportPreview").textContent;
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast("Скопійовано для Telegram / Viber");
+        } catch {
+          showToast("Не вдалося скопіювати автоматично");
+        }
+      });
+
+      document.getElementById("exportCsvBtn").addEventListener("click", () => {
+        const { items, startStr, endStr } = getFilteredReportEntries();
+        const header = ["Дата", "Тип", "Час", "Пробіг (км)", "Години", "Паливо", "Сума", "Коментар"];
+        const rows = items.map((e) => [
+          e.date,
+          e.type === "trip" ? "Поїздка" : e.type === "shift" ? "Зміна" : "Паливо",
+          e.timeRange || "",
+          e.km || 0,
+          e.hours || 0,
+          e.fuel || 0,
+          calcEntryTotal(e).toFixed(2),
+          '"' + String(e.note || "").replace(/"/g, '""') + '"'
+        ].join(","));
+        const csv = "\uFEFF" + [header.join(","), ...rows].join("\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "NannyTrack_" + startStr + "_" + endStr + ".csv";
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("CSV експортовано");
+      });
+
+      // Tariffs
+      function renderTariffs() {
+        document.getElementById("ratePerKm").value = state.rates.km;
+        document.getElementById("ratePerHour").value = state.rates.hour;
+        document.getElementById("currencySymbol").value = state.rates.currency;
+      }
+
+      document.getElementById("tariffForm").addEventListener("submit", (ev) => {
+        ev.preventDefault();
+        state.rates.km = Math.max(0, parseFloat(document.getElementById("ratePerKm").value) || 0);
+        state.rates.hour = Math.max(0, parseFloat(document.getElementById("ratePerHour").value) || 0);
+        state.rates.currency = document.getElementById("currencySymbol").value.trim() || "₴";
+        saveState();
+        renderAll();
+        showToast("Тарифи оновлено");
+      });
+
+      document.getElementById("clearAllDataBtn").addEventListener("click", () => {
+        if (!confirm("Видалити всі записи без можливості відновлення?")) return;
+        state.entries = [];
+        selectedDay = null;
+        saveState();
+        renderAll();
+        showToast("Усі записи очищено");
+      });
+
+      function renderAll() {
+        updateHeaderPill();
+        renderTimers();
+        renderCalendar();
+        renderList();
+        renderReports();
+        renderTariffs();
+      }
+
+      renderAll();
+      timerInterval = setInterval(() => {
+        if (state.workTimerStart) {
+          document.getElementById("workTimerDisplay").textContent = formatDuration(Date.now() - state.workTimerStart);
+        }
+      }, 1000);
+    })();
+  </script>
+</body>
+</html>
