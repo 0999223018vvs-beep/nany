@@ -198,6 +198,27 @@
         .backup-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
         .backup-button { min-width: 0; min-height: 42px; padding: 8px 5px; font-size: 11px; }
         .backup-warning { margin: 8px 1px 0; color: #8b5aa8; font-size: 10px; line-height: 1.4; }
+        .large-text-toggle { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 12px 0; padding: 11px 12px; border: 1.5px solid var(--border); border-radius: 16px; background: #fdf4ff; }
+        .large-text-toggle-copy { min-width: 0; }
+        .large-text-toggle-title { color: var(--purple); font-size: 12px; font-weight: 900; }
+        .large-text-toggle-note { margin-top: 2px; color: #8b5aa8; font-size: 10px; line-height: 1.35; }
+        .large-text-toggle .btn { flex: 0 0 auto; min-height: 42px; padding: 8px 10px; font-size: 12px; }
+        body.large-text h1 { font-size: 21px; }
+        body.large-text h2 { font-size: 20px; }
+        body.large-text .date, body.large-text .hint, body.large-text .sub,
+        body.large-text .badge, body.large-text label, body.large-text .settings-note,
+        body.large-text .backup-description, body.large-text .backup-warning,
+        body.large-text .progress-note, body.large-text .insight-label,
+        body.large-text .timeline-entry-meta { font-size: 13px; }
+        body.large-text .btn, body.large-text .dest, body.large-text .child-option,
+        body.large-text .nav button { font-size: 15px; }
+        body.large-text input, body.large-text select, body.large-text textarea,
+        body.large-text .report, body.large-text .summary-row,
+        body.large-text .timeline-entry, body.large-text .item-main,
+        body.large-text .progress-label, body.large-text .progress-value,
+        body.large-text .best-slot-title, body.large-text .best-slot-value { font-size: 16px; }
+        body.large-text .duration strong, body.large-text .total,
+        body.large-text .insight-value { font-size: 22px; }
         .toast {
             position: fixed; z-index: 10; top: 14px; left: 50%; transform: translate(-50%, -80px);
             padding: 10px 16px; border: 2px solid #f9a8d4; border-radius: 999px;
@@ -346,6 +367,10 @@
                         <div class="insight"><span class="insight-value" id="weekExpenses">0 грн</span><span class="insight-label">витрати та пальне</span></div>
                         <div class="insight"><span class="insight-value" id="weekStreak">0</span><span class="insight-label">робочих днів у тижні</span></div>
                     </div>
+                    <div class="insight-grid" style="margin-top:8px">
+                        <div class="insight"><span class="insight-value" id="monthIncome">0 грн</span><span class="insight-label" id="monthMinutes">за місяць · 0 хв</span></div>
+                        <div class="insight"><span class="insight-value" id="yearIncome">0 грн</span><span class="insight-label" id="yearMinutes">за весь час · 0 хв</span></div>
+                    </div>
                     <div id="weeklyGoals" style="margin-top:12px"></div>
                 </article>
                 <article class="card">
@@ -419,6 +444,13 @@
                 </div>
             </div>
             <p class="settings-note">🏖️ У режимі вихідного робочі години не оплачуються. Пальне, ночівля та витрати враховуються окремо.</p>
+            <div class="large-text-toggle">
+                <div class="large-text-toggle-copy">
+                    <div class="large-text-toggle-title">👓 Великий текст</div>
+                    <div class="large-text-toggle-note">Збільшує цифри, кнопки й звіт для зручного читання.</div>
+                </div>
+                <button class="btn soft" id="toggleLargeText" type="button" aria-pressed="false">Увімкнути</button>
+            </div>
             <div class="backup-box">
                 <div class="backup-head">
                     <span class="backup-icon" aria-hidden="true">🛟</span>
@@ -447,6 +479,7 @@
             var defaults = {
                 settings: { hourlyRate: 200, hourlyRateTwoChildren: 300, fuelRatePerKm: 5, overnightRate: 1000 },
                 goals: { income: 5000, hours: 40, expenses: 1000, days: 5 },
+                largeText: false,
                 shift: { status: 'idle', startTime: '', finishTime: '' },
                 isDayOff: false, isOvernight: false, dailyKm: 0, dailyNote: '', childrenCount: 1,
                 childrenCountAtStart: 1, childChanges: [],
@@ -468,6 +501,7 @@
                             expenses: goalNumber(loadedGoals.expenses, defaults.goals.expenses),
                             days: Math.max(0, Math.min(7, Math.round(goalNumber(loadedGoals.days, defaults.goals.days))))
                         },
+                        largeText: parsed.largeText === true,
                         shift: Object.assign({}, defaults.shift, parsed.shift || {}),
                         isDayOff: Boolean(parsed.isDayOff), isOvernight: Boolean(parsed.isOvernight),
                         dailyKm: Number(parsed.dailyKm) || 0,
@@ -545,6 +579,18 @@
                 result.setDate(result.getDate() - (day === 0 ? 6 : day - 1));
                 result.setHours(0, 0, 0, 0);
                 return result;
+            }
+            function entryIncome(item) {
+                if (item.workIncome != null) return Number(item.workIncome) || 0;
+                return Array.isArray(item.childSegments)
+                    ? item.childSegments.reduce(function (sum, segment) { return sum + (Number(segment.amount) || 0); }, 0)
+                    : 0;
+            }
+            function entryMinutes(item) {
+                if (item.workMinutes != null) return Number(item.workMinutes) || 0;
+                return Array.isArray(item.childSegments)
+                    ? item.childSegments.reduce(function (sum, segment) { return sum + (Number(segment.minutes) || 0); }, 0)
+                    : 0;
             }
             function archiveDateKey(item) {
                 if (item && /^\d{4}-\d{2}-\d{2}$/.test(item.dateKey || '')) return item.dateKey;
@@ -672,6 +718,40 @@
                     weekEnd: new Date(weekEnd.getTime() - 86400000)
                 };
             }
+            function getAccruedTotals() {
+                var today = new Date();
+                var totals = { monthIncome: 0, monthMinutes: 0, yearIncome: 0, yearMinutes: 0 };
+                state.archive.forEach(function (item) {
+                    var key = archiveDateKey(item);
+                    if (!key) return;
+                    var date = new Date(key + 'T12:00:00');
+                    var income = entryIncome(item);
+                    var minutes = entryMinutes(item);
+                    if (date.getFullYear() === today.getFullYear()) {
+                        totals.yearIncome += income;
+                        totals.yearMinutes += minutes;
+                        if (date.getMonth() === today.getMonth()) {
+                            totals.monthIncome += income;
+                            totals.monthMinutes += minutes;
+                        }
+                    }
+                });
+                if (!state.isDayOff && state.shift.startTime) {
+                    totals.yearIncome += workCost();
+                    totals.yearMinutes += durationMinutes();
+                    totals.monthIncome += workCost();
+                    totals.monthMinutes += durationMinutes();
+                }
+                return totals;
+            }
+            function applyLargeText() {
+                document.body.classList.toggle('large-text', state.largeText === true);
+                var button = el('toggleLargeText');
+                if (button) {
+                    button.setAttribute('aria-pressed', state.largeText === true ? 'true' : 'false');
+                    button.textContent = state.largeText === true ? 'Вимкнути' : 'Увімкнути';
+                }
+            }
             function renderProgress() {
                 var data = getWeeklyData();
                 var goals = state.goals || defaults.goals;
@@ -683,6 +763,11 @@
                 el('weekHours').textContent = durationText(data.minutes).replace(' хв', ' хв');
                 el('weekExpenses').textContent = money(data.expenses) + ' грн';
                 el('weekStreak').textContent = String(data.workDays);
+                var accrued = getAccruedTotals();
+                el('monthIncome').textContent = money(accrued.monthIncome) + ' грн';
+                el('monthMinutes').textContent = 'за місяць · ' + accrued.monthMinutes + ' хв';
+                el('yearIncome').textContent = money(accrued.yearIncome) + ' грн';
+                el('yearMinutes').textContent = 'за рік · ' + accrued.yearMinutes + ' хв';
 
                 var incomePercent = progressPercent(data.income, goals.income);
                 var hoursPercent = progressPercent(data.minutes / 60, goals.hours);
@@ -766,6 +851,7 @@
                             ' грн/год = ' + money(segment.amount) + ' грн');
                     });
                     lines.push('• Оплата за робочий час: ' + money(workCost()) + ' грн');
+                    lines.push('• Усі хвилини враховано точно — кожні 15/20 хвилин збираються у точну суму');
                 } else lines.push('⏰ Робочий день: не розпочато');
                 if (state.dailyKm > 0) lines.push('', '⛽ Бензин (' + money(state.dailyKm) + ' км × ' + money(state.settings.fuelRatePerKm) + ' грн): ' + money(fuelCost()) + ' грн');
                 if (state.isOvernight) lines.push('', '🧳 Ночівля / Відрядження: ' + money(overnightCost()) + ' грн');
@@ -853,6 +939,7 @@
                 }).join('') : '<div class="empty">Архів поки порожній. Збережіть завершений день у вкладці «Звіт» 📦</div>';
             }
             function render() {
+                applyLargeText();
                 el('todayDate').textContent = dateText(new Date());
                 var status = el('shiftStatus');
                 status.className = 'badge' + (state.shift.status === 'active' ? ' active' : state.shift.status === 'finished' ? ' done' : '');
@@ -932,6 +1019,7 @@
                 }
                 if (typeof data.isDayOff !== 'boolean' || typeof data.isOvernight !== 'boolean' ||
                     !isNonNegativeNumber(data.dailyKm) || !isText(data.dailyNote, 5000) ||
+                    (data.largeText != null && typeof data.largeText !== 'boolean') ||
                     (data.childrenCount !== 1 && data.childrenCount !== 2) ||
                     (data.childrenCountAtStart != null && data.childrenCountAtStart !== 1 && data.childrenCountAtStart !== 2)) {
                     throw new Error('Backup contains invalid daily details');
@@ -1037,6 +1125,7 @@
                     shift: { status: shift.status, startTime: shift.startTime, finishTime: shift.finishTime },
                     isDayOff: data.isDayOff, isOvernight: data.isOvernight,
                     dailyKm: data.dailyKm, dailyNote: data.dailyNote, childrenCount: data.childrenCount,
+                    largeText: data.largeText === true,
                     childrenCountAtStart: data.childrenCountAtStart === 2 ? 2 : data.childrenCountAtStart === 1 ? 1 : data.childrenCount,
                     childChanges: childChanges, activities: activities, expenses: expenses, archive: archive
                 };
@@ -1130,6 +1219,12 @@
                     days: Math.max(0, Math.min(7, Math.round(Number(el('goalDays').value) || 0)))
                 };
                 save(); render(); toast('🎯 Тижневі цілі збережено!');
+            });
+            el('toggleLargeText').addEventListener('click', function () {
+                state.largeText = !state.largeText;
+                save();
+                applyLargeText();
+                toast(state.largeText ? '👓 Великий текст увімкнено' : '🔎 Стандартний текст');
             });
             el('settingsDialog').addEventListener('click', function (event) {
                 if (event.target === el('settingsDialog')) el('settingsDialog').close();
