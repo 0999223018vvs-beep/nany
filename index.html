@@ -266,6 +266,22 @@
             .backup-box { padding: 10px; }
             .backup-button { font-size: 10px; }
         }
+        @media (max-width: 600px) {
+            body {
+                padding: 8px 6px calc(96px + env(safe-area-inset-bottom));
+                padding-left: max(6px, env(safe-area-inset-left));
+                padding-right: max(6px, env(safe-area-inset-right));
+            }
+            .app { width: 100%; max-width: none; }
+            .card, .header {
+                margin-bottom: 10px;
+                border-radius: 20px;
+            }
+            .nav {
+                bottom: max(8px, env(safe-area-inset-bottom));
+                width: min(calc(100% - 12px), 600px);
+            }
+        }
         @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
     </style>
 </head>
