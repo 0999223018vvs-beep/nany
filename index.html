@@ -135,12 +135,29 @@
         .total { margin-top: 10px; padding: 12px 14px; border: 2px solid #fbcfe8; border-radius: 18px; background: linear-gradient(135deg, var(--lilac), #fce7f3); font-size: 16px; font-weight: 900; }
         .report { margin-bottom: 12px; padding: 12px; border: 2px solid var(--border); border-radius: 18px; background: #fdf4ff; white-space: pre-wrap; font-size: 13px; line-height: 1.5; }
         .archive-item { margin-bottom: 10px; padding: 12px; border: 2px solid var(--border); border-radius: 18px; background: #fdf4ff; }
+        .progress-card { margin-bottom: 10px; padding: 12px; border: 1.5px solid var(--border); border-radius: 18px; background: #fdf4ff; }
+        .progress-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
+        .progress-label { color: var(--purple); font-size: 12px; font-weight: 900; }
+        .progress-value { color: var(--pink); font-size: 11px; font-weight: 900; text-align: right; }
+        .progress-track { height: 9px; overflow: hidden; border-radius: 999px; background: #e9d5ff; }
+        .progress-fill { height: 100%; min-width: 0; border-radius: 999px; background: linear-gradient(90deg, #a855f7, #ec4899); transition: width .25s ease; }
+        .progress-note { margin-top: 6px; color: #8b5aa8; font-size: 10px; line-height: 1.35; }
+        .insight-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+        .insight { min-width: 0; padding: 10px; border: 1.5px solid var(--border); border-radius: 16px; background: linear-gradient(145deg, #fff, #fdf4ff); }
+        .insight-value { display: block; color: var(--pink); font-size: 18px; font-weight: 900; }
+        .insight-label { display: block; margin-top: 3px; color: #8b5aa8; font-size: 10px; font-weight: 800; line-height: 1.35; }
+        .best-slot { margin-top: 9px; padding: 10px 11px; border: 1.5px solid #fbcfe8; border-radius: 16px; background: linear-gradient(135deg, #f3e8ff, #fce7f3); }
+        .best-slot-title { color: var(--purple); font-size: 11px; font-weight: 900; }
+        .best-slot-value { margin-top: 4px; color: var(--pink); font-size: 13px; font-weight: 900; }
+        .goal-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+        .goal-field { min-width: 0; }
+        .goal-field input { min-height: 44px; }
         .tab { display: none; }
         .tab.active { display: block; animation: fade .2s ease; }
         @keyframes fade { from { opacity: .4; transform: translateY(4px); } to { opacity: 1; transform: none; } }
         .nav {
             position: fixed; z-index: 5; bottom: 12px; left: 50%; transform: translateX(-50%);
-            display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px;
+            display: grid;             grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;
             width: min(calc(100% - 24px), 476px); padding: 6px; border: 2px solid var(--border);
             border-radius: 24px; background: rgba(255,255,255,.97); box-shadow: var(--shadow);
         }
@@ -320,12 +337,40 @@
                 </article>
             </section>
 
+            <section class="tab" id="progressTab">
+                <article class="card">
+                    <div class="card-head"><h2>🏆 Тижневий прогрес</h2><span class="badge" id="weekRange"></span></div>
+                    <div class="insight-grid">
+                        <div class="insight"><span class="insight-value" id="weekIncome">0 грн</span><span class="insight-label">зароблено за робочий час</span></div>
+                        <div class="insight"><span class="insight-value" id="weekHours">0 год</span><span class="insight-label">відпрацьовано</span></div>
+                        <div class="insight"><span class="insight-value" id="weekExpenses">0 грн</span><span class="insight-label">витрати та пальне</span></div>
+                        <div class="insight"><span class="insight-value" id="weekStreak">0</span><span class="insight-label">робочих днів у тижні</span></div>
+                    </div>
+                    <div id="weeklyGoals" style="margin-top:12px"></div>
+                </article>
+                <article class="card">
+                    <div class="card-head"><h2>✨ Найкращі відрізки</h2></div>
+                    <div id="bestSegments"></div>
+                </article>
+                <article class="card">
+                    <div class="card-head"><h2>🎯 Тижневі цілі</h2></div>
+                    <div class="goal-grid">
+                        <div class="goal-field"><label for="goalIncome">Заробити</label><input id="goalIncome" type="number" min="0" step="100" inputmode="decimal"></div>
+                        <div class="goal-field"><label for="goalHours">Працювати не більше</label><input id="goalHours" type="number" min="0" step="1" inputmode="decimal"></div>
+                        <div class="goal-field"><label for="goalExpenses">Витрати не більше</label><input id="goalExpenses" type="number" min="0" step="100" inputmode="decimal"></div>
+                        <div class="goal-field"><label for="goalDays">Робочих днів</label><input id="goalDays" type="number" min="0" max="7" step="1" inputmode="numeric"></div>
+                    </div>
+                    <button class="btn" id="saveGoals" type="button" style="width:100%;margin-top:4px">💾 Зберегти цілі</button>
+                </article>
+            </section>
+
         </main>
     </div>
 
     <nav class="nav" aria-label="Навігація">
         <button type="button" class="active" data-tab="todayTab">🌸<br>Сьогодні</button>
         <button type="button" data-tab="reportTab">💌<br>Звіт</button>
+        <button type="button" data-tab="progressTab">🏆<br>Прогрес</button>
     </nav>
 
     <dialog id="settingsDialog">
@@ -401,6 +446,7 @@
             var icons = { 'Школа': '🏫', 'Садочок': '🧸', 'Гуртки': '🎨', 'Відпочинок': '🌈', 'Розваги': '🎡', 'Інше': '✨' };
             var defaults = {
                 settings: { hourlyRate: 200, hourlyRateTwoChildren: 300, fuelRatePerKm: 5, overnightRate: 1000 },
+                goals: { income: 5000, hours: 40, expenses: 1000, days: 5 },
                 shift: { status: 'idle', startTime: '', finishTime: '' },
                 isDayOff: false, isOvernight: false, dailyKm: 0, dailyNote: '', childrenCount: 1,
                 childrenCountAtStart: 1, childChanges: [],
@@ -409,8 +455,19 @@
             function loadState() {
                 try {
                     var parsed = JSON.parse(localStorage.getItem(storageKey) || '{}');
+                    var loadedGoals = parsed.goals && typeof parsed.goals === 'object' ? parsed.goals : {};
+                    var goalNumber = function (value, fallback) {
+                        var number = Number(value);
+                        return value !== '' && value != null && Number.isFinite(number) ? Math.max(0, number) : fallback;
+                    };
                     return {
                         settings: Object.assign({}, defaults.settings, parsed.settings || {}),
+                        goals: {
+                            income: goalNumber(loadedGoals.income, defaults.goals.income),
+                            hours: goalNumber(loadedGoals.hours, defaults.goals.hours),
+                            expenses: goalNumber(loadedGoals.expenses, defaults.goals.expenses),
+                            days: Math.max(0, Math.min(7, Math.round(goalNumber(loadedGoals.days, defaults.goals.days))))
+                        },
                         shift: Object.assign({}, defaults.shift, parsed.shift || {}),
                         isDayOff: Boolean(parsed.isDayOff), isOvernight: Boolean(parsed.isOvernight),
                         dailyKm: Number(parsed.dailyKm) || 0,
@@ -477,6 +534,24 @@
             function durationText(minutes) {
                 return Math.floor(minutes / 60) + ' год ' + String(minutes % 60).padStart(2, '0') + ' хв';
             }
+            function localDateKey(date) {
+                return String(date.getFullYear()) + '-' +
+                    String(date.getMonth() + 1).padStart(2, '0') + '-' +
+                    String(date.getDate()).padStart(2, '0');
+            }
+            function getWeekStart(date) {
+                var result = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+                var day = result.getDay();
+                result.setDate(result.getDate() - (day === 0 ? 6 : day - 1));
+                result.setHours(0, 0, 0, 0);
+                return result;
+            }
+            function archiveDateKey(item) {
+                if (item && /^\d{4}-\d{2}-\d{2}$/.test(item.dateKey || '')) return item.dateKey;
+                var timestamp = Number(String(item && item.id || '').split('_')[0]);
+                if (Number.isFinite(timestamp) && timestamp > 0) return localDateKey(new Date(timestamp));
+                return '';
+            }
             function workCost() {
                 return state.isDayOff ? 0 : getWorkSegments().reduce(function (sum, segment) {
                     return sum + segment.amount;
@@ -542,6 +617,127 @@
                 return segments;
             }
             function childrenLabel(count) { return count === 1 ? '1 дитина' : '2 дітей'; }
+            function progressPercent(value, goal) {
+                if (!goal) return value > 0 ? 100 : 0;
+                return Math.max(0, Math.min(100, value / goal * 100));
+            }
+            function getWeeklyData() {
+                var today = new Date();
+                var weekStart = getWeekStart(today);
+                var weekEnd = new Date(weekStart);
+                weekEnd.setDate(weekEnd.getDate() + 7);
+                var entries = state.archive.filter(function (item) {
+                    var key = archiveDateKey(item);
+                    if (!key) return false;
+                    var date = new Date(key + 'T12:00:00');
+                    return date >= weekStart && date < weekEnd;
+                });
+                var income = entries.reduce(function (sum, item) {
+                    if (item.workIncome != null) return sum + Number(item.workIncome);
+                    return sum + (Array.isArray(item.childSegments)
+                        ? item.childSegments.reduce(function (segmentSum, segment) { return segmentSum + Number(segment.amount || 0); }, 0)
+                        : 0);
+                }, 0);
+                var minutes = entries.reduce(function (sum, item) {
+                    if (item.workMinutes != null) return sum + Number(item.workMinutes);
+                    if (Array.isArray(item.childSegments)) {
+                        return sum + item.childSegments.reduce(function (segmentSum, segment) { return segmentSum + Number(segment.minutes || 0); }, 0);
+                    }
+                    return sum;
+                }, 0);
+                var expenses = entries.reduce(function (sum, item) {
+                    return sum + Number(item.expensesTotal || 0) + Number(item.fuelCost || 0);
+                }, 0);
+                var workDays = {};
+                entries.forEach(function (item) {
+                    if (!item.isDayOff) workDays[archiveDateKey(item)] = true;
+                });
+
+                if (!state.isDayOff && state.shift.startTime) {
+                    var todayKey = localDateKey(today);
+                    if (!workDays[todayKey]) {
+                        workDays[todayKey] = true;
+                        income += workCost();
+                        minutes += durationMinutes();
+                        expenses += expenseCost() + fuelCost();
+                    }
+                }
+                return {
+                    entries: entries,
+                    income: income,
+                    minutes: minutes,
+                    expenses: expenses,
+                    workDays: Object.keys(workDays).length,
+                    weekStart: weekStart,
+                    weekEnd: new Date(weekEnd.getTime() - 86400000)
+                };
+            }
+            function renderProgress() {
+                var data = getWeeklyData();
+                var goals = state.goals || defaults.goals;
+                var monthDay = function (date) {
+                    return String(date.getDate()).padStart(2, '0') + '.' + String(date.getMonth() + 1).padStart(2, '0');
+                };
+                el('weekRange').textContent = monthDay(data.weekStart) + '–' + monthDay(data.weekEnd);
+                el('weekIncome').textContent = money(data.income) + ' грн';
+                el('weekHours').textContent = durationText(data.minutes).replace(' хв', ' хв');
+                el('weekExpenses').textContent = money(data.expenses) + ' грн';
+                el('weekStreak').textContent = String(data.workDays);
+
+                var incomePercent = progressPercent(data.income, goals.income);
+                var hoursPercent = progressPercent(data.minutes / 60, goals.hours);
+                var expensePercent = progressPercent(data.expenses, goals.expenses);
+                var daysPercent = progressPercent(data.workDays, goals.days);
+                el('weeklyGoals').innerHTML =
+                    '<div class="progress-card"><div class="progress-head"><span class="progress-label">💰 Заробіток</span><span class="progress-value">' +
+                    money(data.income) + ' / ' + money(goals.income) + ' грн</span></div><div class="progress-track"><div class="progress-fill" style="width:' + incomePercent + '%"></div></div><div class="progress-note">' +
+                    (data.income >= goals.income ? 'Ціль досягнуто — чудовий результат! ✨' : 'Залишилось ' + money(goals.income - data.income) + ' грн до цілі') +
+                    '</div></div>' +
+                    '<div class="progress-card"><div class="progress-head"><span class="progress-label">⏱️ Ліміт годин</span><span class="progress-value">' +
+                    money(data.minutes / 60) + ' / ' + money(goals.hours) + ' год</span></div><div class="progress-track"><div class="progress-fill" style="width:' + hoursPercent + '%"></div></div><div class="progress-note">' +
+                    (data.minutes / 60 <= goals.hours ? 'Ліміт ще не перевищено. Вільно ' + money(goals.hours - data.minutes / 60) + ' год' : 'Ліміт перевищено на ' + money(data.minutes / 60 - goals.hours) + ' год') +
+                    '</div></div>' +
+                    '<div class="progress-card"><div class="progress-head"><span class="progress-label">👛 Витрати</span><span class="progress-value">' +
+                    money(data.expenses) + ' / ' + money(goals.expenses) + ' грн</span></div><div class="progress-track"><div class="progress-fill" style="width:' + expensePercent + '%"></div></div><div class="progress-note">' +
+                    (data.expenses <= goals.expenses ? 'Витрати в межах цілі. Залишилось ' + money(goals.expenses - data.expenses) + ' грн' : 'Витрати перевищили ціль на ' + money(data.expenses - goals.expenses) + ' грн') +
+                    '</div></div>' +
+                    '<div class="progress-card"><div class="progress-head"><span class="progress-label">🦄 Робочі дні</span><span class="progress-value">' +
+                    data.workDays + ' / ' + goals.days + '</span></div><div class="progress-track"><div class="progress-fill" style="width:' + daysPercent + '%"></div></div><div class="progress-note">' +
+                    (data.workDays >= goals.days ? 'Ціль досягнуто! Наступна мета — ще більше активних днів.' : 'До цілі залишилось ' + (goals.days - data.workDays) + ' робочих днів') +
+                    '</div></div>';
+
+                el('goalIncome').value = goals.income;
+                el('goalHours').value = goals.hours;
+                el('goalExpenses').value = goals.expenses;
+                el('goalDays').value = goals.days;
+
+                var slots = {};
+                data.entries.forEach(function (item) {
+                    (item.childSegments || []).forEach(function (segment) {
+                        var key = segment.childrenCount + ':' + segment.startTime + '-' + segment.finishTime;
+                        if (!slots[key]) slots[key] = { count: segment.childrenCount, startTime: segment.startTime, finishTime: segment.finishTime, minutes: 0, income: 0 };
+                        slots[key].minutes += Number(segment.minutes || 0);
+                        slots[key].income += Number(segment.amount || 0);
+                    });
+                });
+                if (!state.isDayOff && state.shift.startTime) {
+                    getWorkSegments().forEach(function (segment) {
+                        var key = segment.childrenCount + ':' + segment.startTime + '-' + segment.finishTime;
+                        if (!slots[key]) slots[key] = { count: segment.childrenCount, startTime: segment.startTime, finishTime: segment.finishTime, minutes: 0, income: 0 };
+                        slots[key].minutes += segment.minutes;
+                        slots[key].income += segment.amount;
+                    });
+                }
+                var ranked = Object.keys(slots).map(function (key) {
+                    var slot = slots[key];
+                    slot.rate = slot.minutes ? slot.income / slot.minutes * 60 : 0;
+                    return slot;
+                }).filter(function (slot) { return slot.minutes > 0; }).sort(function (a, b) { return b.rate - a.rate || b.income - a.income; }).slice(0, 3);
+                el('bestSegments').innerHTML = ranked.length ? ranked.map(function (slot) {
+                    return '<div class="best-slot"><div class="best-slot-title">' + childrenLabel(slot.count) + ' · ' + escapeHtml(slot.startTime) + '–' + escapeHtml(slot.finishTime) + '</div><div class="best-slot-value">' +
+                        money(slot.rate) + ' грн/год · ' + durationText(slot.minutes) + '</div></div>';
+                }).join('') : '<div class="empty">Збережіть кілька днів — ми знайдемо найвигідніші години ✨</div>';
+            }
             function fuelCost() { return (Number(state.dailyKm) || 0) * (Number(state.settings.fuelRatePerKm) || 0); }
             function overnightCost() { return state.isOvernight ? Number(state.settings.overnightRate) || 0 : 0; }
             function expenseCost() {
@@ -686,6 +882,7 @@
                 el('grandTotal').textContent = money(totalCost()) + ' грн';
                 el('reportText').textContent = report();
                 renderArchive();
+                renderProgress();
             }
             function renderLiveTotals() {
                 el('duration').textContent = durationText(durationMinutes());
@@ -720,6 +917,13 @@
                     !isNonNegativeNumber(settings.hourlyRateTwoChildren) || !isNonNegativeNumber(settings.fuelRatePerKm) ||
                     !isNonNegativeNumber(settings.overnightRate)) {
                     throw new Error('Backup contains invalid rates');
+                }
+                if (data.goals != null) {
+                    if (!isRecord(data.goals) || !isNonNegativeNumber(data.goals.income) ||
+                        !isNonNegativeNumber(data.goals.hours) || !isNonNegativeNumber(data.goals.expenses) ||
+                        !Number.isInteger(data.goals.days) || data.goals.days < 0 || data.goals.days > 7) {
+                        throw new Error('Backup contains invalid goals');
+                    }
                 }
                 if (!isRecord(shift) || !['idle', 'active', 'finished'].includes(shift.status) ||
                     !isText(shift.startTime, 5) || !isValidTime(shift.startTime) ||
@@ -774,6 +978,10 @@
                         typeof item.isOvernight !== 'boolean' || !isNonNegativeNumber(item.dailyKm) ||
                         !Number.isInteger(item.activitiesCount) || item.activitiesCount < 0 ||
                         !isNonNegativeNumber(item.expensesTotal) || !isNonNegativeNumber(item.grandTotal) ||
+                        (item.dateKey != null && (!isText(item.dateKey, 10) || !/^\d{4}-\d{2}-\d{2}$/.test(item.dateKey))) ||
+                        (item.workMinutes != null && (!Number.isInteger(item.workMinutes) || item.workMinutes < 0)) ||
+                        (item.workIncome != null && !isNonNegativeNumber(item.workIncome)) ||
+                        (item.fuelCost != null && !isNonNegativeNumber(item.fuelCost)) ||
                         (item.childrenCount != null && item.childrenCount !== 1 && item.childrenCount !== 2) ||
                         (item.hourlyRate != null && !isNonNegativeNumber(item.hourlyRate)) ||
                         (item.childSegments != null && (!Array.isArray(item.childSegments) || item.childSegments.length > 10000))) {
@@ -785,6 +993,10 @@
                         dailyKm: item.dailyKm, activitiesCount: item.activitiesCount,
                         expensesTotal: item.expensesTotal, grandTotal: item.grandTotal
                     };
+                    if (item.dateKey != null) entry.dateKey = item.dateKey;
+                    if (item.workMinutes != null) entry.workMinutes = item.workMinutes;
+                    if (item.workIncome != null) entry.workIncome = item.workIncome;
+                    if (item.fuelCost != null) entry.fuelCost = item.fuelCost;
                     if (item.childrenCount != null) entry.childrenCount = item.childrenCount;
                     if (item.hourlyRate != null) entry.hourlyRate = item.hourlyRate;
                     if (item.childSegments != null) {
@@ -816,6 +1028,12 @@
                         fuelRatePerKm: settings.fuelRatePerKm,
                         overnightRate: settings.overnightRate
                     },
+                    goals: data.goals ? {
+                        income: data.goals.income,
+                        hours: data.goals.hours,
+                        expenses: data.goals.expenses,
+                        days: data.goals.days
+                    } : defaults.goals,
                     shift: { status: shift.status, startTime: shift.startTime, finishTime: shift.finishTime },
                     isDayOff: data.isDayOff, isOvernight: data.isOvernight,
                     dailyKm: data.dailyKm, dailyNote: data.dailyNote, childrenCount: data.childrenCount,
@@ -903,6 +1121,15 @@
                 state.settings.fuelRatePerKm = Math.max(0, Number(el('fuelRate').value) || 0);
                 state.settings.overnightRate = Math.max(0, Number(el('overnightRate').value) || 0);
                 save(); el('settingsDialog').close(); render(); toast('⚙️ Тарифи збережено!');
+            });
+            el('saveGoals').addEventListener('click', function () {
+                state.goals = {
+                    income: Math.max(0, Number(el('goalIncome').value) || 0),
+                    hours: Math.max(0, Number(el('goalHours').value) || 0),
+                    expenses: Math.max(0, Number(el('goalExpenses').value) || 0),
+                    days: Math.max(0, Math.min(7, Math.round(Number(el('goalDays').value) || 0)))
+                };
+                save(); render(); toast('🎯 Тижневі цілі збережено!');
             });
             el('settingsDialog').addEventListener('click', function (event) {
                 if (event.target === el('settingsDialog')) el('settingsDialog').close();
@@ -1069,12 +1296,15 @@
                     state.shift.status = 'finished';
                 }
                 var childSegments = state.isDayOff ? [] : getWorkSegments();
+                var workMinutes = state.isDayOff ? 0 : durationMinutes();
+                var workIncome = state.isDayOff ? 0 : workCost();
                 state.archive.unshift({
-                    id: makeId(), date: dateText(new Date()), startTime: state.shift.startTime,
+                    id: makeId(), dateKey: localDateKey(new Date()), date: dateText(new Date()), startTime: state.shift.startTime,
                     finishTime: state.shift.finishTime, duration: durationText(durationMinutes()),
                     isDayOff: state.isDayOff, isOvernight: state.isOvernight, dailyKm: state.dailyKm,
                     childrenCount: state.childrenCountAtStart,
                     hourlyRate: rateForChildren(state.childrenCountAtStart), childSegments: childSegments,
+                    workMinutes: workMinutes, workIncome: workIncome, fuelCost: fuelCost(),
                     activitiesCount: state.activities.length, expensesTotal: expenseCost(), grandTotal: totalCost()
                 });
                 state.shift = { status: 'idle', startTime: '', finishTime: '' };
