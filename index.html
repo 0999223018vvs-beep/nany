@@ -154,6 +154,71 @@
         .goal-field input { min-height: 44px; }
         .tab { display: none; }
         .tab.active { display: block; animation: fade .2s ease; }
+        .auth-screen[hidden], .app[hidden] { display: none !important; }
+        .mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0 0 12px; padding: 5px; border: 1px solid var(--border); border-radius: 18px; background: rgba(255,255,255,.82); }
+        .mode-button { min-height: 42px; border: 0; border-radius: 13px; background: transparent; color: var(--purple); font-weight: 900; }
+        .mode-button.active { background: linear-gradient(135deg,#a855f7,#f472b6); color: white; }
+        .step-nav { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 6px; margin: 0 0 6px; }
+        .step-dot { display: grid; min-width: 0; min-height: 42px; place-items: center; border: 1.5px solid var(--border); border-radius: 14px; background: rgba(255,255,255,.8); color: var(--purple); font-size: 17px; }
+        .step-dot.active { border-color: #db2777; background: #fce7f3; box-shadow: 0 3px 12px #ec489933; }
+        .step-caption { min-height: 22px; margin-bottom: 5px; color: #8b5aa8; font-size: 12px; font-weight: 800; text-align: center; }
+        .carousel-viewport { overflow: hidden; }
+        .carousel-track { display: flex; align-items: flex-start; transition: transform .32s cubic-bezier(.2,.8,.2,1); touch-action: pan-y; }
+        .slide { flex: 0 0 100%; min-width: 0; padding: 0 2px; }
+        .slide > .card { min-height: min(60vh, 620px); }
+        .all-together .carousel-viewport { overflow: visible; }
+        .all-together .carousel-track { display: block; transform: none !important; }
+        .all-together .slide { display: block; padding: 0; }
+        .all-together .slide > .card { min-height: 0; }
+        .slide-controls { display: flex; justify-content: space-between; gap: 10px; margin: 5px 0 18px; }
+        .slide-controls .btn { flex: 1; min-height: 50px; }
+        .landing-card { position: relative; overflow: hidden; text-align: center; background: radial-gradient(circle at 15% 12%,#fce7f3 0,transparent 30%),linear-gradient(145deg,#fff,#fdf4ff); }
+        .landing-sparkles { position: absolute; top: 12px; right: 15px; color: #d8b4fe; font-size: 18px; letter-spacing: 8px; }
+        .landing-mark { display: grid; width: 76px; height: 76px; place-items: center; margin: 8px auto 10px; border: 2px solid #fbcfe8; border-radius: 27px; background: linear-gradient(145deg,#f3e8ff,#fce7f3); font-size: 38px; box-shadow: 0 10px 24px #a855f722; }
+        .landing-eyebrow { color: #db2777; font-size: 10px; font-weight: 900; letter-spacing: 1.5px; }
+        .landing-card h2 { margin-top: 5px; font-size: 23px; }
+        .landing-copy { margin: 5px auto 16px; color: #8b5aa8; font-size: 14px; line-height: 1.4; }
+        .landing-card .duration { text-align: left; }
+        .shift-meta { display: flex; justify-content: space-between; gap: 8px; margin: 0 0 11px; }
+        .start-main, .finish-main { width: 100%; min-height: 58px; margin: 4px 0 12px; font-size: 18px; }
+        .quick-actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+        .quick-actions .btn { min-height: 48px; padding: 8px; }
+        .slide-heading { display: flex; align-items: center; gap: 12px; margin: 2px 0 18px; }
+        .slide-heading h2 { font-size: 21px; }
+        .slide-heading p { margin: 4px 0 0; color: #8b5aa8; font-size: 13px; line-height: 1.4; }
+        .slide-emoji { display: grid; flex: 0 0 52px; width: 52px; height: 52px; place-items: center; border-radius: 18px; background: linear-gradient(145deg,#f3e8ff,#fce7f3); font-size: 27px; }
+        .trip-card, .expense-total-card { margin: 12px 0; padding: 12px; border: 1.5px solid var(--border); border-radius: 18px; background: #fdf4ff; }
+        .trip-status { color: var(--purple); font-size: 13px; font-weight: 900; text-align: center; }
+        .trip-card .buttons { margin-top: 9px; }
+        .trip-card .btn { min-height: 48px; }
+        .lunch-button, .add-expense-button { width: 100%; min-height: 54px; margin: 2px 0 14px; font-size: 16px; }
+        .expense-total-card { display: flex; align-items: center; justify-content: space-between; font-weight: 800; }
+        .expense-total-card strong { color: var(--pink); font-size: 20px; }
+        .finish-main { background: linear-gradient(135deg,#db2777,#a855f7); }
+        .calendar-presets { display: flex; gap: 6px; overflow-x: auto; margin: 12px -2px; padding: 2px 2px 6px; scrollbar-width: thin; }
+        .preset-button { flex: 0 0 auto; min-height: 38px; padding: 7px 10px; border: 1.5px solid var(--border); border-radius: 13px; background: #fff; color: var(--purple); font-size: 12px; font-weight: 850; }
+        .preset-button.active { background: #f3e8ff; border-color: #c084fc; }
+        .calendar-head { display: flex; align-items: center; justify-content: space-between; margin: 8px 0; color: var(--purple); font-size: 16px; }
+        .calendar-arrow { width: 42px; height: 42px; border: 1.5px solid var(--border); border-radius: 14px; background: #f3e8ff; color: var(--purple); font-size: 27px; }
+        .calendar-weekdays, .calendar-grid { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 4px; }
+        .calendar-weekdays { margin-bottom: 4px; color: #8b5aa8; font-size: 11px; font-weight: 900; text-align: center; }
+        .calendar-day { position: relative; min-width: 0; min-height: 42px; border: 1px solid transparent; border-radius: 13px; background: #fff; color: var(--purple); font-size: 13px; font-weight: 800; }
+        .calendar-day.outside { color: #b6a2c2; background: #faf7fc; }
+        .calendar-day.in-range { background: #f3e8ff; }
+        .calendar-day.range-edge { border-color: #db2777; background: linear-gradient(145deg,#e9d5ff,#fce7f3); }
+        .calendar-day.has-entry::after { content: "✦"; position: absolute; right: 4px; bottom: 1px; color: #db2777; font-size: 10px; }
+        .calendar-day.excluded { opacity: .43; text-decoration: line-through; }
+        .calendar-day.today { box-shadow: inset 0 0 0 1.5px #a855f7; }
+        .calendar-range { margin: 8px 0; padding: 9px 10px; border-radius: 13px; background: #fdf4ff; color: var(--purple); font-size: 12px; font-weight: 850; text-align: center; }
+        .exclude-toggle, .archive-day-button { width: 100%; min-height: 48px; margin: 4px 0 12px; }
+        .exclude-toggle[aria-pressed="true"] { border-color: #db2777; background: #fce7f3; }
+        .report-days { margin: 10px 0; }
+        .report-day { margin: 8px 0; padding: 12px; border: 1.5px solid var(--border); border-radius: 16px; background: #fff; }
+        .report-day-title { color: var(--purple); font-size: 14px; font-weight: 900; }
+        .report-day-detail { margin-top: 5px; color: #6b4c7a; font-size: 12px; line-height: 1.45; }
+        .report-card { padding: 12px; }
+        .report-card .share-links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+        .report-card .btn { display: flex; align-items: center; justify-content: center; min-height: 48px; width: 100%; margin-bottom: 8px; text-decoration: none; }
         @keyframes fade { from { opacity: .4; transform: translateY(4px); } to { opacity: 1; transform: none; } }
         .nav {
             position: fixed; z-index: 5; bottom: 12px; left: 50%; transform: translateX(-50%);
@@ -226,6 +291,19 @@
             transition: transform .2s ease;
         }
         .toast.show { transform: translate(-50%, 0); }
+        .auth-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+        .auth-card { width: min(100%, 420px); padding: 22px; border: 2px solid var(--border); border-radius: 28px; background: var(--card); box-shadow: var(--shadow); }
+        .auth-mark { display: grid; width: 64px; height: 64px; place-items: center; margin: 0 auto 12px; border-radius: 22px; background: linear-gradient(135deg, #a855f7, #f472b6); color: #fff; font-size: 32px; }
+        .auth-card h1 { text-align: center; font-size: 22px; }
+        .auth-copy { margin: 7px 0 16px; color: #8b5aa8; font-size: 14px; line-height: 1.45; text-align: center; }
+        .auth-card .field { margin-bottom: 10px; }
+        .auth-card .btn { width: 100%; margin-top: 8px; }
+        .auth-divider { display: flex; align-items: center; gap: 9px; margin: 15px 0 4px; color: #8b5aa8; font-size: 12px; font-weight: 800; }
+        .auth-divider::before, .auth-divider::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+        .auth-status { min-height: 20px; margin-top: 10px; color: var(--pink); font-size: 12px; font-weight: 800; text-align: center; }
+        .account-info { margin: 12px 0; padding: 11px 12px; border: 1.5px solid var(--border); border-radius: 16px; background: #fdf4ff; overflow-wrap: anywhere; }
+        .account-name { color: var(--purple); font-size: 13px; font-weight: 900; }
+        .account-email { margin-top: 3px; color: #8b5aa8; font-size: 12px; }
         @media (min-width: 361px) and (max-width: 420px) {
             h1 { font-size: 16px; }
             .header-actions { gap: 6px; }
@@ -286,7 +364,23 @@
     </style>
 </head>
 <body>
-    <div class="app">
+    <section class="auth-screen" id="authScreen" hidden>
+        <div class="auth-card">
+            <div class="auth-mark" aria-hidden="true">🦄</div>
+            <h1>Няня Помічниця</h1>
+            <p class="auth-copy">Увійдіть, щоб зберігати свої робочі дні та історію в особистому акаунті.</p>
+            <button class="btn" id="googleSignIn" type="button">🌸 Увійти через Google</button>
+            <div class="auth-divider">або електронна пошта</div>
+            <div class="field"><label for="authName">Ваше ім’я (для реєстрації)</label><input id="authName" type="text" autocomplete="name" maxlength="100"></div>
+            <div class="field"><label for="authEmail">Електронна пошта</label><input id="authEmail" type="email" autocomplete="email" inputmode="email" required></div>
+            <div class="field"><label for="authPassword">Пароль</label><input id="authPassword" type="password" autocomplete="current-password" minlength="6" required></div>
+            <button class="btn soft" id="emailSignIn" type="button">Увійти з паролем</button>
+            <button class="btn" id="emailSignUp" type="button">Створити акаунт</button>
+            <button class="btn soft" id="resetPassword" type="button">Забули пароль?</button>
+            <div class="auth-status" id="authStatus" role="status" aria-live="polite"></div>
+        </div>
+    </section>
+    <div class="app" id="appScreen" hidden>
         <header class="header">
             <div><h1>🦄 Няня Помічниця ✨</h1><div class="date" id="todayDate"></div></div>
             <div class="header-actions">
@@ -296,123 +390,181 @@
         </header>
 
         <main>
-            <section class="tab active" id="todayTab">
-                <article class="card">
-                    <div class="card-head"><h2>⏰ Робочий день</h2><span class="badge" id="shiftStatus"></span></div>
-                    <div class="duration"><span>✨ Тривалість</span><strong id="duration">0 год 00 хв</strong></div>
-                    <div class="child-picker">
-                        <div class="child-picker-head"><span>👶 Скільки дітей сьогодні?</span><span class="hint" id="selectedRate"></span></div>
-                        <div class="child-options" role="group" aria-label="Кількість дітей">
-                            <button class="child-option" type="button" data-child-count="1" aria-pressed="true"><span>👧</span>1 дитина</button>
-                            <button class="child-option" type="button" data-child-count="2" aria-pressed="false"><span>👧👦</span>2 дітей</button>
-                        </div>
-                        <div class="child-picker-help">Змінюйте кількість дітей за фактом: час перемикання запишеться автоматично. Якщо забули — додайте зміну вручну й вкажіть час.</div>
-                        <div class="child-timeline" id="childTimeline" hidden></div>
-                    </div>
-                    <div class="buttons btn-row">
-                        <button class="btn" id="startDay" type="button">▶️ Старт дня</button>
-                        <button class="btn" id="finishDay" type="button">🏁 Фініш дня</button>
-                    </div>
-                    <div class="grid-2">
-                        <div class="field"><label for="startTime">Початок</label><input id="startTime" type="time"></div>
-                        <div class="field"><label for="finishTime">Завершення</label><input id="finishTime" type="time"></div>
-                    </div>
-                    <div class="buttons btn-row">
-                        <button class="btn toggle" id="dayOff" type="button">🏖️ Вихідний (0 грн)</button>
-                        <button class="btn toggle" id="overnight" type="button">🧳 Ночівля / Відрядження</button>
-                    </div>
-                    <div class="fuel-row">
-                        <div><strong>⛽ Пробіг за день</strong><div class="hint" id="fuelPreview">0 грн</div></div>
-                        <div class="field"><label for="dailyKm">Кілометри</label><input id="dailyKm" type="number" min="0" step="0.5" inputmode="decimal" placeholder="0"></div>
-                    </div>
-                </article>
-
-                <article class="card">
-                    <div class="card-head"><h2>🌸 Куди веземо / Активності</h2><span class="badge" id="activityCount">0</span></div>
-                    <div class="destinations" id="destinations">
-                        <button class="dest" type="button" data-icon="🏫" data-label="Школа"><span>🏫</span>Школа</button>
-                        <button class="dest" type="button" data-icon="🧸" data-label="Садочок"><span>🧸</span>Садочок</button>
-                        <button class="dest" type="button" data-icon="🎨" data-label="Гурток"><span>🎨</span>Гурток</button>
-                        <button class="dest" type="button" data-icon="🌳" data-label="Прогулянка / Парк"><span>🌳</span>Прогулянка / Парк</button>
-                        <button class="dest" type="button" data-icon="🎡" data-label="Відпочинок / Розваги"><span>🎡</span>Відпочинок / Розваги</button>
-                        <button class="dest" type="button" data-icon="🏡" data-label="Додому"><span>🏡</span>Додому</button>
-                    </div>
-                    <div class="field"><label for="dailyNote">📝 Нотатка на день</label><textarea id="dailyNote" placeholder="Короткий коментар для батьків..."></textarea></div>
-                    <div class="list" id="activitiesList"></div>
-                </article>
-
-                <article class="card">
-                    <div class="card-head"><h2>👛 Витрати</h2><span class="badge" id="expensesTotal">0 грн</span></div>
-                    <div class="grid-2">
-                        <div class="field"><label for="expenseAmount">Сума (грн)</label><input id="expenseAmount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="150"></div>
-                        <div class="field"><label for="expenseCategory">Категорія</label><select id="expenseCategory"><option>Школа</option><option>Садочок</option><option>Гуртки</option><option>Відпочинок</option><option>Розваги</option><option>Інше</option></select></div>
-                    </div>
-                    <div class="field"><label for="expenseComment">Коментар (необов'язково)</label><input id="expenseComment" type="text" placeholder="Квитки, перекус, зошити..."></div>
-                    <button class="btn" id="addExpense" type="button" style="width:100%">➕ Додати витрату</button>
-                    <div class="list" id="expensesList"></div>
-                </article>
-                <section class="card" id="archiveSection">
-                    <div class="card-head"><h2>📚 Архів днів</h2><span class="badge" id="archiveCount">0</span></div>
-                    <div id="archiveList"></div>
-                </section>
-            </section>
-
-            <section class="tab" id="reportTab">
-                <article class="card">
-                    <div class="card-head"><h2>💖 Підсумок дня</h2></div>
-                    <div class="summary-row"><span>⏰ Робочий час</span><span id="sumWork">0 грн</span></div>
-                    <div class="summary-row"><span>⛽ Бензин</span><span id="sumFuel">0 грн</span></div>
-                    <div class="summary-row"><span>🧳 Ночівля / Відрядження</span><span id="sumOvernight">0 грн</span></div>
-                    <div class="summary-row"><span>👛 Інші витрати</span><span id="sumExpenses">0 грн</span></div>
-                    <div class="total"><span>Разом до оплати</span><span id="grandTotal">0 грн</span></div>
-                </article>
-                <article class="card">
-                    <div class="card-head"><h2>💌 Звіт для батьків</h2></div>
-                    <div class="report" id="reportText"></div>
-                    <button class="btn" id="copyReport" type="button" style="width:100%;margin-bottom:10px">📋 Скопіювати звіт</button>
-                    <button class="btn soft" id="archiveDay" type="button" style="width:100%">📦 Завершити та зберегти в Архів</button>
-                </article>
-            </section>
-
-            <section class="tab" id="progressTab">
-                <article class="card">
-                    <div class="card-head"><h2>🏆 Тижневий прогрес</h2><span class="badge" id="weekRange"></span></div>
-                    <div class="insight-grid">
-                        <div class="insight"><span class="insight-value" id="weekIncome">0 грн</span><span class="insight-label">зароблено за робочий час</span></div>
-                        <div class="insight"><span class="insight-value" id="weekHours">0 год</span><span class="insight-label">відпрацьовано</span></div>
-                        <div class="insight"><span class="insight-value" id="weekExpenses">0 грн</span><span class="insight-label">витрати та пальне</span></div>
-                        <div class="insight"><span class="insight-value" id="weekStreak">0</span><span class="insight-label">робочих днів у тижні</span></div>
-                    </div>
-                    <div class="insight-grid" style="margin-top:8px">
-                        <div class="insight"><span class="insight-value" id="monthIncome">0 грн</span><span class="insight-label" id="monthMinutes">за місяць · 0 хв</span></div>
-                        <div class="insight"><span class="insight-value" id="yearIncome">0 грн</span><span class="insight-label" id="yearMinutes">за весь час · 0 хв</span></div>
-                    </div>
-                    <div id="weeklyGoals" style="margin-top:12px"></div>
-                </article>
-                <article class="card">
-                    <div class="card-head"><h2>✨ Найкращі відрізки</h2></div>
-                    <div id="bestSegments"></div>
-                </article>
-                <article class="card">
-                    <div class="card-head"><h2>🎯 Тижневі цілі</h2></div>
-                    <div class="goal-grid">
-                        <div class="goal-field"><label for="goalIncome">Заробити</label><input id="goalIncome" type="number" min="0" step="100" inputmode="decimal"></div>
-                        <div class="goal-field"><label for="goalHours">Працювати не більше</label><input id="goalHours" type="number" min="0" step="1" inputmode="decimal"></div>
-                        <div class="goal-field"><label for="goalExpenses">Витрати не більше</label><input id="goalExpenses" type="number" min="0" step="100" inputmode="decimal"></div>
-                        <div class="goal-field"><label for="goalDays">Робочих днів</label><input id="goalDays" type="number" min="0" max="7" step="1" inputmode="numeric"></div>
-                    </div>
-                    <button class="btn" id="saveGoals" type="button" style="width:100%;margin-top:4px">💾 Зберегти цілі</button>
-                </article>
-            </section>
-
+            <div class="mode-switch" role="group" aria-label="Режим відображення">
+                <button class="mode-button active" id="stepMode" type="button">✨ По кроках</button>
+                <button class="mode-button" id="allMode" type="button">🧺 Усе разом</button>
+            </div>
+            <nav class="step-nav" id="stepNav" aria-label="Кроки робочого дня"></nav>
+            <div class="step-caption" id="stepCaption"></div>
+            <div class="carousel-viewport" id="carouselViewport">
+                <div class="carousel-track" id="carouselTrack">
+                    <section class="slide active" data-step="0">
+                        <article class="card landing-card">
+                            <div class="landing-sparkles" aria-hidden="true">✦ ✧ ✨</div>
+                            <div class="landing-mark" aria-hidden="true">🦄</div>
+                            <div class="landing-eyebrow">ВАШ ДЕНЬ У ТУРБОТІ</div>
+                            <h2>Няня Помічниця</h2>
+                            <p class="landing-copy">Зручний облік робочого дня, діток та витрат</p>
+                            <div class="duration"><span>⏰ Тривалість зміни</span><strong id="duration">0 год 00 хв</strong></div>
+                            <div class="shift-meta"><span class="badge" id="shiftStatus"></span><span class="hint">✨ Зміни та турбота щодня</span></div>
+                            <button class="btn start-main" id="startDay" type="button">🌸 Почати день</button>
+                            <div class="grid-2">
+                                <div class="field"><label for="startTime">Початок</label><input id="startTime" type="time"></div>
+                                <div class="field"><label for="finishTime">Завершення</label><input id="finishTime" type="time"></div>
+                            </div>
+                            <div class="quick-actions">
+                                <button class="btn toggle" id="dayOff" type="button">🏖️ Вихідний</button>
+                                <button class="btn toggle" id="overnight" type="button">🧳 Ночівля</button>
+                                <button class="btn soft" id="settingsQuick" type="button">⚙️ Налаштування</button>
+                                <button class="btn soft" id="goArchive" type="button">📚 Архів і звіт</button>
+                            </div>
+                        </article>
+                    </section>
+                    <section class="slide" data-step="1">
+                        <article class="card">
+                            <div class="slide-heading"><span class="slide-emoji">👧</span><div><h2>Діти сьогодні</h2><p>Змінюйте кількість у будь-який момент — хвилини й тариф збережуться.</p></div></div>
+                            <div class="child-picker">
+                                <div class="child-picker-head"><span>Скільки дітей зараз?</span><span class="hint" id="selectedRate"></span></div>
+                                <div class="child-options" role="group" aria-label="Кількість дітей">
+                                    <button class="child-option" type="button" data-child-count="1" aria-pressed="true"><span>👧</span>1 дитина</button>
+                                    <button class="child-option" type="button" data-child-count="2" aria-pressed="false"><span>👧👦</span>2 дітей</button>
+                                </div>
+                                <div class="child-picker-help">Перемикання зафіксується за хвилиною. Якщо забули — додайте зміну вручну нижче.</div>
+                                <div class="child-timeline" id="childTimeline" hidden></div>
+                            </div>
+                        </article>
+                    </section>
+                    <section class="slide" data-step="2">
+                        <article class="card">
+                            <div class="slide-heading"><span class="slide-emoji">🚗</span><div><h2>Поїздки й активності</h2><p>Відмічайте місця одним дотиком.</p></div></div>
+                            <div class="destinations" id="destinations">
+                                <button class="dest" type="button" data-icon="🏫" data-label="Школа"><span>🏫</span>Школа</button>
+                                <button class="dest" type="button" data-icon="🧸" data-label="Садочок"><span>🧸</span>Садочок</button>
+                                <button class="dest" type="button" data-icon="🎨" data-label="Гурток"><span>🎨</span>Гурток</button>
+                                <button class="dest" type="button" data-icon="🌳" data-label="Прогулянка / Парк"><span>🌳</span>Парк</button>
+                                <button class="dest" type="button" data-icon="🎡" data-label="Відпочинок / Розваги"><span>🎡</span>Дозвілля</button>
+                                <button class="dest" type="button" data-icon="🏡" data-label="Додому"><span>🏡</span>Додому</button>
+                            </div>
+                            <div class="trip-card">
+                                <div class="trip-status" id="tripStatus">Поїздку не розпочато</div>
+                                <div class="buttons">
+                                    <button class="btn" id="startTrip" type="button">▶️ Почати поїздку</button>
+                                    <button class="btn soft" id="finishTrip" type="button">🏁 Завершити</button>
+                                </div>
+                            </div>
+                            <div class="list" id="activitiesList"></div>
+                            <div class="fuel-row">
+                                <div><strong>⛽ Авто — за бажанням</strong><div class="hint" id="fuelPreview">0 грн</div></div>
+                                <div class="field"><label for="dailyKm">Пробіг, км</label><input id="dailyKm" type="number" min="0" step="0.5" inputmode="decimal" placeholder="0"></div>
+                            </div>
+                        </article>
+                    </section>
+                    <section class="slide" data-step="3">
+                        <article class="card">
+                            <div class="slide-heading"><span class="slide-emoji">☕</span><div><h2>Пауза та нотатки</h2><p>Обід і важливі події збережуться у звіті.</p></div></div>
+                            <button class="btn lunch-button" id="addBreak" type="button">☕ Відмітити обід / перерву</button>
+                            <div class="child-picker">
+                                <div class="child-picker-head"><span>👶 Змінилася кількість дітей?</span><span class="hint">Перемкніть зараз</span></div>
+                                <div class="child-options" role="group" aria-label="Змінити кількість дітей">
+                                    <button class="child-option" type="button" data-child-count="1"><span>👧</span>1 дитина</button>
+                                    <button class="child-option" type="button" data-child-count="2"><span>👧👦</span>2 дітей</button>
+                                </div>
+                            </div>
+                            <div class="field"><label for="dailyNote">📝 Коротка нотатка за день</label><textarea id="dailyNote" placeholder="Наприклад: прогулялися в парку, дитина добре пообідала"></textarea></div>
+                            <div class="list" id="middayActivities"></div>
+                        </article>
+                    </section>
+                    <section class="slide" data-step="4">
+                        <article class="card">
+                            <div class="slide-heading"><span class="slide-emoji">👛</span><div><h2>Витрати на дітей</h2><p>Додавайте кожну витрату — підсумок оновиться автоматично.</p></div></div>
+                            <div class="expense-total-card"><span>Витрати за день</span><strong id="expensesTotal">0 грн</strong></div>
+                            <div class="grid-2">
+                                <div class="field"><label for="expenseAmount">Сума, грн</label><input id="expenseAmount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="150"></div>
+                                <div class="field"><label for="expenseCategory">Категорія</label><select id="expenseCategory"><option>Школа</option><option>Садочок</option><option>Гуртки</option><option>Відпочинок</option><option>Розваги</option><option>Інше</option></select></div>
+                            </div>
+                            <div class="field"><label for="expenseComment">Коментар (необов'язково)</label><input id="expenseComment" type="text" placeholder="Квитки, перекус, зошити..."></div>
+                            <button class="btn add-expense-button" id="addExpense" type="button">➕ Додати витрату</button>
+                            <div class="list" id="expensesList"></div>
+                        </article>
+                    </section>
+                    <section class="slide" data-step="5">
+                        <article class="card">
+                            <div class="slide-heading"><span class="slide-emoji">💌</span><div><h2>Звіт і календар</h2><p>Оберіть дати — підсумок з архіву оновиться автоматично.</p></div></div>
+                            <button class="btn finish-main" id="finishDay" type="button">🏁 Завершити день</button>
+                            <div class="calendar-presets">
+                                <button class="preset-button" data-preset="today" type="button">Сьогодні</button>
+                                <button class="preset-button" data-preset="thisWeek" type="button">Цей тиждень</button>
+                                <button class="preset-button" data-preset="lastWeek" type="button">Минулий тиждень</button>
+                                <button class="preset-button" data-preset="firstSeven" type="button">1–7 число</button>
+                                <button class="preset-button" data-preset="month" type="button">Весь місяць</button>
+                            </div>
+                            <div class="calendar-head">
+                                <button class="calendar-arrow" id="calendarPrev" type="button" aria-label="Попередній місяць">‹</button>
+                                <strong id="calendarMonth"></strong>
+                                <button class="calendar-arrow" id="calendarNext" type="button" aria-label="Наступний місяць">›</button>
+                            </div>
+                            <div class="calendar-weekdays"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Нд</span></div>
+                            <div class="calendar-grid" id="calendarGrid"></div>
+                            <div class="calendar-range" id="calendarRange"></div>
+                            <button class="btn soft exclude-toggle" id="excludeMode" type="button" aria-pressed="false">☑️ Вибрати окремі дні</button>
+                            <div class="summary-row"><span>📅 Робочі дні</span><strong id="reportDays">0</strong></div>
+                            <div class="summary-row"><span>⏰ Відпрацьовано</span><strong id="reportTime">0 хв</strong></div>
+                            <div class="summary-row"><span>👛 Витрати та пальне</span><strong id="reportCosts">0 грн</strong></div>
+                            <div class="total"><span>💖 Разом за період</span><strong id="reportTotal">0 грн</strong></div>
+                            <div class="report-days" id="reportDaysList"></div>
+                            <article class="card report-card">
+                                <div class="card-head"><h2>💌 Звіт батькам</h2></div>
+                                <div class="report" id="reportText"></div>
+                                <button class="btn" id="shareReport" type="button">📤 Надіслати звіт клієнту</button>
+                                <div class="share-links">
+                                    <a class="btn soft" id="telegramShare" target="_blank" rel="noopener noreferrer">✈️ Telegram</a>
+                                    <a class="btn soft" id="viberShare" target="_blank" rel="noopener noreferrer">💜 Viber</a>
+                                </div>
+                                <button class="btn soft" id="copyReport" type="button">📋 Скопіювати звіт</button>
+                            </article>
+                            <div class="total daily-total"><span>Поточна зміна · до оплати</span><strong id="grandTotal">0 грн</strong></div>
+                            <div class="summary-row"><span>⏰ Оплата за час</span><span id="sumWork">0 грн</span></div>
+                            <div class="summary-row"><span>⛽ Пальне</span><span id="sumFuel">0 грн</span></div>
+                            <div class="summary-row"><span>🧳 Ночівля / Відрядження</span><span id="sumOvernight">0 грн</span></div>
+                            <div class="summary-row"><span>👛 Інші витрати</span><span id="sumExpenses">0 грн</span></div>
+                            <button class="btn soft archive-day-button" id="archiveDay" type="button">📦 Завершити та зберегти день в архів</button>
+                        </article>
+                        <article class="card" id="archiveSection">
+                            <div class="card-head"><h2>📚 Архів днів</h2><span class="badge" id="archiveCount">0</span></div>
+                            <div id="archiveList"></div>
+                        </article>
+                        <article class="card">
+                            <div class="card-head"><h2>🏆 Тижневий прогрес</h2><span class="badge" id="weekRange"></span></div>
+                            <div class="insight-grid">
+                                <div class="insight"><span class="insight-value" id="weekIncome">0 грн</span><span class="insight-label">зароблено за робочий час</span></div>
+                                <div class="insight"><span class="insight-value" id="weekHours">0 год</span><span class="insight-label">відпрацьовано</span></div>
+                                <div class="insight"><span class="insight-value" id="weekExpenses">0 грн</span><span class="insight-label">витрати та пальне</span></div>
+                                <div class="insight"><span class="insight-value" id="weekStreak">0</span><span class="insight-label">робочих днів</span></div>
+                            </div>
+                            <div class="insight-grid" style="margin-top:8px">
+                                <div class="insight"><span class="insight-value" id="monthIncome">0 грн</span><span class="insight-label" id="monthMinutes">за місяць · 0 хв</span></div>
+                                <div class="insight"><span class="insight-value" id="yearIncome">0 грн</span><span class="insight-label" id="yearMinutes">за рік · 0 хв</span></div>
+                            </div>
+                            <div id="weeklyGoals" style="margin-top:12px"></div>
+                            <div class="goal-grid">
+                                <div class="goal-field"><label for="goalIncome">Ціль заробітку</label><input id="goalIncome" type="number" min="0" step="100"></div>
+                                <div class="goal-field"><label for="goalHours">Годин максимум</label><input id="goalHours" type="number" min="0" step="1"></div>
+                                <div class="goal-field"><label for="goalExpenses">Витрати максимум</label><input id="goalExpenses" type="number" min="0" step="100"></div>
+                                <div class="goal-field"><label for="goalDays">Робочих днів</label><input id="goalDays" type="number" min="0" max="7" step="1"></div>
+                            </div>
+                            <button class="btn soft" id="saveGoals" type="button" style="width:100%;margin-top:8px">💾 Зберегти цілі</button>
+                            <div class="card-head" style="margin-top:16px"><h2>✨ Найкращі відрізки</h2></div>
+                            <div id="bestSegments"></div>
+                        </article>
+                    </section>
+                </div>
+            </div>
+            <div class="slide-controls" id="slideControls">
+                <button class="btn soft" id="slidePrev" type="button">← Назад</button>
+                <button class="btn" id="slideNext" type="button">Далі →</button>
+            </div>
         </main>
     </div>
-
-    <nav class="nav" aria-label="Навігація">
-        <button type="button" class="active" data-tab="todayTab">🌸<br>Сьогодні</button>
-        <button type="button" data-tab="reportTab">💌<br>Звіт</button>
-        <button type="button" data-tab="progressTab">🏆<br>Прогрес</button>
-    </nav>
 
     <dialog id="settingsDialog">
         <form method="dialog" id="settingsForm">
@@ -468,6 +620,12 @@
                 <button class="btn soft" id="toggleLargeText" type="button" aria-pressed="false">Увімкнути</button>
             </div>
             <div class="backup-box">
+                <div class="settings-section-title">👤 Обліковий запис</div>
+                <div class="account-info">
+                    <div class="account-name" id="accountName"></div>
+                    <div class="account-email" id="accountEmail"></div>
+                </div>
+                <button class="btn soft" id="signOutButton" type="button" style="width:100%;margin-bottom:12px">🚪 Вийти з акаунта</button>
                 <div class="backup-head">
                     <span class="backup-icon" aria-hidden="true">🛟</span>
                     <div>
@@ -487,10 +645,40 @@
     </dialog>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-    <script>
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js';
+        import {
+            createUserWithEmailAndPassword, getAuth, GoogleAuthProvider, onAuthStateChanged,
+            sendPasswordResetEmail, signInWithEmailAndPassword, signInWithPopup, signOut, updateProfile
+        } from 'https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js';
+        import {
+            collection, deleteDoc, doc, getDoc, getDocs, initializeFirestore,
+            persistentLocalCache, persistentMultipleTabManager, query, serverTimestamp, setDoc, writeBatch
+        } from 'https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js';
         'use strict';
         (function () {
             var storageKey = 'nanny_assistant_v2_data';
+            var legacyStorageKey = storageKey;
+            var userStoragePrefix = storageKey + '_user_';
+            var firebaseConfig = {
+                apiKey: 'AIzaSyB54rgVoAblSni_5BQknvkqDhO4BSQZRkM',
+                authDomain: 'nany-d8dc3.firebaseapp.com',
+                projectId: 'nany-d8dc3',
+                storageBucket: 'nany-d8dc3.firebasestorage.app',
+                messagingSenderId: '890799262043',
+                appId: '1:890799262043:web:c5cabe9748c95fe4d4b27e'
+            };
+            var firebaseApp = initializeApp(firebaseConfig);
+            var auth = getAuth(firebaseApp);
+            var db = initializeFirestore(firebaseApp, {
+                localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
+            });
+            var currentUser = null;
+            var authReady = false;
+            var cloudReady = false;
+            var isApplyingCloudState = false;
+            var offlineBaseline = null;
+            var cloudSaveTimer = 0;
             var icons = { 'Школа': '🏫', 'Садочок': '🧸', 'Гуртки': '🎨', 'Відпочинок': '🌈', 'Розваги': '🎡', 'Інше': '✨' };
             var defaults = {
                 settings: { hourlyRate: 200, hourlyRateTwoChildren: 300, fuelRatePerKm: 5, overnightRate: 1000 },
@@ -499,11 +687,21 @@
                 shift: { status: 'idle', startTime: '', finishTime: '' },
                 isDayOff: false, isOvernight: false, dailyKm: 0, dailyNote: '', childrenCount: 1,
                 childrenCountAtStart: 1, childChanges: [],
-                activities: [], expenses: [], archive: []
+                activities: [], expenses: [], archive: [],
+                tripState: null, trips: [], selectedTripLabel: '', selectedTripIcon: '', currentStep: 0, viewMode: 'steps',
+                calendar: { start: '', end: '', month: '', excludedDates: [], excludeMode: false }
             };
-            function loadState() {
+            function loadState(key) {
                 try {
-                    var parsed = JSON.parse(localStorage.getItem(storageKey) || '{}');
+                    var parsed = JSON.parse(localStorage.getItem(key || legacyStorageKey) || '{}');
+                    return normalizeStateData(parsed);
+                } catch (error) {
+                    console.error('Не вдалося прочитати збережені дані:', error);
+                    return JSON.parse(JSON.stringify(defaults));
+                }
+            }
+            function normalizeStateData(parsed) {
+                try {
                     var loadedGoals = parsed.goals && typeof parsed.goals === 'object' ? parsed.goals : {};
                     var goalNumber = function (value, fallback) {
                         var number = Number(value);
@@ -530,21 +728,50 @@
                         }).map(function (item) {
                             return { id: item.id, time: item.time, childrenCount: item.childrenCount };
                         }) : [],
+                        tripState: isRecord(parsed.tripState) ? parsed.tripState : null,
+                        trips: Array.isArray(parsed.trips) ? parsed.trips : [],
+                        selectedTripLabel: typeof parsed.selectedTripLabel === 'string' ? parsed.selectedTripLabel : '',
+                        selectedTripIcon: typeof parsed.selectedTripIcon === 'string' ? parsed.selectedTripIcon : '',
+                        currentStep: Number.isInteger(parsed.currentStep) ? Math.max(0, Math.min(5, parsed.currentStep)) : 0,
+                        viewMode: parsed.viewMode === 'all' ? 'all' : 'steps',
+                        calendar: {
+                            start: typeof parsed.calendar?.start === 'string' ? parsed.calendar.start : '',
+                            end: typeof parsed.calendar?.end === 'string' ? parsed.calendar.end : '',
+                            month: typeof parsed.calendar?.month === 'string' ? parsed.calendar.month : '',
+                            awaitingEnd: Boolean(parsed.calendar && parsed.calendar.awaitingEnd),
+                            excludedDates: Array.isArray(parsed.calendar?.excludedDates) ? parsed.calendar.excludedDates.filter(function (date) {
+                                return typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date);
+                            }) : [],
+                            excludeMode: Boolean(parsed.calendar && parsed.calendar.excludeMode)
+                        },
                         activities: Array.isArray(parsed.activities) ? parsed.activities : [],
                         expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
                         archive: Array.isArray(parsed.archive) ? parsed.archive : []
                     };
                 } catch (error) {
-                    console.error('Не вдалося прочитати збережені дані:', error);
+                    console.error('Не вдалося підготувати дані:', error);
                     return JSON.parse(JSON.stringify(defaults));
                 }
             }
-            var state = loadState();
+            function cloneDefaults() { return JSON.parse(JSON.stringify(defaults)); }
+            var state = cloneDefaults();
             var toastTimer;
             function el(id) { return document.getElementById(id); }
             function save() {
                 try {
-                    localStorage.setItem(storageKey, JSON.stringify(state));
+                    var key = currentUser ? userStoragePrefix + currentUser.uid : legacyStorageKey;
+                    localStorage.setItem(key, JSON.stringify(state));
+                    if (currentUser && authReady && cloudReady && !isApplyingCloudState) {
+                        clearTimeout(cloudSaveTimer);
+                        var savingUser = currentUser;
+                        cloudSaveTimer = setTimeout(function () {
+                            if (!currentUser || currentUser.uid !== savingUser.uid) return;
+                            persistCloudState(savingUser, state).catch(function (error) {
+                                console.error('Не вдалося синхронізувати дані з Firebase:', error);
+                                toast('⚠️ Зміни збережено на пристрої; синхронізація з хмарою не вдалася');
+                            });
+                        }, 500);
+                    }
                     return true;
                 } catch (error) {
                     console.error('Не вдалося зберегти дані:', error);
@@ -558,6 +785,190 @@
                 node.classList.add('show');
                 clearTimeout(toastTimer);
                 toastTimer = setTimeout(function () { node.classList.remove('show'); }, 2200);
+            }
+            function userDoc(user) { return doc(db, 'users', user.uid); }
+            function dayDoc(user, dateKey) { return doc(db, 'users', user.uid, 'days', dateKey); }
+            function archiveCollection(user) { return collection(db, 'users', user.uid, 'archive'); }
+            function archiveDocumentId(id) { return String(id || '').replaceAll('/', '_'); }
+            function cloudDayState(source) {
+                var copy = Object.assign({}, source);
+                delete copy.archive;
+                return copy;
+            }
+            function profileData(user, sourceState) {
+                return {
+                    name: user.displayName || '',
+                    email: user.email || '',
+                    settings: sourceState.settings,
+                    goals: sourceState.goals,
+                    largeText: sourceState.largeText === true,
+                    updatedAt: serverTimestamp()
+                };
+            }
+            async function persistCloudState(user, sourceState) {
+                await Promise.all([
+                    setDoc(userDoc(user), profileData(user, sourceState), { merge: true }),
+                    setDoc(dayDoc(user, localDateKey(new Date())), {
+                        state: cloudDayState(sourceState),
+                        updatedAt: serverTimestamp()
+                    }, { merge: true })
+                ]);
+            }
+            async function writeArchiveEntries(user, entries) {
+                for (var offset = 0; offset < entries.length; offset += 450) {
+                    var batch = writeBatch(db);
+                    entries.slice(offset, offset + 450).forEach(function (entry) {
+                        var entryId = archiveDocumentId(entry.id || makeId());
+                        batch.set(doc(db, 'users', user.uid, 'archive', entryId), entry);
+                    });
+                    await batch.commit();
+                }
+            }
+            async function persistArchiveEntry(user, entry) {
+                var entryId = archiveDocumentId(entry.id || makeId());
+                await setDoc(doc(db, 'users', user.uid, 'archive', entryId), entry);
+            }
+            async function migrateLegacyData(user, legacyState) {
+                var batch = writeBatch(db);
+                batch.set(userDoc(user), {
+                    name: user.displayName || '',
+                    email: user.email || '',
+                    createdAt: serverTimestamp(),
+                    migrationStatus: 'pending',
+                    settings: legacyState.settings,
+                    goals: legacyState.goals,
+                    largeText: legacyState.largeText === true,
+                    updatedAt: serverTimestamp()
+                }, { merge: true });
+                batch.set(dayDoc(user, localDateKey(new Date())), {
+                    state: cloudDayState(legacyState),
+                    updatedAt: serverTimestamp()
+                }, { merge: true });
+                await batch.commit();
+                await writeArchiveEntries(user, legacyState.archive);
+                await setDoc(userDoc(user), { migrationStatus: 'complete', updatedAt: serverTimestamp() }, { merge: true });
+            }
+            function cloudErrorMessage(error) {
+                if (error && (error.code === 'auth/unauthorized-domain')) return 'Цей домен не дозволений у Firebase Authentication.';
+                if (error && (error.code === 'auth/operation-not-allowed')) return 'У Firebase не ввімкнено цей спосіб входу.';
+                if (error && (error.code === 'auth/invalid-credential' || error.code === 'auth/wrong-password' || error.code === 'auth/user-not-found')) return 'Неправильна електронна пошта або пароль.';
+                if (error && error.code === 'auth/email-already-in-use') return 'Ця електронна пошта вже зареєстрована.';
+                if (error && error.code === 'auth/weak-password') return 'Пароль має містити щонайменше 6 символів.';
+                if (error && error.code === 'permission-denied') return 'Firestore Rules заборонили доступ. Перевірте правила Firebase.';
+                return error && error.message ? error.message : 'Сталася помилка. Спробуйте ще раз.';
+            }
+            function mergeArchiveEntries(localEntries, cloudEntries) {
+                var byId = {};
+                (localEntries || []).forEach(function (entry) {
+                    if (entry && entry.id) byId[entry.id] = entry;
+                });
+                (cloudEntries || []).forEach(function (entry) {
+                    if (entry && entry.id) byId[entry.id] = entry;
+                });
+                return Object.keys(byId).map(function (id) { return byId[id]; })
+                    .sort(function (a, b) { return String(b.id).localeCompare(String(a.id)); });
+            }
+            async function loadUserData(user) {
+                var userCacheKey = userStoragePrefix + user.uid;
+                var localState = loadState(userCacheKey);
+                var legacyExists = Boolean(localStorage.getItem(legacyStorageKey));
+                var legacyState = legacyExists ? loadState(legacyStorageKey) : null;
+                var profileSnapshot = await getDoc(userDoc(user));
+                var daySnapshot = await getDoc(dayDoc(user, localDateKey(new Date())));
+                var archiveSnapshot = await getDocs(query(archiveCollection(user)));
+                var cloudArchive = archiveSnapshot.docs.map(function (entryDoc) {
+                    return Object.assign({ id: entryDoc.id }, entryDoc.data());
+                });
+                cloudReady = navigator.onLine || profileSnapshot.exists();
+                var existingProfile = profileSnapshot.exists() ? profileSnapshot.data() : null;
+                var shouldMigrateLegacy = !profileSnapshot.exists() ||
+                    (existingProfile && existingProfile.migrationStatus === 'pending');
+                if (shouldMigrateLegacy && legacyExists && navigator.onLine) {
+                    await migrateLegacyData(user, legacyState);
+                    state = legacyState;
+                    localStorage.removeItem(legacyStorageKey);
+                    localStorage.setItem(userCacheKey, JSON.stringify(state));
+                    toast('☁️ Дані з цього пристрою перенесено до акаунта');
+                    return;
+                }
+
+                var loaded = localState;
+                if (profileSnapshot.exists()) {
+                    var profile = profileSnapshot.data();
+                    loaded.settings = Object.assign({}, defaults.settings, profile.settings || {});
+                    loaded.goals = Object.assign({}, defaults.goals, profile.goals || {});
+                    loaded.largeText = profile.largeText === true;
+                }
+                if (daySnapshot.exists() && isRecord(daySnapshot.data().state)) {
+                    var daily = normalizeStateData(daySnapshot.data().state);
+                    loaded = Object.assign({}, loaded, daily);
+                }
+                loaded.archive = mergeArchiveEntries(localState.archive, cloudArchive);
+                state = normalizeStateData(loaded);
+                if (!profileSnapshot.exists() && navigator.onLine) {
+                    await setDoc(userDoc(user), {
+                        name: user.displayName || '',
+                        email: user.email || '',
+                        createdAt: serverTimestamp(),
+                        migrationStatus: 'complete',
+                        settings: state.settings,
+                        goals: state.goals,
+                        largeText: state.largeText,
+                        updatedAt: serverTimestamp()
+                    }, { merge: true });
+                }
+                localStorage.setItem(userCacheKey, JSON.stringify(state));
+                if (navigator.onLine) {
+                    var archiveIds = {};
+                    cloudArchive.forEach(function (entry) { archiveIds[entry.id] = true; });
+                    var missingCloudEntries = state.archive.filter(function (entry) { return entry.id && !archiveIds[entry.id]; });
+                    if (missingCloudEntries.length) await writeArchiveEntries(user, missingCloudEntries);
+                    if (existingProfile && existingProfile.migrationStatus === 'pending' && !legacyExists) {
+                        await setDoc(userDoc(user), { migrationStatus: 'complete', updatedAt: serverTimestamp() }, { merge: true });
+                    }
+                }
+            }
+            async function activateUser(user) {
+                currentUser = user;
+                authReady = false;
+                cloudReady = false;
+                isApplyingCloudState = true;
+                el('appScreen').hidden = true;
+                el('authScreen').hidden = true;
+                var cachedBeforeLoad = loadState(userStoragePrefix + user.uid);
+                try {
+                    await loadUserData(user);
+                    if (offlineBaseline) {
+                        var localAfterOffline = loadState(userStoragePrefix + user.uid);
+                        Object.keys(defaults).forEach(function (key) {
+                            if (JSON.stringify(localAfterOffline[key]) !== JSON.stringify(offlineBaseline[key])) {
+                                if (key === 'archive') state.archive = mergeArchiveEntries(state.archive, localAfterOffline.archive);
+                                else state[key] = localAfterOffline[key];
+                            }
+                        });
+                        offlineBaseline = null;
+                    }
+                    localStorage.setItem(userStoragePrefix + user.uid, JSON.stringify(state));
+                } catch (error) {
+                    console.error('Не вдалося завантажити дані Firebase:', error);
+                    state = cachedBeforeLoad;
+                    offlineBaseline = JSON.parse(JSON.stringify(cachedBeforeLoad));
+                    toast('⚠️ Не вдалося завантажити хмарні дані: ' + cloudErrorMessage(error));
+                } finally {
+                    isApplyingCloudState = false;
+                    authReady = true;
+                    el('accountName').textContent = user.displayName || 'Ваш акаунт';
+                    el('accountEmail').textContent = user.email || '';
+                    el('authScreen').hidden = true;
+                    el('appScreen').hidden = false;
+                    render();
+                    if (cloudReady && navigator.onLine) {
+                        persistCloudState(user, state).catch(function (error) {
+                            console.error('Не вдалося синхронізувати дані з Firebase:', error);
+                            toast('⚠️ Дані збережені на пристрої, але хмарна синхронізація не вдалася');
+                        });
+                    }
+                }
             }
             function money(value) {
                 var rounded = Math.round((Number(value) || 0) * 100) / 100;
@@ -850,6 +1261,236 @@
                     return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char];
                 });
             }
+            function parseDateKey(value) {
+                if (!/^\d{4}-\d{2}-\d{2}$/.test(value || '')) return null;
+                var parts = value.split('-').map(Number);
+                var result = new Date(parts[0], parts[1] - 1, parts[2]);
+                return result.getFullYear() === parts[0] && result.getMonth() === parts[1] - 1 && result.getDate() === parts[2]
+                    ? result : null;
+            }
+            function addCalendarDays(date, amount) {
+                var result = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+                result.setDate(result.getDate() + amount);
+                return result;
+            }
+            function dateLabel(date) {
+                return new Intl.DateTimeFormat('uk-UA', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(date);
+            }
+            function currentReportEntry() {
+                var date = new Date();
+                return {
+                    id: 'current-' + localDateKey(date),
+                    dateKey: localDateKey(date),
+                    date: dateText(date),
+                    startTime: state.shift.startTime,
+                    finishTime: state.shift.finishTime || (state.shift.status === 'active' ? nowTime() : ''),
+                    duration: durationText(durationMinutes()),
+                    isDayOff: state.isDayOff,
+                    isOvernight: state.isOvernight,
+                    dailyKm: state.dailyKm,
+                    fuelCost: fuelCost(),
+                    expensesTotal: expenseCost(),
+                    grandTotal: totalCost(),
+                    workMinutes: state.isDayOff ? 0 : durationMinutes(),
+                    workIncome: state.isDayOff ? 0 : workCost(),
+                    childSegments: state.isDayOff ? [] : getWorkSegments(),
+                    activities: state.activities.slice(),
+                    expenses: state.expenses.slice(),
+                    trips: state.trips.slice(),
+                    dailyNote: state.dailyNote
+                };
+            }
+            function getReportEntries() {
+                var todayKey = localDateKey(new Date());
+                var hasCurrent = Boolean(state.shift.startTime || state.activities.length || state.expenses.length || state.dailyKm || state.isDayOff || state.isOvernight);
+                var entries = state.archive.filter(function (entry) { return archiveDateKey(entry) !== todayKey || !hasCurrent; });
+                if (hasCurrent) entries.push(currentReportEntry());
+                return entries;
+            }
+            function selectedCalendarDates() {
+                var start = parseDateKey(state.calendar.start);
+                var end = parseDateKey(state.calendar.end || state.calendar.start);
+                if (!start || !end) return [];
+                if (end < start) { var swap = start; start = end; end = swap; }
+                var days = [];
+                for (var date = start; date <= end && days.length < 367; date = addCalendarDays(date, 1)) {
+                    var key = localDateKey(date);
+                    if (state.calendar.excludedDates.indexOf(key) === -1) days.push(date);
+                }
+                return days;
+            }
+            function renderCalendarReport() {
+                var today = new Date();
+                if (!state.calendar.start) {
+                    state.calendar.start = localDateKey(today);
+                    state.calendar.end = state.calendar.start;
+                    state.calendar.month = state.calendar.start.slice(0, 7);
+                }
+                if (!state.calendar.month || !/^\d{4}-\d{2}$/.test(state.calendar.month)) state.calendar.month = localDateKey(today).slice(0, 7);
+                var monthParts = state.calendar.month.split('-').map(Number);
+                var monthDate = new Date(monthParts[0], monthParts[1] - 1, 1);
+                el('calendarMonth').textContent = new Intl.DateTimeFormat('uk-UA', { month: 'long', year: 'numeric' }).format(monthDate);
+                var entryDays = {};
+                getReportEntries().forEach(function (entry) {
+                    var key = archiveDateKey(entry) || entry.dateKey;
+                    if (key) entryDays[key] = true;
+                });
+                var firstOffset = (monthDate.getDay() + 6) % 7;
+                var gridStart = addCalendarDays(monthDate, -firstOffset);
+                var start = parseDateKey(state.calendar.start);
+                var end = parseDateKey(state.calendar.end || state.calendar.start);
+                if (start && end && end < start) { var swapped = start; start = end; end = swapped; }
+                var gridHtml = '';
+                for (var index = 0; index < 42; index++) {
+                    var cellDate = addCalendarDays(gridStart, index);
+                    var key = localDateKey(cellDate);
+                    var inRange = start && end && cellDate >= start && cellDate <= end;
+                    var classes = ['calendar-day'];
+                    if (cellDate.getMonth() !== monthDate.getMonth()) classes.push('outside');
+                    if (inRange) classes.push('in-range');
+                    if (start && key === localDateKey(start) || end && key === localDateKey(end)) classes.push('range-edge');
+                    if (entryDays[key]) classes.push('has-entry');
+                    if (key === localDateKey(today)) classes.push('today');
+                    if (state.calendar.excludedDates.indexOf(key) !== -1) classes.push('excluded');
+                    gridHtml += '<button type="button" class="' + classes.join(' ') + '" data-calendar-date="' + key + '" aria-label="' +
+                        escapeHtml(dateLabel(cellDate)) + (entryDays[key] ? ', є запис' : '') + '">' + cellDate.getDate() + '</button>';
+                }
+                el('calendarGrid').innerHTML = gridHtml;
+                var rangeStart = parseDateKey(state.calendar.start);
+                var rangeEnd = parseDateKey(state.calendar.end || state.calendar.start);
+                el('calendarRange').textContent = rangeStart
+                    ? (state.calendar.awaitingEnd ? 'Оберіть кінцеву дату' : dateLabel(rangeStart) + (rangeEnd && localDateKey(rangeStart) !== localDateKey(rangeEnd) ? ' — ' + dateLabel(rangeEnd) : ''))
+                    : 'Оберіть дати в календарі';
+                el('excludeMode').setAttribute('aria-pressed', String(state.calendar.excludeMode));
+                el('excludeMode').textContent = state.calendar.excludeMode ? '☑️ Режим вибору днів увімкнено' : '☑️ Вибрати окремі дні';
+                document.querySelectorAll('[data-preset]').forEach(function (button) { button.classList.toggle('active', button.dataset.preset === state.calendar.preset); });
+                renderPeriodSummary();
+            }
+            function renderPeriodSummary() {
+                var dates = selectedCalendarDates();
+                var entries = getReportEntries();
+                var byDay = {};
+                entries.forEach(function (entry) {
+                    var key = archiveDateKey(entry) || entry.dateKey;
+                    if (!key || dates.every(function (date) { return localDateKey(date) !== key; })) return;
+                    (byDay[key] || (byDay[key] = [])).push(entry);
+                });
+                var chosenKeys = dates.map(localDateKey);
+                var selectedEntries = chosenKeys.reduce(function (all, key) { return all.concat(byDay[key] || []); }, []);
+                var workMinutes = selectedEntries.reduce(function (sum, entry) { return sum + (entry.isDayOff ? 0 : entryMinutes(entry)); }, 0);
+                var costs = selectedEntries.reduce(function (sum, entry) {
+                    return sum + Number(entry.expensesTotal || 0) + Number(entry.fuelCost || 0);
+                }, 0);
+                var total = selectedEntries.reduce(function (sum, entry) { return sum + Number(entry.grandTotal || 0); }, 0);
+                var workingDays = {};
+                selectedEntries.forEach(function (entry) {
+                    var key = archiveDateKey(entry) || entry.dateKey;
+                    if (!entry.isDayOff && key) workingDays[key] = true;
+                });
+                el('reportDays').textContent = String(Object.keys(workingDays).length);
+                el('reportTime').textContent = durationText(workMinutes);
+                el('reportCosts').textContent = money(costs) + ' грн';
+                el('reportTotal').textContent = money(total) + ' грн';
+                var reportLines = ['💌 Звіт за обраний період', ''];
+                var cards = [];
+                dates.forEach(function (date) {
+                    var key = localDateKey(date);
+                    var dayEntries = byDay[key] || [];
+                    if (!dayEntries.length) {
+                        reportLines.push('📅 ' + dateLabel(date), 'Немає записів за цю дату', '');
+                        cards.push('<div class="report-day"><div class="report-day-title">📅 ' + escapeHtml(dateLabel(date)) + '</div><div class="report-day-detail">Немає записів за цю дату</div></div>');
+                        return;
+                    }
+                    dayEntries.forEach(function (entry) {
+                        var minutes = entry.isDayOff ? 0 : entryMinutes(entry);
+                        var activities = Array.isArray(entry.activities) ? entry.activities : [];
+                        var expenses = Array.isArray(entry.expenses) ? entry.expenses : [];
+                        var categoryTotals = {};
+                        expenses.forEach(function (expense) {
+                            categoryTotals[expense.category] = (categoryTotals[expense.category] || 0) + Number(expense.amount || 0);
+                        });
+                        var kids = Array.isArray(entry.childSegments)
+                            ? Array.from(new Set(entry.childSegments.map(function (segment) { return childrenLabel(segment.childrenCount); }))).join(', ')
+                            : entry.childrenCount ? childrenLabel(entry.childrenCount) : 'не вказано';
+                        var detailLines = [];
+                        if (entry.isDayOff) detailLines.push('🏖️ Вихідний');
+                        else detailLines.push('⏰ ' + (entry.startTime || '—') + '–' + (entry.finishTime || '—') + ' · ' + durationText(minutes));
+                        detailLines.push('👶 Діти: ' + kids);
+                        if (entry.isOvernight) detailLines.push('🧳 Ночівля / відрядження');
+                        if (activities.length) detailLines.push('🌸 Події: ' + activities.map(function (item) { return item.label + (item.time ? ' (' + item.time + ')' : ''); }).join(', '));
+                        if (entry.dailyNote) detailLines.push('📝 Нотатка: ' + entry.dailyNote);
+                        if (Array.isArray(entry.trips) && entry.trips.length) detailLines.push('🚗 Поїздки: ' + entry.trips.map(function (trip) { return trip.label + ' ' + trip.startTime + '–' + trip.finishTime; }).join('; '));
+                        if (Object.keys(categoryTotals).length) detailLines.push('👛 Витрати: ' + Object.keys(categoryTotals).map(function (category) { return category + ' — ' + money(categoryTotals[category]) + ' грн'; }).join('; '));
+                        if (Number(entry.dailyKm || 0) > 0) detailLines.push('⛽ ' + money(entry.dailyKm) + ' км · ' + money(entry.fuelCost || 0) + ' грн');
+                        detailLines.push('💖 Разом: ' + money(entry.grandTotal || 0) + ' грн');
+                        reportLines.push('📅 ' + dateLabel(date), detailLines.join('\n'), '');
+                        cards.push('<div class="report-day"><div class="report-day-title">📅 ' + escapeHtml(dateLabel(date)) + '</div><div class="report-day-detail">' +
+                            detailLines.map(escapeHtml).join('<br>') + '</div></div>');
+                    });
+                });
+                reportLines.push('📊 Робочих днів: ' + Object.keys(workingDays).length, '⏱️ Загальний час: ' + durationText(workMinutes),
+                    '👛 Витрати та пальне: ' + money(costs) + ' грн', '💖 Загалом за період: ' + money(total) + ' грн', '', 'Гарного дня! ✨');
+                el('reportDaysList').innerHTML = cards.join('');
+                el('reportText').textContent = reportLines.join('\n');
+                var encoded = encodeURIComponent(el('reportText').textContent);
+                el('telegramShare').href = 'https://t.me/share/url?url=&text=' + encoded;
+                el('viberShare').href = 'viber://forward?text=' + encoded;
+            }
+            function applyViewMode() {
+                var all = state.viewMode === 'all';
+                el('appScreen').classList.toggle('all-together', all);
+                el('stepMode').classList.toggle('active', !all);
+                el('allMode').classList.toggle('active', all);
+                el('stepNav').hidden = all;
+                el('slideControls').hidden = all;
+                el('stepCaption').hidden = all;
+                if (all) el('carouselTrack').style.transform = 'none';
+                else el('carouselTrack').style.transform = 'translateX(-' + state.currentStep * 100 + '%)';
+            }
+            function setStep(step, persist) {
+                state.currentStep = Math.max(0, Math.min(5, step));
+                document.querySelectorAll('.slide').forEach(function (slide, index) { slide.classList.toggle('active', index === state.currentStep); });
+                el('carouselTrack').style.transform = 'translateX(-' + state.currentStep * 100 + '%)';
+                var labels = ['Початок дня', 'Діти', 'Поїздки й активності', 'Пауза та нотатки', 'Витрати', 'Звіт і архів'];
+                var iconsByStep = ['🏡', '👧', '🚗', '☕', '👛', '💌'];
+                el('stepCaption').textContent = (state.currentStep + 1) + ' з 6 · ' + labels[state.currentStep];
+                el('stepNav').innerHTML = labels.map(function (label, index) {
+                    return '<button class="step-dot' + (index === state.currentStep ? ' active' : '') +
+                        '" type="button" data-go-step="' + index + '" aria-label="' + (index + 1) + '. ' + label +
+                        '" aria-current="' + (index === state.currentStep ? 'step' : 'false') + '">' + iconsByStep[index] + '</button>';
+                }).join('');
+                el('slidePrev').disabled = state.currentStep === 0;
+                el('slideNext').textContent = state.currentStep === 5 ? 'На початок ↑' : 'Далі →';
+                if (persist !== false) save();
+                applyViewMode();
+            }
+            function renderStepNavigation() { setStep(state.currentStep, false); }
+            function setCalendarPreset(name) {
+                var today = new Date();
+                var start;
+                var end;
+                if (name === 'today') start = end = today;
+                else if (name === 'thisWeek' || name === 'lastWeek') {
+                    start = getWeekStart(today);
+                    if (name === 'lastWeek') start = addCalendarDays(start, -7);
+                    end = addCalendarDays(start, 7);
+                } else if (name === 'firstSeven') {
+                    start = new Date(today.getFullYear(), today.getMonth(), 1);
+                    end = new Date(today.getFullYear(), today.getMonth(), 7);
+                } else {
+                    start = new Date(today.getFullYear(), today.getMonth(), 1);
+                    end = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+                }
+                state.calendar.start = localDateKey(start);
+                state.calendar.end = localDateKey(end);
+                state.calendar.month = localDateKey(start).slice(0, 7);
+                state.calendar.awaitingEnd = false;
+                state.calendar.excludeMode = false;
+                state.calendar.excludedDates = [];
+                state.calendar.preset = name;
+                renderCalendarReport();
+                save();
+            }
             function report() {
                 var lines = ['✨ Звіт дня (' + dateText(new Date()) + ') 🌸', ''];
                 if (state.isDayOff) lines.push('🏖️ Статус: Вихідний (не оплачується)');
@@ -887,10 +1528,19 @@
                 return lines.join('\n');
             }
             function renderActivities() {
-                el('activityCount').textContent = String(state.activities.length);
-                el('activitiesList').innerHTML = state.activities.length ? state.activities.map(function (item) {
+                var html = state.activities.length ? state.activities.map(function (item) {
                     return '<div class="item"><div class="item-main">' + escapeHtml(item.icon) + ' ' + escapeHtml(item.label) + '<div class="sub">⏰ ' + escapeHtml(item.time) + '</div></div><button class="delete" type="button" data-delete-activity="' + escapeHtml(item.id) + '" aria-label="Видалити">×</button></div>';
                 }).join('') : '<div class="empty">Натисніть на картку вище, щоб відмітити активність ✨</div>';
+                el('activitiesList').innerHTML = html;
+                el('middayActivities').innerHTML = state.activities.length ? html : '<div class="empty">Події та перерви за день з’являться тут.</div>';
+            }
+            function renderTrip() {
+                var trip = state.tripState;
+                el('tripStatus').textContent = trip
+                    ? '🚗 У дорозі: ' + trip.label + ' · виїзд ' + trip.startTime
+                    : state.selectedTripLabel ? 'Обрано: ' + state.selectedTripLabel : 'Поїздку не розпочато';
+                el('startTrip').disabled = Boolean(trip);
+                el('finishTrip').disabled = !trip;
             }
             function renderExpenses() {
                 el('expensesTotal').textContent = money(expenseCost()) + ' грн';
@@ -960,6 +1610,9 @@
                 var status = el('shiftStatus');
                 status.className = 'badge' + (state.shift.status === 'active' ? ' active' : state.shift.status === 'finished' ? ' done' : '');
                 status.textContent = state.shift.status === 'active' ? '✨ Триває' : state.shift.status === 'finished' ? '🏁 Завершено' : '💤 Не розпочато';
+                el('startDay').textContent = state.shift.status === 'active' ? '↗️ Продовжити зміну' : state.shift.status === 'finished' ? '✅ День завершено' : '🌸 Почати день';
+                el('startDay').disabled = state.shift.status === 'finished';
+                el('finishDay').hidden = state.shift.status !== 'active';
                 el('duration').textContent = durationText(durationMinutes());
                 document.querySelectorAll('.child-option').forEach(function (button) {
                     var selected = Number(button.dataset.childCount) === state.childrenCount;
@@ -977,22 +1630,25 @@
                 el('overnight').textContent = state.isOvernight ? '✅ Ночівля (+' + money(state.settings.overnightRate) + ' грн)' : '🧳 Ночівля / Відрядження';
                 el('fuelPreview').textContent = money(fuelCost()) + ' грн (' + money(state.settings.fuelRatePerKm) + ' грн/км)';
                 renderActivities();
+                renderTrip();
                 renderExpenses();
                 el('sumWork').textContent = money(workCost()) + (state.isDayOff ? ' грн (вихідний)' : ' грн');
                 el('sumFuel').textContent = money(fuelCost()) + ' грн';
                 el('sumOvernight').textContent = money(overnightCost()) + ' грн';
                 el('sumExpenses').textContent = money(expenseCost()) + ' грн';
                 el('grandTotal').textContent = money(totalCost()) + ' грн';
-                el('reportText').textContent = report();
                 renderArchive();
                 renderProgress();
+                renderCalendarReport();
+                renderStepNavigation();
             }
             function renderLiveTotals() {
                 el('duration').textContent = durationText(durationMinutes());
                 el('sumWork').textContent = money(workCost()) + (state.isDayOff ? ' грн (вихідний)' : ' грн');
                 el('grandTotal').textContent = money(totalCost()) + ' грн';
-                el('reportText').textContent = report();
                 renderChildTimeline();
+                renderCalendarReport();
+                renderProgress();
             }
             function setShiftStatus() {
                 if (state.shift.startTime && state.shift.finishTime) state.shift.status = 'finished';
@@ -1082,6 +1738,10 @@
                         typeof item.isOvernight !== 'boolean' || !isNonNegativeNumber(item.dailyKm) ||
                         !Number.isInteger(item.activitiesCount) || item.activitiesCount < 0 ||
                         !isNonNegativeNumber(item.expensesTotal) || !isNonNegativeNumber(item.grandTotal) ||
+                        (item.activities != null && (!Array.isArray(item.activities) || item.activities.length > 10000)) ||
+                        (item.expenses != null && (!Array.isArray(item.expenses) || item.expenses.length > 10000)) ||
+                        (item.trips != null && (!Array.isArray(item.trips) || item.trips.length > 10000)) ||
+                        (item.dailyNote != null && !isText(item.dailyNote, 5000)) ||
                         (item.dateKey != null && (!isText(item.dateKey, 10) || !/^\d{4}-\d{2}-\d{2}$/.test(item.dateKey))) ||
                         (item.workMinutes != null && (!Number.isInteger(item.workMinutes) || item.workMinutes < 0)) ||
                         (item.workIncome != null && !isNonNegativeNumber(item.workIncome)) ||
@@ -1101,6 +1761,10 @@
                     if (item.workMinutes != null) entry.workMinutes = item.workMinutes;
                     if (item.workIncome != null) entry.workIncome = item.workIncome;
                     if (item.fuelCost != null) entry.fuelCost = item.fuelCost;
+                    if (item.activities != null) entry.activities = item.activities;
+                    if (item.expenses != null) entry.expenses = item.expenses;
+                    if (item.trips != null) entry.trips = item.trips;
+                    if (item.dailyNote != null) entry.dailyNote = item.dailyNote;
                     if (item.childrenCount != null) entry.childrenCount = item.childrenCount;
                     if (item.hourlyRate != null) entry.hourlyRate = item.hourlyRate;
                     if (item.childSegments != null) {
@@ -1143,7 +1807,14 @@
                     dailyKm: data.dailyKm, dailyNote: data.dailyNote, childrenCount: data.childrenCount,
                     largeText: data.largeText === true,
                     childrenCountAtStart: data.childrenCountAtStart === 2 ? 2 : data.childrenCountAtStart === 1 ? 1 : data.childrenCount,
-                    childChanges: childChanges, activities: activities, expenses: expenses, archive: archive
+                    childChanges: childChanges, activities: activities, expenses: expenses, archive: archive,
+                    tripState: isRecord(data.tripState) ? data.tripState : null,
+                    trips: Array.isArray(data.trips) ? data.trips : [],
+                    selectedTripLabel: typeof data.selectedTripLabel === 'string' ? data.selectedTripLabel : '',
+                    selectedTripIcon: typeof data.selectedTripIcon === 'string' ? data.selectedTripIcon : '',
+                    currentStep: Number.isInteger(data.currentStep) ? Math.max(0, Math.min(5, data.currentStep)) : 0,
+                    viewMode: data.viewMode === 'all' ? 'all' : 'steps',
+                    calendar: isRecord(data.calendar) ? data.calendar : defaults.calendar
                 };
             }
             function downloadBackup() {
@@ -1206,13 +1877,15 @@
                 reader.readAsText(file);
             }
 
-            el('settingsOpen').addEventListener('click', function () {
+            function openSettings() {
                 el('hourlyRate').value = state.settings.hourlyRate;
                 el('hourlyRateTwo').value = state.settings.hourlyRateTwoChildren;
                 el('fuelRate').value = state.settings.fuelRatePerKm;
                 el('overnightRate').value = state.settings.overnightRate;
                 el('settingsDialog').showModal();
-            });
+            }
+            el('settingsOpen').addEventListener('click', openSettings);
+            el('settingsQuick').addEventListener('click', openSettings);
             el('exportBackup').addEventListener('click', downloadBackup);
             el('chooseBackup').addEventListener('click', function () { el('backupFile').click(); });
             el('backupFile').addEventListener('change', function () {
@@ -1265,10 +1938,14 @@
                 });
             });
             el('startDay').addEventListener('click', function () {
-                state.shift.startTime = nowTime(); state.shift.finishTime = ''; state.shift.status = 'active';
-                state.childrenCountAtStart = state.childrenCount;
-                state.childChanges = [];
-                save(); render(); toast('▶️ Робочий день розпочато!');
+                if (state.shift.status !== 'active') {
+                    if (state.shift.status === 'finished') return;
+                    state.shift.startTime = nowTime(); state.shift.finishTime = ''; state.shift.status = 'active';
+                    state.childrenCountAtStart = state.childrenCount;
+                    state.childChanges = [];
+                    save(); toast('▶️ Робочий день розпочато!');
+                }
+                setStep(1); render();
             });
             el('finishDay').addEventListener('click', function () {
                 if (!state.shift.startTime) {
@@ -1278,6 +1955,7 @@
                 }
                 state.shift.finishTime = nowTime(); state.shift.status = 'finished';
                 save(); render(); toast('🏁 Робочий день завершено!');
+                setStep(5);
             });
             el('startTime').addEventListener('change', function () {
                 var hadStartTime = Boolean(state.shift.startTime);
@@ -1366,10 +2044,43 @@
             el('destinations').addEventListener('click', function (event) {
                 var button = event.target.closest('[data-label]');
                 if (!button) return;
+                state.selectedTripLabel = button.dataset.label;
+                state.selectedTripIcon = button.dataset.icon;
                 state.activities.unshift({ id: makeId(), icon: button.dataset.icon, label: button.dataset.label, time: nowTime() });
                 save(); render(); toast('✨ Відмічено: ' + button.dataset.label);
             });
+            el('startTrip').addEventListener('click', function () {
+                if (state.tripState) return;
+                if (!state.selectedTripLabel) { toast('Спочатку оберіть місце поїздки.'); setStep(2); return; }
+                state.tripState = { label: state.selectedTripLabel, icon: state.selectedTripIcon || '🚗', startTime: nowTime() };
+                save(); render(); toast('🚗 Поїздку розпочато');
+            });
+            el('finishTrip').addEventListener('click', function () {
+                if (!state.tripState) return;
+                var finishedTrip = {
+                    id: makeId(), label: state.tripState.label, icon: state.tripState.icon,
+                    startTime: state.tripState.startTime, finishTime: nowTime()
+                };
+                state.trips.unshift(finishedTrip);
+                state.activities.unshift({
+                    id: makeId(), icon: finishedTrip.icon,
+                    label: finishedTrip.label + ' · поїздка ' + finishedTrip.startTime + '–' + finishedTrip.finishTime,
+                    time: finishedTrip.finishTime
+                });
+                state.tripState = null;
+                save(); render(); toast('🏁 Поїздку завершено');
+            });
+            el('addBreak').addEventListener('click', function () {
+                state.activities.unshift({ id: makeId(), icon: '☕', label: 'Обід / перерва', time: nowTime() });
+                save(); render(); toast('☕ Перерву відмічено');
+            });
             el('activitiesList').addEventListener('click', function (event) {
+                var button = event.target.closest('[data-delete-activity]');
+                if (!button) return;
+                state.activities = state.activities.filter(function (item) { return item.id !== button.dataset.deleteActivity; });
+                save(); render();
+            });
+            el('middayActivities').addEventListener('click', function (event) {
                 var button = event.target.closest('[data-delete-activity]');
                 if (!button) return;
                 state.activities = state.activities.filter(function (item) { return item.id !== button.dataset.deleteActivity; });
@@ -1389,7 +2100,7 @@
                 save(); render();
             });
             el('copyReport').addEventListener('click', function () {
-                var text = report();
+                var text = el('reportText').textContent;
                 if (navigator.clipboard && window.isSecureContext) {
                     navigator.clipboard.writeText(text).then(function () { toast('📋 Звіт скопійовано!'); })
                         .catch(function (error) { console.error('Не вдалося скопіювати звіт:', error); toast('⚠️ Не вдалося скопіювати звіт'); });
@@ -1401,6 +2112,100 @@
                     toast(copied ? '📋 Звіт скопійовано!' : '⚠️ Не вдалося скопіювати звіт');
                 }
             });
+            el('shareReport').addEventListener('click', async function () {
+                var text = el('reportText').textContent;
+                if (navigator.share) {
+                    try { await navigator.share({ title: 'Звіт Няні Помічниці', text: text }); }
+                    catch (error) {
+                        if (error.name !== 'AbortError') {
+                            console.error('Не вдалося поділитися звітом:', error);
+                            toast('⚠️ Не вдалося відкрити меню надсилання');
+                        }
+                    }
+                } else {
+                    el('copyReport').click();
+                }
+            });
+            el('goArchive').addEventListener('click', function () { setStep(5); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+            el('stepMode').addEventListener('click', function () { state.viewMode = 'steps'; save(); applyViewMode(); });
+            el('allMode').addEventListener('click', function () { state.viewMode = 'all'; save(); applyViewMode(); });
+            el('slidePrev').addEventListener('click', function () {
+                setStep(state.currentStep === 0 ? 5 : state.currentStep - 1);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+            el('slideNext').addEventListener('click', function () {
+                setStep(state.currentStep === 5 ? 0 : state.currentStep + 1);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+            el('stepNav').addEventListener('click', function (event) {
+                var button = event.target.closest('[data-go-step]');
+                if (button) setStep(Number(button.dataset.goStep));
+            });
+            el('carouselViewport').addEventListener('touchstart', function (event) {
+                if (event.target.closest('button,input,select,textarea,a')) return;
+                state._swipeStartX = event.changedTouches[0].clientX;
+                state._swipeStartY = event.changedTouches[0].clientY;
+            }, { passive: true });
+            el('carouselViewport').addEventListener('touchend', function (event) {
+                if (state._swipeStartX == null) return;
+                var deltaX = event.changedTouches[0].clientX - state._swipeStartX;
+                var deltaY = event.changedTouches[0].clientY - state._swipeStartY;
+                state._swipeStartX = null;
+                state._swipeStartY = null;
+                if (Math.abs(deltaX) > 55 && Math.abs(deltaX) > Math.abs(deltaY) * 1.3) {
+                    setStep(Math.max(0, Math.min(5, state.currentStep + (deltaX < 0 ? 1 : -1))));
+                }
+            }, { passive: true });
+            el('calendarGrid').addEventListener('click', function (event) {
+                var button = event.target.closest('[data-calendar-date]');
+                if (!button) return;
+                var key = button.dataset.calendarDate;
+                if (state.calendar.excludeMode) {
+                    var start = parseDateKey(state.calendar.start);
+                    var end = parseDateKey(state.calendar.end || state.calendar.start);
+                    var clicked = parseDateKey(key);
+                    if (!start || !end || clicked < start || clicked > end) {
+                        toast('Окремі дні можна змінювати лише всередині періоду.');
+                        return;
+                    }
+                    var excludedIndex = state.calendar.excludedDates.indexOf(key);
+                    if (excludedIndex === -1) state.calendar.excludedDates.push(key);
+                    else state.calendar.excludedDates.splice(excludedIndex, 1);
+                } else if (!state.calendar.awaitingEnd) {
+                    state.calendar.start = key;
+                    state.calendar.end = '';
+                    state.calendar.awaitingEnd = true;
+                    state.calendar.preset = '';
+                    state.calendar.excludedDates = [];
+                } else {
+                    if (key < state.calendar.start) {
+                        state.calendar.end = state.calendar.start;
+                        state.calendar.start = key;
+                    } else state.calendar.end = key;
+                    state.calendar.awaitingEnd = false;
+                }
+                renderCalendarReport(); save();
+            });
+            document.querySelector('.calendar-presets').addEventListener('click', function (event) {
+                var button = event.target.closest('[data-preset]');
+                if (button) setCalendarPreset(button.dataset.preset);
+            });
+            el('calendarPrev').addEventListener('click', function () {
+                var parts = state.calendar.month.split('-').map(Number);
+                var previous = new Date(parts[0], parts[1] - 2, 1);
+                state.calendar.month = localDateKey(previous).slice(0, 7);
+                renderCalendarReport(); save();
+            });
+            el('calendarNext').addEventListener('click', function () {
+                var parts = state.calendar.month.split('-').map(Number);
+                var next = new Date(parts[0], parts[1], 1);
+                state.calendar.month = localDateKey(next).slice(0, 7);
+                renderCalendarReport(); save();
+            });
+            el('excludeMode').addEventListener('click', function () {
+                state.calendar.excludeMode = !state.calendar.excludeMode;
+                renderCalendarReport(); save();
+            });
             el('archiveDay').addEventListener('click', function () {
                 if (state.shift.status === 'active') {
                     state.shift.finishTime = nowTime();
@@ -1409,35 +2214,110 @@
                 var childSegments = state.isDayOff ? [] : getWorkSegments();
                 var workMinutes = state.isDayOff ? 0 : durationMinutes();
                 var workIncome = state.isDayOff ? 0 : workCost();
-                state.archive.unshift({
+                var archivedEntry = {
                     id: makeId(), dateKey: localDateKey(new Date()), date: dateText(new Date()), startTime: state.shift.startTime,
                     finishTime: state.shift.finishTime, duration: durationText(durationMinutes()),
                     isDayOff: state.isDayOff, isOvernight: state.isOvernight, dailyKm: state.dailyKm,
                     childrenCount: state.childrenCountAtStart,
                     hourlyRate: rateForChildren(state.childrenCountAtStart), childSegments: childSegments,
                     workMinutes: workMinutes, workIncome: workIncome, fuelCost: fuelCost(),
-                    activitiesCount: state.activities.length, expensesTotal: expenseCost(), grandTotal: totalCost()
-                });
+                    activitiesCount: state.activities.length, activities: state.activities.slice(),
+                    expenses: state.expenses.slice(), trips: state.trips.slice(), dailyNote: state.dailyNote,
+                    expensesTotal: expenseCost(), grandTotal: totalCost()
+                };
+                state.archive.unshift(archivedEntry);
+                if (currentUser && cloudReady) {
+                    persistArchiveEntry(currentUser, archivedEntry).catch(function (error) {
+                        console.error('Не вдалося зберегти день в архів Firebase:', error);
+                        toast('⚠️ День збережено на пристрої; синхронізація архіву не вдалася');
+                    });
+                }
                 state.shift = { status: 'idle', startTime: '', finishTime: '' };
                 state.isDayOff = false; state.isOvernight = false; state.dailyKm = 0; state.childrenCount = 1;
                 state.childrenCountAtStart = 1; state.childChanges = [];
-                state.dailyNote = ''; state.activities = []; state.expenses = [];
+                state.dailyNote = ''; state.activities = []; state.expenses = []; state.trips = [];
+                state.tripState = null; state.selectedTripLabel = ''; state.selectedTripIcon = '';
                 save(); render(); toast('📦 День збережено в Архів!');
             });
             el('archiveList').addEventListener('click', function (event) {
                 var button = event.target.closest('[data-delete-archive]');
                 if (!button) return;
-                state.archive = state.archive.filter(function (item) { return item.id !== button.dataset.deleteArchive; });
+                var archiveId = button.dataset.deleteArchive;
+                state.archive = state.archive.filter(function (item) { return item.id !== archiveId; });
+                if (currentUser && cloudReady) {
+                    deleteDoc(doc(db, 'users', currentUser.uid, 'archive', archiveDocumentId(archiveId))).catch(function (error) {
+                        console.error('Не вдалося видалити запис з Firebase:', error);
+                        toast('⚠️ Запис видалено локально, але не вдалося синхронізувати');
+                    });
+                }
                 save(); render();
             });
-            document.querySelectorAll('.nav button').forEach(function (button) {
-                button.addEventListener('click', function () {
-                    document.querySelectorAll('.nav button').forEach(function (navButton) { navButton.classList.toggle('active', navButton === button); });
-                    document.querySelectorAll('.tab').forEach(function (tab) { tab.classList.toggle('active', tab.id === button.dataset.tab); });
-                    render(); window.scrollTo({ top: 0, behavior: 'smooth' });
-                });
+            function setAuthMessage(message) { el('authStatus').textContent = message || ''; }
+            function showAuthError(error) {
+                console.error('Firebase Authentication error:', error);
+                setAuthMessage(cloudErrorMessage(error));
+            }
+            el('googleSignIn').addEventListener('click', async function () {
+                setAuthMessage('Виконуємо вхід через Google…');
+                try {
+                    await signInWithPopup(auth, new GoogleAuthProvider());
+                } catch (error) { showAuthError(error); }
             });
-            render();
+            el('emailSignIn').addEventListener('click', async function () {
+                setAuthMessage('');
+                try {
+                    await signInWithEmailAndPassword(auth, el('authEmail').value.trim(), el('authPassword').value);
+                } catch (error) { showAuthError(error); }
+            });
+            el('emailSignUp').addEventListener('click', async function () {
+                setAuthMessage('');
+                try {
+                    var credential = await createUserWithEmailAndPassword(auth, el('authEmail').value.trim(), el('authPassword').value);
+                    var displayName = el('authName').value.trim();
+                    if (displayName) await updateProfile(credential.user, { displayName: displayName });
+                } catch (error) { showAuthError(error); }
+            });
+            el('resetPassword').addEventListener('click', async function () {
+                var email = el('authEmail').value.trim();
+                if (!email) { setAuthMessage('Спочатку введіть свою електронну пошту.'); el('authEmail').focus(); return; }
+                try {
+                    await sendPasswordResetEmail(auth, email);
+                    setAuthMessage('Лист для відновлення пароля надіслано.');
+                } catch (error) { showAuthError(error); }
+            });
+            el('signOutButton').addEventListener('click', async function () {
+                try {
+                    await signOut(auth);
+                    el('settingsDialog').close();
+                } catch (error) {
+                    console.error('Не вдалося вийти з акаунта:', error);
+                    toast('⚠️ Не вдалося вийти з акаунта');
+                }
+            });
+            onAuthStateChanged(auth, function (user) {
+                setAuthMessage('');
+                if (!user) {
+                    currentUser = null;
+                    authReady = false;
+                    cloudReady = false;
+                    el('appScreen').hidden = true;
+                    el('authScreen').hidden = false;
+                    return;
+                }
+                activateUser(user).catch(function (error) {
+                    console.error('Не вдалося підготувати акаунт:', error);
+                    el('authStatus').textContent = cloudErrorMessage(error);
+                    el('appScreen').hidden = true;
+                    el('authScreen').hidden = false;
+                });
+            }, function (error) {
+                console.error('Не вдалося перевірити Firebase Authentication:', error);
+                setAuthMessage(cloudErrorMessage(error));
+                el('authScreen').hidden = false;
+            });
+            window.addEventListener('online', function () {
+                if (currentUser) activateUser(currentUser);
+            });
             setInterval(function () { if (state.shift.status === 'active') renderLiveTotals(); }, 15000);
         })();
     </script>
