@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#faf5ff">
+    <meta name="theme-color" content="#f7f5f2">
     <meta name="description" content="Зручний облік робочого часу няні, змін кількості дітей, витрат і поїздок. Зберігайте кожну хвилину та надсилайте батькам зрозумілий звіт.">
     <meta property="og:type" content="website">
     <meta property="og:locale" content="uk_UA">
@@ -401,6 +401,98 @@
                 width: min(calc(100% - 12px), 600px);
             }
         }
+        /* A quiet, legible workspace for the working day. */
+        :root {
+            --bg: #f7f5f2;
+            --card: #fff;
+            --border: #e4dfe8;
+            --lilac: #f1edf5;
+            --purple: #51425e;
+            --pink: #765b85;
+            --shadow: 0 8px 28px rgba(62, 48, 69, .06);
+        }
+        [hidden] { display: none !important; }
+        body { color: #342d39; background: var(--bg); line-height: 1.45; }
+        .card, .header { border: 1px solid var(--border); border-radius: 18px; }
+        .header { box-shadow: none; }
+        h1, h2 { color: #342d39; letter-spacing: -.02em; }
+        .date, .hint, .sub { color: #6e6176; }
+        .donate-btn, .btn, .finish-main, .auth-card .auth-primary, .auth-pitch .auth-offer-cta {
+            border-radius: 12px; background: #665171; color: #fff; box-shadow: none;
+        }
+        .donate-btn:hover { box-shadow: none; }
+        .btn:disabled { opacity: .55; cursor: not-allowed; }
+        .btn.soft, .btn.toggle, .icon-btn {
+            border: 1px solid var(--border); border-radius: 12px;
+            background: #f8f6f9; color: var(--purple); box-shadow: none;
+        }
+        .btn.toggle.on, .child-option[aria-pressed="true"], .exclude-toggle[aria-pressed="true"] {
+            border-color: #9c87a9; background: #eee8f2; color: #51425e; box-shadow: none;
+        }
+        button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+            outline: 3px solid #9b7daf; outline-offset: 2px;
+        }
+        input, select, textarea {
+            border: 1px solid #d6cedb; border-radius: 10px; background: #fff; color: #342d39;
+        }
+        label { color: #51475a; font-size: 12px; }
+        .badge, .badge.active { border-color: #e1d9e7; background: #f1edf5; color: #665171; }
+        .badge.done { border-color: #665171; background: #665171; color: #fff; }
+        .duration, .child-picker, .child-timeline, .fuel-row, .trip-card, .expense-total-card,
+        .item, .empty, .report, .archive-item, .progress-card, .rate-card, .backup-box,
+        .large-text-toggle, .account-info, .calendar-range {
+            border: 1px solid #e8e2eb; border-radius: 12px; background: #faf9fa;
+        }
+        .duration strong, .expense-total-card strong, .insight-value, .progress-value,
+        .best-slot-value { color: #665171; }
+        .child-option, .dest, .insight, .report-day {
+            border: 1px solid #e4dfe8; border-radius: 12px; background: #fff;
+            color: #51425e; box-shadow: none;
+        }
+        .child-picker-help, .timeline-entry-meta, .progress-note, .insight-label,
+        .slide-heading p, .landing-copy, .settings-heading p, .rate-caption,
+        .backup-description, .backup-warning, .large-text-toggle-note, .account-email {
+            color: #6e6176;
+        }
+        .total, .best-slot { border: 1px solid #e1d9e7; border-radius: 12px; background: #f1edf5; }
+        .progress-track { background: #e6dfea; }
+        .progress-fill { background: #806b8c; }
+        .mode-switch { border-radius: 14px; background: #eeeaf0; }
+        .mode-button { border-radius: 10px; color: #665b6d; }
+        .mode-button.active { background: #fff; color: #51425e; box-shadow: 0 1px 5px #342d3912; }
+        .step-dot { border: 1px solid var(--border); border-radius: 10px; color: #6e6176; font-size: 13px; font-weight: 700; }
+        .step-dot.active { border-color: #665171; background: #665171; color: #fff; box-shadow: none; }
+        .step-caption { color: #6e6176; }
+        .landing-card { background: #fff; }
+        .landing-mark, .auth-mark {
+            border: 0; border-radius: 16px; background: #eee8f2; color: #665171;
+            box-shadow: none; font-size: 26px; font-weight: 700;
+        }
+        .landing-mark { width: 58px; height: 58px; }
+        .landing-eyebrow, .settings-eyebrow { color: #765b85; }
+        .slide-emoji, .rate-icon, .backup-icon { border-radius: 12px; background: #f1edf5; }
+        .settings-mark { border-radius: 12px; background: #665171; box-shadow: none; }
+        .calendar-arrow, .preset-button.active { border-color: #ded5e4; background: #f1edf5; }
+        .calendar-day.in-range, .calendar-day.range-edge { background: #eee8f2; }
+        .calendar-day.range-edge { border-color: #806b8c; }
+        .calendar-day.today { box-shadow: inset 0 0 0 1.5px #806b8c; }
+        .calendar-day.has-entry::after { color: #765b85; }
+        dialog { border: 1px solid var(--border); border-radius: 18px; color: #342d39; background: #fff; }
+        dialog::backdrop { background: rgba(38, 31, 42, .45); }
+        .settings-note { background: #f1edf5; color: #51425e; }
+        .toast { border: 0; background: #51425e; }
+        .auth-screen { background: #f7f5f2; }
+        .auth-offer { border-color: #e4dfe8; background: #fff; color: #665171; }
+        .auth-banner { border: 0; border-radius: 18px; box-shadow: var(--shadow); }
+        .auth-pitch h2 { color: #342d39; }
+        .auth-pitch-copy, .auth-benefits li, .auth-copy, .auth-privacy, .auth-divider { color: #6e6176; }
+        .auth-card { border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow); }
+        .auth-brand { margin-bottom: 6px; color: #765b85; font-size: 12px; font-weight: 700; text-align: center; }
+        .auth-status { color: #774a63; }
+        @media (max-width: 760px) {
+            .auth-card { order: -1; }
+            .auth-banner { max-height: 240px; object-position: center; }
+        }
         @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
     </style>
 </head>
@@ -408,7 +500,7 @@
     <section class="auth-screen" id="authScreen" hidden>
         <div class="auth-layout">
             <section class="auth-pitch" aria-labelledby="authPitchTitle">
-                <div class="auth-offer"><span aria-hidden="true">✨</span> Безкоштовний особистий кабінет няні</div>
+                <div class="auth-offer">Безкоштовний особистий кабінет няні</div>
                 <img class="auth-banner" src="assets/social-preview.png" alt="Няня Помічниця — зручний облік робочого дня, діток та витрат" width="1536" height="1024">
                 <h2 id="authPitchTitle">Ваша робота має значення. Кожна хвилина — теж.</h2>
                 <p class="auth-pitch-copy">Ведіть облік легко — без незручних підрахунків наприкінці тижня та місяця.</p>
@@ -417,18 +509,19 @@
                     <li><span aria-hidden="true">👛</span> Зберігайте витрати, поїздки та доплати в одному місці.</li>
                     <li><span aria-hidden="true">💌</span> Створюйте зрозумілий звіт для батьків за кілька дотиків.</li>
                 </ul>
-                <button class="btn auth-offer-cta" id="offerSignup" type="button">✨ Почати безкоштовно</button>
+                <button class="btn auth-offer-cta" id="offerSignup" type="button">Почати безкоштовно</button>
             </section>
             <div class="auth-card">
-                <div class="auth-mark" aria-hidden="true">💜</div>
+                <div class="auth-mark" aria-hidden="true">Н</div>
+                <div class="auth-brand">Няня Помічниця</div>
                 <h1>Почніть із власного кабінету</h1>
                 <p class="auth-copy">Створіть акаунт, щоб зберігати робочі дні, налаштування й архів у своєму особистому просторі.</p>
-                <button class="btn" id="googleSignIn" type="button">🌸 Продовжити з Google</button>
+                <button class="btn soft" id="googleSignIn" type="button">Продовжити з Google</button>
                 <div class="auth-divider">або створіть акаунт через пошту</div>
                 <div class="field"><label for="authName">Ваше ім’я</label><input id="authName" type="text" autocomplete="name" maxlength="100" placeholder="Як до вас звертатися"></div>
                 <div class="field"><label for="authEmail">Електронна пошта</label><input id="authEmail" type="email" autocomplete="email" inputmode="email" required placeholder="name@example.com"></div>
                 <div class="field"><label for="authPassword">Пароль</label><input id="authPassword" type="password" autocomplete="new-password" minlength="6" required placeholder="Щонайменше 6 символів"></div>
-                <button class="btn auth-primary" id="emailSignUp" type="button">✨ Створити безкоштовний акаунт</button>
+                <button class="btn auth-primary" id="emailSignUp" type="button">Створити безкоштовний акаунт</button>
                 <button class="btn soft" id="emailSignIn" type="button">У мене вже є акаунт — увійти</button>
                 <button class="btn soft" id="resetPassword" type="button">Забули пароль?</button>
                 <p class="auth-privacy">Ваші записи зберігаються у вашому акаунті та доступні після входу.</p>
@@ -438,7 +531,7 @@
     </section>
     <div class="app" id="appScreen" hidden>
         <header class="header">
-            <div><h1>🦄 Няня Помічниця ✨</h1><div class="date" id="todayDate"></div></div>
+            <div><h1>Няня Помічниця</h1><div class="date" id="todayDate"></div></div>
             <div class="header-actions">
                 <a class="donate-btn" href="https://send.monobank.ua/jar/3RiD2bggeE" target="_blank" rel="noopener noreferrer" aria-label="Підтримати донатом у Monobank"><span aria-hidden="true">💖</span><span class="donate-label">Донат</span></a>
                 <button class="icon-btn" id="settingsOpen" type="button" aria-label="Налаштування тарифів">⚙️</button>
@@ -447,8 +540,8 @@
 
         <main>
             <div class="mode-switch" role="group" aria-label="Режим відображення">
-                <button class="mode-button active" id="stepMode" type="button">✨ По кроках</button>
-                <button class="mode-button" id="allMode" type="button">🧺 Усе разом</button>
+                <button class="mode-button active" id="stepMode" type="button">По кроках</button>
+                <button class="mode-button" id="allMode" type="button">Усе разом</button>
             </div>
             <nav class="step-nav" id="stepNav" aria-label="Кроки робочого дня"></nav>
             <div class="step-caption" id="stepCaption"></div>
@@ -456,14 +549,13 @@
                 <div class="carousel-track" id="carouselTrack">
                     <section class="slide active" data-step="0">
                         <article class="card landing-card">
-                            <div class="landing-sparkles" aria-hidden="true">✦ ✧ ✨</div>
-                            <div class="landing-mark" aria-hidden="true">🦄</div>
+                            <div class="landing-mark" aria-hidden="true">Н</div>
                             <div class="landing-eyebrow">ВАШ ДЕНЬ У ТУРБОТІ</div>
                             <h2>Няня Помічниця</h2>
                             <p class="landing-copy">Зручний облік робочого дня, діток та витрат</p>
-                            <div class="duration"><span>⏰ Тривалість зміни</span><strong id="duration">0 год 00 хв</strong></div>
-                            <div class="shift-meta"><span class="badge" id="shiftStatus"></span><span class="hint">✨ Зміни та турбота щодня</span></div>
-                            <button class="btn start-main" id="startDay" type="button">🌸 Почати день</button>
+                            <div class="duration"><span>Тривалість зміни</span><strong id="duration">0 год 00 хв</strong></div>
+                            <div class="shift-meta"><span class="badge" id="shiftStatus"></span></div>
+                            <button class="btn start-main" id="startDay" type="button">Почати день</button>
                             <div class="grid-2">
                                 <div class="field"><label for="startTime">Початок</label><input id="startTime" type="time"></div>
                                 <div class="field"><label for="finishTime">Завершення</label><input id="finishTime" type="time"></div>
@@ -1508,12 +1600,11 @@
                 document.querySelectorAll('.slide').forEach(function (slide, index) { slide.classList.toggle('active', index === state.currentStep); });
                 el('carouselTrack').style.transform = 'translateX(-' + state.currentStep * 100 + '%)';
                 var labels = ['Початок дня', 'Діти', 'Поїздки й активності', 'Пауза та нотатки', 'Витрати', 'Звіт і архів'];
-                var iconsByStep = ['🏡', '👧', '🚗', '☕', '👛', '💌'];
                 el('stepCaption').textContent = (state.currentStep + 1) + ' з 6 · ' + labels[state.currentStep];
                 el('stepNav').innerHTML = labels.map(function (label, index) {
                     return '<button class="step-dot' + (index === state.currentStep ? ' active' : '') +
                         '" type="button" data-go-step="' + index + '" aria-label="' + (index + 1) + '. ' + label +
-                        '" aria-current="' + (index === state.currentStep ? 'step' : 'false') + '">' + iconsByStep[index] + '</button>';
+                        '" aria-current="' + (index === state.currentStep ? 'step' : 'false') + '">' + (index + 1) + '</button>';
                 }).join('');
                 el('slidePrev').disabled = state.currentStep === 0;
                 el('slideNext').textContent = state.currentStep === 5 ? 'На початок ↑' : 'Далі →';
@@ -1665,8 +1756,8 @@
                 el('todayDate').textContent = dateText(new Date());
                 var status = el('shiftStatus');
                 status.className = 'badge' + (state.shift.status === 'active' ? ' active' : state.shift.status === 'finished' ? ' done' : '');
-                status.textContent = state.shift.status === 'active' ? '✨ Триває' : state.shift.status === 'finished' ? '🏁 Завершено' : '💤 Не розпочато';
-                el('startDay').textContent = state.shift.status === 'active' ? '↗️ Продовжити зміну' : state.shift.status === 'finished' ? '✅ День завершено' : '🌸 Почати день';
+                status.textContent = state.shift.status === 'active' ? 'Триває' : state.shift.status === 'finished' ? 'Завершено' : 'Не розпочато';
+                el('startDay').textContent = state.shift.status === 'active' ? 'Продовжити зміну' : state.shift.status === 'finished' ? 'День завершено' : 'Почати день';
                 el('startDay').disabled = state.shift.status === 'finished';
                 el('finishDay').hidden = state.shift.status !== 'active';
                 el('duration').textContent = durationText(durationMinutes());
