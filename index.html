@@ -288,6 +288,11 @@
         .rate-unit { position: absolute; top: 50%; right: 10px; transform: translateY(-50%); color: #9b78ab; font-size: 10px; font-weight: 800; pointer-events: none; }
         .settings-note { margin: 12px 1px; padding: 10px 11px; border-radius: 14px; background: #f3e8ff; color: var(--purple); font-size: 11px; font-weight: 650; line-height: 1.45; }
         .settings-save { min-height: 48px; }
+        .video-guide { margin: 12px 0; padding: 12px; border: 1.5px solid var(--border); border-radius: 16px; background: #fdf4ff; }
+        .video-guide summary { cursor: pointer; color: var(--purple); font-size: 14px; font-weight: 900; }
+        .video-guide p { color: #8b5aa8; font-size: 12px; line-height: 1.4; }
+        .video-guide video { display: block; width: min(100%, 260px); max-height: 60vh; margin: 10px auto; border-radius: 14px; background: #2a1930; }
+        .video-guide a { display: block; color: var(--purple); font-size: 12px; font-weight: 800; text-align: center; }
         .backup-box { margin: 14px 0; padding: 12px; border: 1.5px dashed #d8b4fe; border-radius: 18px; background: linear-gradient(145deg, #fff, #fdf4ff); }
         .backup-head { display: flex; align-items: center; gap: 9px; margin-bottom: 10px; }
         .backup-icon { display: grid; flex: 0 0 34px; width: 34px; height: 34px; place-items: center; border-radius: 12px; background: #fce7f3; font-size: 18px; }
@@ -675,6 +680,15 @@
                 </div>
                 <button class="delete settings-close" aria-label="Закрити">×</button>
             </div>
+            <details class="video-guide" id="videoGuide">
+                <summary>🎬 Відеоінструкція</summary>
+                <p>Дізнайтеся, як вести зміну, користуватися паузою та надсилати звіти. Відео українською, з підписами та без озвучення.</p>
+                <video id="guideVideo" controls playsinline preload="none" aria-label="Відеоінструкція з користування застосунком">
+                    <source src="assets/nyanya-pomichnytsya-instruktsiya.mp4" type="video/mp4">
+                    Ваш браузер не підтримує відтворення відео.
+                </video>
+                <a href="assets/nyanya-pomichnytsya-instruktsiya.mp4" target="_blank" rel="noopener noreferrer">Відкрити відео окремо</a>
+            </details>
             <div class="settings-section-title">💜 Робочий час</div>
             <div class="rate-grid">
                 <div class="rate-card">
@@ -2251,6 +2265,12 @@
                 el('overnightRate').value = state.settings.overnightRate;
                 el('settingsDialog').showModal();
             }
+            el('videoGuide').addEventListener('toggle', function () {
+                if (!this.open) el('guideVideo').pause();
+            });
+            el('settingsDialog').addEventListener('close', function () {
+                el('guideVideo').pause();
+            });
             el('settingsOpen').addEventListener('click', openSettings);
             el('settingsQuick').addEventListener('click', openSettings);
             el('exportBackup').addEventListener('click', downloadBackup);
