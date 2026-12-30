@@ -197,9 +197,22 @@
         .landing-eyebrow { color: #db2777; font-size: 10px; font-weight: 900; letter-spacing: 1.5px; }
         .landing-card h2 { margin-top: 5px; font-size: 23px; }
         .landing-copy { margin: 5px auto 16px; color: #8b5aa8; font-size: 14px; line-height: 1.4; }
-        .landing-card .duration { text-align: left; }
-        .shift-meta { display: flex; justify-content: space-between; gap: 8px; margin: 0 0 11px; }
-        .start-main, .finish-main { width: 100%; min-height: 58px; margin: 4px 0 12px; font-size: 18px; }
+        .active-shift-bar { position: sticky; z-index: 4; top: 8px; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 12px; padding: 9px 12px; border: 1px solid #e9b8d5; border-radius: 16px; background: #fffafd; }
+        .active-shift-bar[hidden] { display: none !important; }
+        .active-shift-summary { display: flex; min-width: 0; align-items: baseline; flex-wrap: wrap; gap: 4px 9px; color: #6b4c7a; font-size: 12px; font-weight: 700; }
+        .active-shift-summary strong { color: #581c87; font-size: 18px; font-variant-numeric: tabular-nums; }
+        .active-shift-summary span { color: #9d267a; font-weight: 800; }
+        .active-shift-bar .btn { flex: 0 0 auto; min-height: 44px; margin: 0; padding: 8px 13px; border-radius: 12px; background: #b42364; color: #fff; font-size: 14px; font-weight: 850; }
+        .shift-timer { margin: 12px 0; padding: 16px 14px 13px; border: 1px solid #e9d5ff; border-radius: 20px; background: #fff; text-align: center; }
+        .shift-timer-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--purple); font-size: 15px; font-weight: 800; }
+        .timer-clock { display: block; margin: 7px 0 3px; color: #3e2855; font-size: clamp(36px, 11vw, 52px); font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: .035em; line-height: 1.15; white-space: nowrap; }
+        .timer-pay-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 5px 0 13px; padding: 9px 11px; border-radius: 12px; background: #f7f2fa; color: #6b4c7a; font-size: 12px; font-weight: 700; text-align: left; }
+        .timer-pay-row strong { color: #7a1d63; font-size: 20px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .shift-actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
+        .shift-actions .btn { min-width: 0; min-height: 58px; margin: 0; padding: 9px 6px; border-radius: 18px; font-size: 16px; font-weight: 900; }
+        .shift-actions #startDay { grid-column: 1 / -1; background: #7a3e9d; }
+        .shift-timer-note { margin: 9px 0 0; color: #8b5aa8; font-size: 11px; line-height: 1.4; }
+        .finish-main { width: 100%; min-height: 58px; margin: 4px 0 12px; background: #b42364; font-size: 18px; }
         .quick-actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
         .quick-actions .btn { min-height: 48px; padding: 8px; }
         .slide-heading { display: flex; align-items: center; gap: 12px; margin: 2px 0 18px; }
@@ -213,7 +226,7 @@
         .lunch-button, .add-expense-button { width: 100%; min-height: 54px; margin: 2px 0 14px; font-size: 16px; }
         .expense-total-card { display: flex; align-items: center; justify-content: space-between; font-weight: 800; }
         .expense-total-card strong { color: var(--pink); font-size: 20px; }
-        .finish-main { background: linear-gradient(135deg,#db2777,#a855f7); }
+        .finish-main { background: #b42364; }
         .calendar-presets { display: flex; gap: 6px; overflow-x: auto; margin: 12px -2px; padding: 2px 2px 6px; scrollbar-width: thin; }
         .preset-button { flex: 0 0 auto; min-height: 38px; padding: 7px 10px; border: 1.5px solid var(--border); border-radius: 13px; background: #fff; color: var(--purple); font-size: 12px; font-weight: 850; }
         .preset-button.active { background: #f3e8ff; border-color: #c084fc; }
@@ -310,25 +323,28 @@
             transition: transform .2s ease;
         }
         .toast.show { transform: translate(-50%, 0); }
-        .auth-screen { position: fixed; z-index: 20; inset: 0; min-height: 100vh; min-height: 100svh; display: flex; align-items: center; justify-content: center; overflow-y: auto; padding: clamp(14px, 3vw, 36px); background: radial-gradient(ellipse at 18% 15%,#fce7f3 0,transparent 35%),radial-gradient(ellipse at 85% 85%,#ede9fe 0,transparent 38%),#faf5ff; }
+        .auth-screen { position: fixed; z-index: 20; inset: 0; min-height: 100vh; min-height: 100svh; display: flex; align-items: center; justify-content: center; overflow-y: auto; padding: clamp(14px, 3vw, 36px); background: #faf7fc; }
         .auth-layout { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(320px, .8fr); align-items: center; gap: clamp(20px, 4vw, 52px); width: min(100%, 1080px); margin: auto; }
         .auth-pitch { min-width: 0; }
-        .auth-offer { display: inline-flex; align-items: center; gap: 7px; margin-bottom: 12px; padding: 8px 13px; border: 1px solid #f9a8d4; border-radius: 999px; background: #fff9; color: #9d267a; font-size: 12px; font-weight: 900; }
-        .auth-banner { display: block; width: 100%; height: auto; aspect-ratio: 1.5; object-fit: cover; border: 2px solid #fff; border-radius: 25px; box-shadow: 0 16px 38px #6b21a822; }
+        .auth-offer { margin-bottom: 12px; color: #7a3e9d; font-size: 13px; font-weight: 750; }
+        .auth-banner { display: block; width: 100%; height: auto; aspect-ratio: 1.5; object-fit: cover; border: 1px solid #e9d5ff; border-radius: 20px; box-shadow: 0 12px 28px rgba(45,30,52,.12); }
         .auth-pitch h2 { margin: 18px 0 8px; color: #581c87; font-size: clamp(23px, 3vw, 34px); line-height: 1.12; }
         .auth-pitch-copy { margin: 0; color: #794a8d; font-size: 16px; line-height: 1.55; }
-        .auth-pitch .auth-offer-cta { min-height: 50px; margin-top: 18px; padding: 0 22px; background: linear-gradient(135deg,#db2777,#a855f7); }
+        .auth-pitch .auth-offer-cta { min-height: 50px; margin-top: 18px; padding: 0 22px; border-radius: 12px; background: #7a3e9d; box-shadow: none; }
         .auth-benefits { display: grid; gap: 9px; margin: 17px 0 0; padding: 0; list-style: none; }
         .auth-benefits li { display: flex; align-items: flex-start; gap: 9px; color: #65377c; font-size: 14px; font-weight: 750; line-height: 1.4; }
         .auth-benefits li span { flex: 0 0 auto; }
-        .auth-card { width: 100%; padding: 22px; border: 2px solid var(--border); border-radius: 28px; background: var(--card); box-shadow: 0 18px 48px #6b21a822; }
-        .auth-mark { display: grid; width: 54px; height: 54px; place-items: center; margin: 0 auto 10px; border-radius: 19px; background: linear-gradient(135deg, #a855f7, #f472b6); color: #fff; font-size: 28px; }
+        .auth-card { width: 100%; padding: 22px; border: 1px solid var(--border); border-radius: 22px; background: var(--card); }
+        .auth-mark { display: grid; width: 48px; height: 48px; place-items: center; margin: 0 auto 10px; border-radius: 16px; background: #f3e8ff; color: #6b21a8; font-size: 24px; font-weight: 800; }
         .auth-card h1 { text-align: center; font-size: 21px; }
         .auth-copy { margin: 7px 0 13px; color: #8b5aa8; font-size: 13px; line-height: 1.45; text-align: center; }
         .auth-privacy { margin: 7px 0 0; color: #8b5aa8; font-size: 11px; line-height: 1.4; text-align: center; }
         .auth-card .field { margin-bottom: 10px; }
-        .auth-card .btn { width: 100%; margin-top: 8px; }
-        .auth-card .auth-primary { min-height: 50px; background: linear-gradient(135deg,#db2777,#a855f7); }
+        .auth-card .btn { width: 100%; margin-top: 8px; border-radius: 12px; box-shadow: none; }
+        .auth-card #googleSignIn { border: 1px solid var(--border); background: #fff; color: #4b285c; }
+        .auth-card .auth-primary { min-height: 50px; background: #7a3e9d; }
+        .auth-card .auth-recovery { margin-top: 2px; color: #8b2467; font-weight: 750; }
+        .auth-recovery-help { margin: 5px 0 8px; color: #8b5aa8; font-size: 11px; line-height: 1.4; text-align: center; }
         .auth-divider { display: flex; align-items: center; gap: 9px; margin: 15px 0 4px; color: #8b5aa8; font-size: 12px; font-weight: 800; }
         .auth-divider::before, .auth-divider::after { content: ""; flex: 1; height: 1px; background: var(--border); }
         .auth-status { min-height: 20px; margin-top: 10px; color: var(--pink); font-size: 12px; font-weight: 800; text-align: center; }
@@ -353,6 +369,16 @@
         @media (max-width: 360px) {
             .card, .header { padding: 12px; }
             .btn { padding: 9px 7px; font-size: 12px; }
+            .active-shift-bar { gap: 6px; padding: 8px; }
+            .active-shift-summary { gap: 3px 6px; font-size: 11px; }
+            .active-shift-summary strong { font-size: 16px; }
+            .active-shift-bar .btn { min-height: 44px; padding: 7px 9px; font-size: 12px; }
+            .shift-timer { padding: 12px 9px 10px; }
+            .shift-timer-heading { font-size: 13px; }
+            .timer-clock { font-size: 36px; }
+            .timer-pay-row { padding: 8px; font-size: 11px; }
+            .timer-pay-row strong { font-size: 18px; }
+            .shift-actions .btn { min-height: 56px; padding: 8px 4px; font-size: 13px; }
             .duration strong { font-size: 16px; }
             .header { min-width: 0; gap: 6px; }
             .header > div { min-width: 0; }
@@ -408,7 +434,7 @@
     <section class="auth-screen" id="authScreen" hidden>
         <div class="auth-layout">
             <section class="auth-pitch" aria-labelledby="authPitchTitle">
-                <div class="auth-offer"><span aria-hidden="true">✨</span> Безкоштовний особистий кабінет няні</div>
+                <div class="auth-offer">Особистий кабінет няні</div>
                 <img class="auth-banner" src="assets/social-preview.png" alt="Няня Помічниця — зручний облік робочого дня, діток та витрат" width="1536" height="1024">
                 <h2 id="authPitchTitle">Ваша робота має значення. Кожна хвилина — теж.</h2>
                 <p class="auth-pitch-copy">Ведіть облік легко — без незручних підрахунків наприкінці тижня та місяця.</p>
@@ -417,20 +443,23 @@
                     <li><span aria-hidden="true">👛</span> Зберігайте витрати, поїздки та доплати в одному місці.</li>
                     <li><span aria-hidden="true">💌</span> Створюйте зрозумілий звіт для батьків за кілька дотиків.</li>
                 </ul>
-                <button class="btn auth-offer-cta" id="offerSignup" type="button">✨ Почати безкоштовно</button>
+                <button class="btn auth-offer-cta" id="offerSignup" type="button">Почати облік</button>
             </section>
             <div class="auth-card">
-                <div class="auth-mark" aria-hidden="true">💜</div>
+                <div class="auth-mark" aria-hidden="true">Н</div>
                 <h1>Почніть із власного кабінету</h1>
                 <p class="auth-copy">Створіть акаунт, щоб зберігати робочі дні, налаштування й архів у своєму особистому просторі.</p>
-                <button class="btn" id="googleSignIn" type="button">🌸 Продовжити з Google</button>
+                <button class="btn" id="googleSignIn" type="button">Продовжити з Google</button>
                 <div class="auth-divider">або створіть акаунт через пошту</div>
                 <div class="field"><label for="authName">Ваше ім’я</label><input id="authName" type="text" autocomplete="name" maxlength="100" placeholder="Як до вас звертатися"></div>
                 <div class="field"><label for="authEmail">Електронна пошта</label><input id="authEmail" type="email" autocomplete="email" inputmode="email" required placeholder="name@example.com"></div>
                 <div class="field"><label for="authPassword">Пароль</label><input id="authPassword" type="password" autocomplete="new-password" minlength="6" required placeholder="Щонайменше 6 символів"></div>
-                <button class="btn auth-primary" id="emailSignUp" type="button">✨ Створити безкоштовний акаунт</button>
-                <button class="btn soft" id="emailSignIn" type="button">У мене вже є акаунт — увійти</button>
-                <button class="btn soft" id="resetPassword" type="button">Забули пароль?</button>
+                <button class="btn auth-recovery" id="resetPassword" type="button">Не пам’ятаю пароль — надіслати лист</button>
+                <p class="auth-recovery-help">Якщо листа немає у вхідних, перевірте «Спам» і «Промоакції». Якщо реєструвалися через Google — натисніть «Продовжити з Google».</p>
+                <button class="btn soft" id="retryResetPassword" type="button" hidden>Надіслати лист повторно</button>
+                <button class="btn" id="emailSignIn" type="button">У мене вже є акаунт — увійти</button>
+                <div class="auth-divider">новий користувач?</div>
+                <button class="btn auth-primary" id="emailSignUp" type="button">Створити акаунт</button>
                 <p class="auth-privacy">Ваші записи зберігаються у вашому акаунті та доступні після входу.</p>
                 <div class="auth-status" id="authStatus" role="status" aria-live="polite"></div>
             </div>
@@ -446,6 +475,10 @@
         </header>
 
         <main>
+            <div class="active-shift-bar" id="activeShiftBar" hidden>
+                <div class="active-shift-summary"><strong id="activeShiftClock">00:00:00</strong><span id="activeShiftPay">0 грн</span></div>
+                <button class="btn" id="finishDayHome" type="button">Завершити день</button>
+            </div>
             <div class="mode-switch" role="group" aria-label="Режим відображення">
                 <button class="mode-button active" id="stepMode" type="button">✨ По кроках</button>
                 <button class="mode-button" id="allMode" type="button">🧺 Усе разом</button>
@@ -461,9 +494,15 @@
                             <div class="landing-eyebrow">ВАШ ДЕНЬ У ТУРБОТІ</div>
                             <h2>Няня Помічниця</h2>
                             <p class="landing-copy">Зручний облік робочого дня, діток та витрат</p>
-                            <div class="duration"><span>⏰ Тривалість зміни</span><strong id="duration">0 год 00 хв</strong></div>
-                            <div class="shift-meta"><span class="badge" id="shiftStatus"></span><span class="hint">✨ Зміни та турбота щодня</span></div>
-                            <button class="btn start-main" id="startDay" type="button">🌸 Почати день</button>
+                            <div class="shift-timer">
+                                <div class="shift-timer-heading"><span>Таймер зміни</span><span class="badge" id="shiftStatus"></span></div>
+                                <output class="timer-clock" id="duration" aria-label="Тривалість зміни" aria-live="off">00:00:00</output>
+                                <div class="timer-pay-row"><span>Зароблено за роботу</span><strong id="liveShiftPay">0 грн</strong></div>
+                                <div class="shift-actions" id="shiftActions">
+                                    <button class="btn start-main" id="startDay" type="button">Почати день</button>
+                                </div>
+                                <p class="shift-timer-note" id="shiftTimerNote">Після завершення збережіть зміну в архіві, щоб вона потрапила до звіту.</p>
+                            </div>
                             <div class="grid-2">
                                 <div class="field"><label for="startTime">Початок</label><input id="startTime" type="time"></div>
                                 <div class="field"><label for="finishTime">Завершення</label><input id="finishTime" type="time"></div>
@@ -740,7 +779,7 @@
                 settings: { hourlyRate: 200, hourlyRateTwoChildren: 300, fuelRatePerKm: 5, overnightRate: 1000 },
                 goals: { income: 5000, hours: 40, expenses: 1000, days: 5 },
                 largeText: false,
-                shift: { status: 'idle', startTime: '', finishTime: '' },
+                shift: { status: 'idle', startTime: '', finishTime: '', startedAt: null, finishedAt: null },
                 isDayOff: false, isOvernight: false, dailyKm: 0, dailyNote: '', childrenCount: 1,
                 childrenCountAtStart: 1, childChanges: [],
                 activities: [], expenses: [], archive: [],
@@ -772,7 +811,10 @@
                             days: Math.max(0, Math.min(7, Math.round(goalNumber(loadedGoals.days, defaults.goals.days))))
                         },
                         largeText: parsed.largeText === true,
-                        shift: Object.assign({}, defaults.shift, parsed.shift || {}),
+                        shift: Object.assign({}, defaults.shift, parsed.shift || {}, {
+                            startedAt: Number.isFinite(parsed.shift && parsed.shift.startedAt) && parsed.shift.startedAt > 0 ? parsed.shift.startedAt : null,
+                            finishedAt: Number.isFinite(parsed.shift && parsed.shift.finishedAt) && parsed.shift.finishedAt > 0 ? parsed.shift.finishedAt : null
+                        }),
                         isDayOff: Boolean(parsed.isDayOff), isOvernight: Boolean(parsed.isOvernight),
                         dailyKm: Number(parsed.dailyKm) || 0,
                         dailyNote: typeof parsed.dailyNote === 'string' ? parsed.dailyNote : '',
@@ -910,6 +952,9 @@
                 if (error && (error.code === 'auth/invalid-credential' || error.code === 'auth/wrong-password' || error.code === 'auth/user-not-found')) return 'Неправильна електронна пошта або пароль.';
                 if (error && error.code === 'auth/email-already-in-use') return 'Ця електронна пошта вже зареєстрована.';
                 if (error && error.code === 'auth/weak-password') return 'Пароль має містити щонайменше 6 символів.';
+                if (error && error.code === 'auth/invalid-email') return 'Перевірте, чи правильно введено електронну пошту.';
+                if (error && error.code === 'auth/too-many-requests') return 'Забагато спроб. Зачекайте трохи й повторіть.';
+                if (error && error.code === 'auth/network-request-failed') return 'Немає зв’язку з Firebase. Перевірте інтернет і спробуйте ще раз.';
                 if (error && error.code === 'permission-denied') return 'Firestore Rules заборонили доступ. Перевірте правила Firebase.';
                 return error && error.message ? error.message : 'Сталася помилка. Спробуйте ще раз.';
             }
@@ -1050,6 +1095,43 @@
             }
             function durationText(minutes) {
                 return Math.floor(minutes / 60) + ' год ' + String(minutes % 60).padStart(2, '0') + ' хв';
+            }
+            function elapsedClockText(seconds) {
+                var safeSeconds = Math.max(0, Math.floor(Number(seconds) || 0));
+                var hours = Math.floor(safeSeconds / 3600);
+                var minutes = Math.floor((safeSeconds % 3600) / 60);
+                var remainingSeconds = safeSeconds % 60;
+                return [hours, minutes, remainingSeconds].map(function (value) {
+                    return String(value).padStart(2, '0');
+                }).join(':');
+            }
+            function timestampForClock(value, referenceTimestamp) {
+                var minutes = timeMinutes(value);
+                if (minutes === null) return null;
+                var date = new Date(Number.isFinite(referenceTimestamp) ? referenceTimestamp : Date.now());
+                date.setHours(0, 0, 0, 0);
+                date.setMinutes(minutes);
+                if (Number.isFinite(referenceTimestamp) && date.getTime() < referenceTimestamp) {
+                    date.setDate(date.getDate() + 1);
+                }
+                return date.getTime();
+            }
+            function elapsedSeconds() {
+                if (!state.shift.startTime || state.shift.status === 'idle') return 0;
+                var start = Number.isFinite(state.shift.startedAt) && state.shift.startedAt > 0
+                    ? state.shift.startedAt
+                    : timestampForClock(state.shift.startTime);
+                if (!Number.isFinite(start)) return durationMinutes() * 60;
+                var end;
+                if (state.shift.status === 'finished') {
+                    end = Number.isFinite(state.shift.finishedAt) && state.shift.finishedAt >= start
+                        ? state.shift.finishedAt
+                        : timestampForClock(state.shift.finishTime, start);
+                } else {
+                    end = Date.now();
+                    if (start > end) start -= 24 * 60 * 60 * 1000;
+                }
+                return Number.isFinite(end) ? Math.max(0, Math.floor((end - start) / 1000)) : durationMinutes() * 60;
             }
             function localDateKey(date) {
                 return String(date.getFullYear()) + '-' +
@@ -1665,11 +1747,21 @@
                 el('todayDate').textContent = dateText(new Date());
                 var status = el('shiftStatus');
                 status.className = 'badge' + (state.shift.status === 'active' ? ' active' : state.shift.status === 'finished' ? ' done' : '');
-                status.textContent = state.shift.status === 'active' ? '✨ Триває' : state.shift.status === 'finished' ? '🏁 Завершено' : '💤 Не розпочато';
+                status.textContent = state.shift.status === 'active' ? 'Триває' : state.shift.status === 'finished' ? 'Завершено' : 'Не розпочато';
                 el('startDay').textContent = state.shift.status === 'active' ? '↗️ Продовжити зміну' : state.shift.status === 'finished' ? '✅ День завершено' : '🌸 Почати день';
                 el('startDay').disabled = state.shift.status === 'finished';
                 el('finishDay').hidden = state.shift.status !== 'active';
-                el('duration').textContent = durationText(durationMinutes());
+                el('finishDayHome').hidden = state.shift.status !== 'active';
+                el('activeShiftBar').hidden = state.shift.status !== 'active';
+                el('duration').textContent = elapsedClockText(elapsedSeconds());
+                el('liveShiftPay').textContent = money(workCost()) + ' грн';
+                el('activeShiftClock').textContent = elapsedClockText(elapsedSeconds());
+                el('activeShiftPay').textContent = money(workCost()) + ' грн';
+                el('shiftTimerNote').textContent = state.shift.status === 'active'
+                    ? 'Час і сума змінюються під час роботи та розраховуються за тарифом і відпрацьованими хвилинами.'
+                    : state.shift.status === 'finished'
+                        ? 'День зупинено. За потреби збережіть зміну в архіві на екрані звіту.'
+                        : 'Натисніть «Почати день», щоб зафіксувати початок зміни.';
                 document.querySelectorAll('.child-option').forEach(function (button) {
                     var selected = Number(button.dataset.childCount) === state.childrenCount;
                     button.setAttribute('aria-pressed', String(selected));
@@ -1698,8 +1790,16 @@
                 renderCalendarReport();
                 renderStepNavigation();
             }
+            function renderLiveTimer() {
+                var clockText = elapsedClockText(elapsedSeconds());
+                var payText = money(workCost()) + ' грн';
+                el('duration').textContent = clockText;
+                el('liveShiftPay').textContent = payText;
+                el('activeShiftClock').textContent = clockText;
+                el('activeShiftPay').textContent = payText;
+            }
             function renderLiveTotals() {
-                el('duration').textContent = durationText(durationMinutes());
+                renderLiveTimer();
                 el('sumWork').textContent = money(workCost()) + (state.isDayOff ? ' грн (вихідний)' : ' грн');
                 el('grandTotal').textContent = money(totalCost()) + ' грн';
                 renderChildTimeline();
@@ -1742,7 +1842,9 @@
                 }
                 if (!isRecord(shift) || !['idle', 'active', 'finished'].includes(shift.status) ||
                     !isText(shift.startTime, 5) || !isValidTime(shift.startTime) ||
-                    !isText(shift.finishTime, 5) || !isValidTime(shift.finishTime)) {
+                    !isText(shift.finishTime, 5) || !isValidTime(shift.finishTime) ||
+                    (shift.startedAt != null && !isNonNegativeNumber(shift.startedAt)) ||
+                    (shift.finishedAt != null && !isNonNegativeNumber(shift.finishedAt))) {
                     throw new Error('Backup contains an invalid shift');
                 }
                 if (typeof data.isDayOff !== 'boolean' || typeof data.isOvernight !== 'boolean' ||
@@ -1858,7 +1960,11 @@
                         expenses: data.goals.expenses,
                         days: data.goals.days
                     } : defaults.goals,
-                    shift: { status: shift.status, startTime: shift.startTime, finishTime: shift.finishTime },
+                    shift: {
+                        status: shift.status, startTime: shift.startTime, finishTime: shift.finishTime,
+                        startedAt: shift.startedAt == null ? null : shift.startedAt,
+                        finishedAt: shift.finishedAt == null ? null : shift.finishedAt
+                    },
                     isDayOff: data.isDayOff, isOvernight: data.isOvernight,
                     dailyKm: data.dailyKm, dailyNote: data.dailyNote, childrenCount: data.childrenCount,
                     largeText: data.largeText === true,
@@ -1996,23 +2102,32 @@
             el('startDay').addEventListener('click', function () {
                 if (state.shift.status !== 'active') {
                     if (state.shift.status === 'finished') return;
-                    state.shift.startTime = nowTime(); state.shift.finishTime = ''; state.shift.status = 'active';
+                    state.shift.startTime = nowTime(); state.shift.finishTime = '';
+                    state.shift.startedAt = Date.now(); state.shift.finishedAt = null;
+                    state.shift.status = 'active';
                     state.childrenCountAtStart = state.childrenCount;
                     state.childChanges = [];
                     save(); toast('▶️ Робочий день розпочато!');
                 }
                 setStep(1); render();
             });
-            el('finishDay').addEventListener('click', function () {
+            function finishCurrentDay() {
                 if (!state.shift.startTime) {
                     state.shift.startTime = nowTime();
                     state.childrenCountAtStart = state.childrenCount;
                     state.childChanges = [];
                 }
-                state.shift.finishTime = nowTime(); state.shift.status = 'finished';
+                if (!Number.isFinite(state.shift.startedAt)) {
+                    state.shift.startedAt = timestampForClock(state.shift.startTime);
+                }
+                state.shift.finishTime = nowTime();
+                state.shift.finishedAt = Date.now();
+                state.shift.status = 'finished';
                 save(); render(); toast('🏁 Робочий день завершено!');
                 setStep(5);
-            });
+            }
+            el('finishDay').addEventListener('click', finishCurrentDay);
+            el('finishDayHome').addEventListener('click', finishCurrentDay);
             el('startTime').addEventListener('change', function () {
                 var hadStartTime = Boolean(state.shift.startTime);
                 state.shift.startTime = this.value;
@@ -2024,9 +2139,23 @@
                     state.childrenCountAtStart = state.childrenCount;
                     state.childChanges = [];
                 }
+                state.shift.startedAt = state.shift.startTime ? timestampForClock(state.shift.startTime) : null;
+                state.shift.finishedAt = state.shift.finishTime
+                    ? timestampForClock(state.shift.finishTime, state.shift.startedAt)
+                    : null;
                 save(); render();
             });
-            el('finishTime').addEventListener('change', function () { state.shift.finishTime = this.value; setShiftStatus(); save(); render(); });
+            el('finishTime').addEventListener('change', function () {
+                state.shift.finishTime = this.value;
+                setShiftStatus();
+                if (!state.shift.startedAt && state.shift.startTime) {
+                    state.shift.startedAt = timestampForClock(state.shift.startTime);
+                }
+                state.shift.finishedAt = state.shift.finishTime && state.shift.startedAt
+                    ? timestampForClock(state.shift.finishTime, state.shift.startedAt)
+                    : null;
+                save(); render();
+            });
             el('childTimeline').addEventListener('change', function (event) {
                 var input = event.target.closest('[data-child-change-time]');
                 if (input) {
@@ -2266,6 +2395,7 @@
                 if (state.shift.status === 'active') {
                     state.shift.finishTime = nowTime();
                     state.shift.status = 'finished';
+                    state.shift.finishedAt = Date.now();
                 }
                 var childSegments = state.isDayOff ? [] : getWorkSegments();
                 var workMinutes = state.isDayOff ? 0 : durationMinutes();
@@ -2288,7 +2418,7 @@
                         toast('⚠️ День збережено на пристрої; синхронізація архіву не вдалася');
                     });
                 }
-                state.shift = { status: 'idle', startTime: '', finishTime: '' };
+                state.shift = { status: 'idle', startTime: '', finishTime: '', startedAt: null, finishedAt: null };
                 state.isDayOff = false; state.isOvernight = false; state.dailyKm = 0; state.childrenCount = 1;
                 state.childrenCountAtStart = 1; state.childChanges = [];
                 state.dailyNote = ''; state.activities = []; state.expenses = []; state.trips = [];
@@ -2337,14 +2467,31 @@
                     if (displayName) await updateProfile(credential.user, { displayName: displayName });
                 } catch (error) { showAuthError(error); }
             });
-            el('resetPassword').addEventListener('click', async function () {
+            async function sendPasswordReset() {
                 var email = el('authEmail').value.trim();
                 if (!email) { setAuthMessage('Спочатку введіть свою електронну пошту.'); el('authEmail').focus(); return; }
+                if (!el('authEmail').checkValidity()) {
+                    setAuthMessage('Перевірте формат електронної пошти й спробуйте ще раз.');
+                    el('authEmail').focus();
+                    return;
+                }
+                var resetButtons = [el('resetPassword'), el('retryResetPassword')];
+                resetButtons.forEach(function (button) { button.disabled = true; });
+                setAuthMessage('Надсилаємо лист для відновлення…');
                 try {
                     await sendPasswordResetEmail(auth, email);
-                    setAuthMessage('Лист для відновлення пароля надіслано.');
-                } catch (error) { showAuthError(error); }
-            });
+                    setAuthMessage('Якщо для цієї адреси є вхід за паролем, лист надіслано. Перевірте «Вхідні», «Спам» і «Промоакції». Якщо акаунт створено через Google, увійдіть кнопкою Google.');
+                    el('retryResetPassword').hidden = false;
+                } catch (error) {
+                    console.error('Firebase password reset error:', error);
+                    setAuthMessage(cloudErrorMessage(error));
+                    el('retryResetPassword').hidden = error && error.code === 'auth/invalid-email';
+                } finally {
+                    resetButtons.forEach(function (button) { button.disabled = false; });
+                }
+            }
+            el('resetPassword').addEventListener('click', sendPasswordReset);
+            el('retryResetPassword').addEventListener('click', sendPasswordReset);
             el('signOutButton').addEventListener('click', async function () {
                 try {
                     await signOut(auth);
@@ -2378,6 +2525,7 @@
             window.addEventListener('online', function () {
                 if (currentUser) activateUser(currentUser);
             });
+            setInterval(function () { if (state.shift.status === 'active') renderLiveTimer(); }, 1000);
             setInterval(function () { if (state.shift.status === 'active') renderLiveTotals(); }, 15000);
         })();
     </script>
