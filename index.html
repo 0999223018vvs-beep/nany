@@ -197,12 +197,13 @@
         .landing-eyebrow { color: #db2777; font-size: 10px; font-weight: 900; letter-spacing: 1.5px; }
         .landing-card h2 { margin-top: 5px; font-size: 23px; }
         .landing-copy { margin: 5px auto 16px; color: #8b5aa8; font-size: 14px; line-height: 1.4; }
-        .active-shift-bar { position: sticky; z-index: 4; top: 8px; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 12px; padding: 9px 12px; border: 1px solid #e9b8d5; border-radius: 16px; background: #fffafd; }
+        .active-shift-bar { position: sticky; z-index: 4; top: 8px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0 0 12px; padding: 9px 12px; border: 1px solid #e9b8d5; border-radius: 16px; background: #fffafd; }
         .active-shift-bar[hidden] { display: none !important; }
-        .active-shift-summary { display: flex; min-width: 0; align-items: baseline; flex-wrap: wrap; gap: 4px 9px; color: #6b4c7a; font-size: 12px; font-weight: 700; }
+        .active-shift-summary { grid-column: 1 / -1; display: flex; min-width: 0; align-items: baseline; flex-wrap: wrap; gap: 4px 9px; color: #6b4c7a; font-size: 12px; font-weight: 700; }
         .active-shift-summary strong { color: #581c87; font-size: 18px; font-variant-numeric: tabular-nums; }
         .active-shift-summary span { color: #9d267a; font-weight: 800; }
         .active-shift-bar .btn { flex: 0 0 auto; min-height: 44px; margin: 0; padding: 8px 13px; border-radius: 12px; background: #b42364; color: #fff; font-size: 14px; font-weight: 850; }
+        .active-shift-bar #pauseDayHome { background: #7a3e9d; }
         .shift-timer { margin: 12px 0; padding: 16px 14px 13px; border: 1px solid #e9d5ff; border-radius: 20px; background: #fff; text-align: center; }
         .shift-timer-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--purple); font-size: 15px; font-weight: 800; }
         .timer-clock { display: block; margin: 7px 0 3px; color: #3e2855; font-size: clamp(36px, 11vw, 52px); font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: .035em; line-height: 1.15; white-space: nowrap; }
@@ -477,6 +478,7 @@
         <main>
             <div class="active-shift-bar" id="activeShiftBar" hidden>
                 <div class="active-shift-summary"><strong id="activeShiftClock">00:00:00</strong><span id="activeShiftPay">0 грн</span></div>
+                <button class="btn" id="pauseDayHome" type="button">⏸ Пауза</button>
                 <button class="btn" id="finishDayHome" type="button">Завершити день</button>
             </div>
             <div class="mode-switch" role="group" aria-label="Режим відображення">
@@ -500,6 +502,7 @@
                                 <div class="timer-pay-row"><span>Зароблено за роботу</span><strong id="liveShiftPay">0 грн</strong></div>
                                 <div class="shift-actions" id="shiftActions">
                                     <button class="btn start-main" id="startDay" type="button">Почати день</button>
+                                    <button class="btn soft" id="pauseDay" type="button" hidden>⏸ Пауза</button>
                                 </div>
                                 <p class="shift-timer-note" id="shiftTimerNote">Після завершення збережіть зміну в архіві, щоб вона потрапила до звіту.</p>
                             </div>
@@ -747,8 +750,8 @@
             sendPasswordResetEmail, signInWithEmailAndPassword, signInWithPopup, signOut, updateProfile
         } from 'https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js';
         import {
-            collection, deleteDoc, doc, getDoc, getDocs, initializeFirestore,
-            persistentLocalCache, persistentMultipleTabManager, query, serverTimestamp, setDoc, writeBatch
+            collection, doc, getDoc, getDocs, getDocsFromServer, initializeFirestore, onSnapshot,
+            persistentLocalCache, persistentMultipleTabManager, query, runTransaction, serverTimestamp, setDoc, writeBatch
         } from 'https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js';
         'use strict';
         (function () {
@@ -774,15 +777,17 @@
             var isApplyingCloudState = false;
             var offlineBaseline = null;
             var cloudSaveTimer = 0;
+            var archiveDeletionUnsubscribe = null;
+            var archiveDeletionSync = null;
             var icons = { 'Школа': '🏫', 'Садочок': '🧸', 'Гуртки': '🎨', 'Відпочинок': '🌈', 'Розваги': '🎡', 'Інше': '✨' };
             var defaults = {
                 settings: { hourlyRate: 200, hourlyRateTwoChildren: 300, fuelRatePerKm: 5, overnightRate: 1000 },
                 goals: { income: 5000, hours: 40, expenses: 1000, days: 5 },
                 largeText: false,
-                shift: { status: 'idle', startTime: '', finishTime: '', startedAt: null, finishedAt: null },
+                shift: { status: 'idle', startTime: '', finishTime: '', startedAt: null, finishedAt: null, pauses: [] },
                 isDayOff: false, isOvernight: false, dailyKm: 0, dailyNote: '', childrenCount: 1,
                 childrenCountAtStart: 1, childChanges: [],
-                activities: [], expenses: [], archive: [],
+                activities: [], expenses: [], archive: [], deletedArchiveIds: [], pendingArchiveDeletions: [],
                 tripState: null, trips: [], selectedTripLabel: '', selectedTripIcon: '', currentStep: 0, viewMode: 'steps',
                 calendar: { start: '', end: '', month: '', excludedDates: [], excludeMode: false }
             };
@@ -813,7 +818,11 @@
                         largeText: parsed.largeText === true,
                         shift: Object.assign({}, defaults.shift, parsed.shift || {}, {
                             startedAt: Number.isFinite(parsed.shift && parsed.shift.startedAt) && parsed.shift.startedAt > 0 ? parsed.shift.startedAt : null,
-                            finishedAt: Number.isFinite(parsed.shift && parsed.shift.finishedAt) && parsed.shift.finishedAt > 0 ? parsed.shift.finishedAt : null
+                            finishedAt: Number.isFinite(parsed.shift && parsed.shift.finishedAt) && parsed.shift.finishedAt > 0 ? parsed.shift.finishedAt : null,
+                            pauses: Array.isArray(parsed.shift && parsed.shift.pauses) ? parsed.shift.pauses.filter(function (pause) {
+                                return isRecord(pause) && Number.isFinite(pause.start) && pause.start > 0 &&
+                                    (pause.end === null || (Number.isFinite(pause.end) && pause.end >= pause.start));
+                            }) : []
                         }),
                         isDayOff: Boolean(parsed.isDayOff), isOvernight: Boolean(parsed.isOvernight),
                         dailyKm: Number(parsed.dailyKm) || 0,
@@ -844,7 +853,13 @@
                         },
                         activities: Array.isArray(parsed.activities) ? parsed.activities : [],
                         expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
-                        archive: Array.isArray(parsed.archive) ? parsed.archive : []
+                        archive: Array.isArray(parsed.archive) ? parsed.archive : [],
+                        deletedArchiveIds: Array.isArray(parsed.deletedArchiveIds) ? parsed.deletedArchiveIds.filter(function (id) {
+                            return typeof id === 'string' && id.length > 0 && id.length <= 120;
+                        }) : [],
+                        pendingArchiveDeletions: Array.isArray(parsed.pendingArchiveDeletions) ? parsed.pendingArchiveDeletions.filter(function (id) {
+                            return typeof id === 'string' && id.length > 0 && id.length <= 120;
+                        }) : []
                     };
                 } catch (error) {
                     console.error('Не вдалося підготувати дані:', error);
@@ -891,6 +906,8 @@
             function cloudDayState(source) {
                 var copy = Object.assign({}, source);
                 delete copy.archive;
+                delete copy.deletedArchiveIds;
+                delete copy.pendingArchiveDeletions;
                 return copy;
             }
             function profileData(user, sourceState) {
@@ -912,19 +929,76 @@
                     }, { merge: true })
                 ]);
             }
+            function archiveDeletionDoc(user, id) {
+                return doc(db, 'users', user.uid, 'archiveDeletions', archiveDocumentId(id));
+            }
             async function writeArchiveEntries(user, entries) {
-                for (var offset = 0; offset < entries.length; offset += 450) {
+                var deleted = [];
+                for (var entry of entries) {
+                    if (!await persistArchiveEntry(user, entry)) deleted.push(entry.id);
+                }
+                return deleted;
+            }
+            async function persistArchiveEntry(user, entry) {
+                var entryId = archiveDocumentId(entry.id || makeId());
+                return runTransaction(db, async function (transaction) {
+                    var deletion = await transaction.get(archiveDeletionDoc(user, entryId));
+                    if (deletion.exists()) return false;
+                    transaction.set(doc(db, 'users', user.uid, 'archive', entryId), entry);
+                    return true;
+                });
+            }
+            async function writeArchiveDeletions(user, ids) {
+                for (var offset = 0; offset < ids.length; offset += 225) {
                     var batch = writeBatch(db);
-                    entries.slice(offset, offset + 450).forEach(function (entry) {
-                        var entryId = archiveDocumentId(entry.id || makeId());
-                        batch.set(doc(db, 'users', user.uid, 'archive', entryId), entry);
+                    ids.slice(offset, offset + 225).forEach(function (id) {
+                        batch.set(archiveDeletionDoc(user, id), { deleted: true });
+                        batch.delete(doc(db, 'users', user.uid, 'archive', archiveDocumentId(id)));
                     });
                     await batch.commit();
                 }
             }
-            async function persistArchiveEntry(user, entry) {
-                var entryId = archiveDocumentId(entry.id || makeId());
-                await setDoc(doc(db, 'users', user.uid, 'archive', entryId), entry);
+            function syncPendingArchiveDeletions() {
+                if (!currentUser || !navigator.onLine || !state.pendingArchiveDeletions.length) return;
+                if (archiveDeletionSync) return;
+                var user = currentUser;
+                var ids = state.pendingArchiveDeletions.slice();
+                archiveDeletionSync = writeArchiveDeletions(user, ids).then(function () {
+                    if (!currentUser || currentUser.uid !== user.uid) return;
+                    state.pendingArchiveDeletions = state.pendingArchiveDeletions.filter(function (id) { return ids.indexOf(id) === -1; });
+                    save();
+                }).catch(function (error) {
+                    console.error('Не вдалося синхронізувати видалення з Firebase:', error);
+                    toast('⚠️ Видалення збережено на пристрої; синхронізація не вдалася');
+                }).finally(function () {
+                    archiveDeletionSync = null;
+                    if (currentUser && (currentUser.uid !== user.uid || state.pendingArchiveDeletions.some(function (id) { return ids.indexOf(id) === -1; }))) {
+                        syncPendingArchiveDeletions();
+                    }
+                });
+            }
+            function watchArchiveDeletions(user) {
+                if (archiveDeletionUnsubscribe) archiveDeletionUnsubscribe();
+                archiveDeletionUnsubscribe = onSnapshot(collection(db, 'users', user.uid, 'archiveDeletions'), function (snapshot) {
+                    if (!currentUser || currentUser.uid !== user.uid) return;
+                    var deleted = new Set(state.deletedArchiveIds);
+                    snapshot.docs.forEach(function (entry) { deleted.add(entry.id); });
+                    var removed = [];
+                    var kept = state.archive.filter(function (entry) {
+                        var id = archiveDocumentId(entry.id);
+                        if (deleted.has(id)) { removed.push(id); return false; }
+                        return true;
+                    });
+                    if (kept.length === state.archive.length && deleted.size === state.deletedArchiveIds.length) return;
+                    state.deletedArchiveIds = Array.from(deleted);
+                    state.pendingArchiveDeletions = Array.from(new Set(state.pendingArchiveDeletions.concat(removed)));
+                    state.archive = kept;
+                    save(); render();
+                    syncPendingArchiveDeletions();
+                }, function (error) {
+                    console.error('Не вдалося отримати видалення архіву з Firebase:', error);
+                    toast('⚠️ Не вдалося перевірити видалені записи архіву');
+                });
             }
             async function migrateLegacyData(user, legacyState) {
                 var batch = writeBatch(db);
@@ -974,9 +1048,18 @@
                 var localState = loadState(userCacheKey);
                 var legacyExists = Boolean(localStorage.getItem(legacyStorageKey));
                 var legacyState = legacyExists ? loadState(legacyStorageKey) : null;
+                if (navigator.onLine && localState.pendingArchiveDeletions.length) {
+                    await writeArchiveDeletions(user, localState.pendingArchiveDeletions);
+                    localState.pendingArchiveDeletions = [];
+                    localStorage.setItem(userCacheKey, JSON.stringify(localState));
+                }
                 var profileSnapshot = await getDoc(userDoc(user));
                 var daySnapshot = await getDoc(dayDoc(user, localDateKey(new Date())));
-                var archiveSnapshot = await getDocs(query(archiveCollection(user)));
+                var deletionQuery = query(collection(db, 'users', user.uid, 'archiveDeletions'));
+                var deletionSnapshot = navigator.onLine ? await getDocsFromServer(deletionQuery) : await getDocs(deletionQuery);
+                var deletedIds = new Set(localState.deletedArchiveIds.concat(localState.pendingArchiveDeletions));
+                deletionSnapshot.docs.forEach(function (entry) { deletedIds.add(entry.id); });
+                var archiveSnapshot = navigator.onLine ? await getDocsFromServer(query(archiveCollection(user))) : await getDocs(query(archiveCollection(user)));
                 var cloudArchive = archiveSnapshot.docs.map(function (entryDoc) {
                     return Object.assign({ id: entryDoc.id }, entryDoc.data());
                 });
@@ -993,7 +1076,7 @@
                     return;
                 }
 
-                var loaded = localState;
+                var loaded = Object.assign({}, localState);
                 if (profileSnapshot.exists()) {
                     var profile = profileSnapshot.data();
                     loaded.settings = Object.assign({}, defaults.settings, profile.settings || {});
@@ -1004,7 +1087,13 @@
                     var daily = normalizeStateData(daySnapshot.data().state);
                     loaded = Object.assign({}, loaded, daily);
                 }
-                loaded.archive = mergeArchiveEntries(localState.archive, cloudArchive);
+                loaded.deletedArchiveIds = Array.from(deletedIds);
+                loaded.pendingArchiveDeletions = Array.from(new Set(localState.pendingArchiveDeletions.concat(cloudArchive.filter(function (entry) {
+                    return deletedIds.has(archiveDocumentId(entry.id));
+                }).map(function (entry) { return archiveDocumentId(entry.id); }))));
+                loaded.archive = mergeArchiveEntries(localState.archive, cloudArchive).filter(function (entry) {
+                    return !deletedIds.has(archiveDocumentId(entry.id));
+                });
                 state = normalizeStateData(loaded);
                 if (!profileSnapshot.exists() && navigator.onLine) {
                     await setDoc(userDoc(user), {
@@ -1023,7 +1112,15 @@
                     var archiveIds = {};
                     cloudArchive.forEach(function (entry) { archiveIds[entry.id] = true; });
                     var missingCloudEntries = state.archive.filter(function (entry) { return entry.id && !archiveIds[entry.id]; });
-                    if (missingCloudEntries.length) await writeArchiveEntries(user, missingCloudEntries);
+                    if (missingCloudEntries.length) {
+                        var deletedDuringSync = await writeArchiveEntries(user, missingCloudEntries);
+                        if (deletedDuringSync.length) {
+                            deletedDuringSync.forEach(function (id) { deletedIds.add(archiveDocumentId(id)); });
+                            state.deletedArchiveIds = Array.from(deletedIds);
+                            state.archive = state.archive.filter(function (entry) { return !deletedIds.has(archiveDocumentId(entry.id)); });
+                            localStorage.setItem(userCacheKey, JSON.stringify(state));
+                        }
+                    }
                     if (existingProfile && existingProfile.migrationStatus === 'pending' && !legacyExists) {
                         await setDoc(userDoc(user), { migrationStatus: 'complete', updatedAt: serverTimestamp() }, { merge: true });
                     }
@@ -1044,8 +1141,14 @@
                         Object.keys(defaults).forEach(function (key) {
                             if (JSON.stringify(localAfterOffline[key]) !== JSON.stringify(offlineBaseline[key])) {
                                 if (key === 'archive') state.archive = mergeArchiveEntries(state.archive, localAfterOffline.archive);
+                                else if (key === 'deletedArchiveIds' || key === 'pendingArchiveDeletions') {
+                                    state[key] = Array.from(new Set(state[key].concat(localAfterOffline[key])));
+                                }
                                 else state[key] = localAfterOffline[key];
                             }
+                        });
+                        state.archive = state.archive.filter(function (entry) {
+                            return state.deletedArchiveIds.indexOf(archiveDocumentId(entry.id)) === -1;
                         });
                         offlineBaseline = null;
                     }
@@ -1063,6 +1166,8 @@
                     el('authScreen').hidden = true;
                     el('appScreen').hidden = false;
                     render();
+                    watchArchiveDeletions(user);
+                    syncPendingArchiveDeletions();
                     if (cloudReady && navigator.onLine) {
                         persistCloudState(user, state).catch(function (error) {
                             console.error('Не вдалося синхронізувати дані з Firebase:', error);
@@ -1082,16 +1187,32 @@
                 var date = new Date();
                 return String(date.getHours()).padStart(2, '0') + ':' + String(date.getMinutes()).padStart(2, '0');
             }
+            function shiftPausePeriods() {
+                return (state.shift.pauses || []).map(function (pause) {
+                    function clock(timestamp) {
+                        var date = new Date(timestamp);
+                        return String(date.getHours()).padStart(2, '0') + ':' + String(date.getMinutes()).padStart(2, '0');
+                    }
+                    return { startTime: clock(pause.start), finishTime: pause.end === null ? '' : clock(pause.end) };
+                });
+            }
             function timeMinutes(value) {
                 if (!/^\d{2}:\d{2}$/.test(value || '')) return null;
                 var parts = value.split(':');
                 return Number(parts[0]) * 60 + Number(parts[1]);
             }
-            function durationMinutes() {
+            function shiftSpanMinutes() {
                 var start = timeMinutes(state.shift.startTime);
                 var end = timeMinutes(state.shift.finishTime || (state.shift.status === 'active' ? nowTime() : ''));
                 if (start === null || end === null) return 0;
                 return (end - start + 1440) % 1440;
+            }
+            function durationMinutes() {
+                return getWorkSegments().reduce(function (sum, segment) { return sum + segment.minutes; }, 0);
+            }
+            function isShiftPaused() {
+                var pauses = state.shift.pauses || [];
+                return state.shift.status === 'active' && pauses.length > 0 && pauses[pauses.length - 1].end === null;
             }
             function durationText(minutes) {
                 return Math.floor(minutes / 60) + ' год ' + String(minutes % 60).padStart(2, '0') + ' хв';
@@ -1131,7 +1252,11 @@
                     end = Date.now();
                     if (start > end) start -= 24 * 60 * 60 * 1000;
                 }
-                return Number.isFinite(end) ? Math.max(0, Math.floor((end - start) / 1000)) : durationMinutes() * 60;
+                if (!Number.isFinite(end)) return durationMinutes() * 60;
+                var pausedMs = (state.shift.pauses || []).reduce(function (sum, pause) {
+                    return sum + Math.max(0, Math.min(end, pause.end === null ? end : pause.end) - Math.max(start, pause.start));
+                }, 0);
+                return Math.max(0, Math.floor((end - start - pausedMs) / 1000));
             }
             function localDateKey(date) {
                 return String(date.getFullYear()) + '-' +
@@ -1181,7 +1306,10 @@
             }
             function getWorkSegments() {
                 var start = timeMinutes(state.shift.startTime);
-                var totalMinutes = durationMinutes();
+                var totalMinutes = shiftSpanMinutes();
+                if (state.shift.pauses && state.shift.pauses.length && Number.isFinite(state.shift.startedAt)) {
+                    return getPausedWorkSegments();
+                }
                 if (start === null || totalMinutes <= 0) return [];
 
                 var changes = state.childChanges.map(function (change, index) {
@@ -1194,35 +1322,68 @@
                     return a.offset - b.offset || a.index - b.index;
                 });
 
+                var boundaries = [0, totalMinutes];
+                changes.forEach(function (change) { boundaries.push(change.offset); });
+                boundaries.sort(function (a, b) { return a - b; });
                 var segments = [];
-                var segmentStart = 0;
                 var childrenCount = state.childrenCountAtStart;
-                changes.forEach(function (change) {
-                    if (change.offset > segmentStart) {
-                        var minutes = change.offset - segmentStart;
-                        var rate = rateForChildren(childrenCount);
-                        segments.push({
-                            childrenCount: childrenCount,
-                            startTime: formatClockOffset(start + segmentStart),
-                            finishTime: formatClockOffset(start + change.offset),
-                            minutes: minutes,
-                            hourlyRate: rate,
-                            amount: minutes / 60 * rate
-                        });
+                var changeIndex = 0;
+                for (var i = 0; i < boundaries.length - 1; i++) {
+                    var segmentStart = boundaries[i];
+                    var segmentEnd = boundaries[i + 1];
+                    while (changeIndex < changes.length && changes[changeIndex].offset <= segmentStart) {
+                        childrenCount = changes[changeIndex++].childrenCount;
                     }
-                    segmentStart = change.offset;
-                    childrenCount = change.childrenCount;
-                });
-                if (totalMinutes > segmentStart) {
-                    var finalMinutes = totalMinutes - segmentStart;
-                    var finalRate = rateForChildren(childrenCount);
+                    if (segmentEnd <= segmentStart) continue;
+                    var minutes = segmentEnd - segmentStart;
+                    var rate = rateForChildren(childrenCount);
                     segments.push({
                         childrenCount: childrenCount,
                         startTime: formatClockOffset(start + segmentStart),
-                        finishTime: formatClockOffset(start + totalMinutes),
-                        minutes: finalMinutes,
-                        hourlyRate: finalRate,
-                        amount: finalMinutes / 60 * finalRate
+                        finishTime: formatClockOffset(start + segmentEnd),
+                        minutes: minutes,
+                        hourlyRate: rate,
+                        amount: minutes / 60 * rate
+                    });
+                }
+                return segments;
+            }
+            function getPausedWorkSegments() {
+                var start = state.shift.startedAt;
+                var end = state.shift.status === 'finished' ? state.shift.finishedAt : Date.now();
+                if (!Number.isFinite(end) || end <= start) return [];
+                var startClock = timeMinutes(state.shift.startTime);
+                var changes = state.childChanges.map(function (change, index) {
+                    var offset = timeMinutes(change.time) - startClock;
+                    if (offset < 0) offset += 1440;
+                    return { at: Math.floor(start / 60000) * 60000 + offset * 60000, index: index, childrenCount: change.childrenCount };
+                }).filter(function (change) { return change.at >= start && change.at < end; })
+                    .sort(function (a, b) { return a.at - b.at || a.index - b.index; });
+                var pauses = state.shift.pauses.map(function (pause) {
+                    return { start: Math.max(start, pause.start), end: Math.min(end, pause.end === null ? end : pause.end) };
+                }).filter(function (pause) { return pause.end > pause.start; });
+                var boundaries = [start, end];
+                changes.forEach(function (change) { boundaries.push(change.at); });
+                pauses.forEach(function (pause) { boundaries.push(pause.start, pause.end); });
+                boundaries.sort(function (a, b) { return a - b; });
+                var segments = [], count = state.childrenCountAtStart, changeIndex = 0, workedMs = 0;
+                for (var i = 0; i < boundaries.length - 1; i++) {
+                    var from = boundaries[i], to = boundaries[i + 1];
+                    while (changeIndex < changes.length && changes[changeIndex].at <= from) {
+                        count = changes[changeIndex++].childrenCount;
+                    }
+                    if (to <= from || pauses.some(function (pause) { return from >= pause.start && from < pause.end; })) continue;
+                    var previousMinutes = Math.floor(workedMs / 60000);
+                    workedMs += to - from;
+                    var minutes = Math.floor(workedMs / 60000) - previousMinutes;
+                    if (!minutes) continue;
+                    var rate = rateForChildren(count);
+                    var fromDate = new Date(from), toDate = new Date(to);
+                    segments.push({
+                        childrenCount: count,
+                        startTime: formatClockOffset(fromDate.getHours() * 60 + fromDate.getMinutes()),
+                        finishTime: formatClockOffset(toDate.getHours() * 60 + toDate.getMinutes()),
+                        minutes: minutes, hourlyRate: rate, amount: minutes / 60 * rate
                     });
                 }
                 return segments;
@@ -1432,6 +1593,7 @@
                     workMinutes: state.isDayOff ? 0 : durationMinutes(),
                     workIncome: state.isDayOff ? 0 : workCost(),
                     childSegments: state.isDayOff ? [] : getWorkSegments(),
+                    pausePeriods: shiftPausePeriods(),
                     activities: state.activities.slice(),
                     expenses: state.expenses.slice(),
                     trips: state.trips.slice(),
@@ -1553,6 +1715,14 @@
                         var detailLines = [];
                         if (entry.isDayOff) detailLines.push('🏖️ Вихідний');
                         else detailLines.push('⏰ ' + (entry.startTime || '—') + '–' + (entry.finishTime || '—') + ' · ' + durationText(minutes));
+                        if (!entry.isDayOff && Array.isArray(entry.pausePeriods) && entry.pausePeriods.length) {
+                            detailLines.push('💼 Робочі періоди: ' + ((entry.childSegments || []).map(function (segment) {
+                                return segment.startTime + '–' + segment.finishTime;
+                            }).join(', ') || 'немає'));
+                            detailLines.push('⏸ Пауза: ' + entry.pausePeriods.map(function (pause) {
+                                return pause.startTime + '–' + (pause.finishTime || 'триває');
+                            }).join(', '));
+                        }
                         detailLines.push('👶 Діти: ' + kids);
                         if (entry.isOvernight) detailLines.push('🧳 Ночівля / відрядження');
                         if (activities.length) detailLines.push('🌸 Події: ' + activities.map(function (item) { return item.label + (item.time ? ' (' + item.time + ')' : ''); }).join(', '));
@@ -1747,9 +1917,11 @@
                 el('todayDate').textContent = dateText(new Date());
                 var status = el('shiftStatus');
                 status.className = 'badge' + (state.shift.status === 'active' ? ' active' : state.shift.status === 'finished' ? ' done' : '');
-                status.textContent = state.shift.status === 'active' ? 'Триває' : state.shift.status === 'finished' ? 'Завершено' : 'Не розпочато';
-                el('startDay').textContent = state.shift.status === 'active' ? '↗️ Продовжити зміну' : state.shift.status === 'finished' ? '✅ День завершено' : '🌸 Почати день';
+                status.textContent = isShiftPaused() ? 'Пауза' : state.shift.status === 'active' ? 'Триває' : state.shift.status === 'finished' ? 'Завершено' : 'Не розпочато';
+                el('startDay').textContent = state.shift.status === 'active' ? '↗️ Відкрити зміну' : state.shift.status === 'finished' ? '✅ День завершено' : '🌸 Почати день';
                 el('startDay').disabled = state.shift.status === 'finished';
+                el('pauseDay').hidden = state.shift.status !== 'active';
+                el('pauseDay').textContent = el('pauseDayHome').textContent = isShiftPaused() ? '▶ Продовжити роботу' : '⏸ Пауза';
                 el('finishDay').hidden = state.shift.status !== 'active';
                 el('finishDayHome').hidden = state.shift.status !== 'active';
                 el('activeShiftBar').hidden = state.shift.status !== 'active';
@@ -1757,7 +1929,9 @@
                 el('liveShiftPay').textContent = money(workCost()) + ' грн';
                 el('activeShiftClock').textContent = elapsedClockText(elapsedSeconds());
                 el('activeShiftPay').textContent = money(workCost()) + ' грн';
-                el('shiftTimerNote').textContent = state.shift.status === 'active'
+                el('shiftTimerNote').textContent = isShiftPaused()
+                    ? 'Пауза не входить у робочий час і не оплачується. Натисніть «Продовжити роботу», коли повернетеся.'
+                    : state.shift.status === 'active'
                     ? 'Час і сума змінюються під час роботи та розраховуються за тарифом і відпрацьованими хвилинами.'
                     : state.shift.status === 'finished'
                         ? 'День зупинено. За потреби збережіть зміну в архіві на екрані звіту.'
@@ -1770,6 +1944,10 @@
                 renderChildTimeline();
                 if (document.activeElement !== el('startTime')) el('startTime').value = state.shift.startTime;
                 if (document.activeElement !== el('finishTime')) el('finishTime').value = state.shift.finishTime;
+                el('startTime').disabled = el('finishTime').disabled = Boolean(state.shift.pauses && state.shift.pauses.length);
+                if (state.shift.pauses && state.shift.pauses.length) {
+                    el('shiftTimerNote').textContent += ' Час початку та завершення зміни з паузами змінити вручну неможливо.';
+                }
                 if (document.activeElement !== el('dailyKm')) el('dailyKm').value = state.dailyKm || '';
                 if (document.activeElement !== el('dailyNote')) el('dailyNote').value = state.dailyNote;
                 el('dayOff').classList.toggle('on', state.isDayOff);
@@ -1846,6 +2024,15 @@
                     (shift.startedAt != null && !isNonNegativeNumber(shift.startedAt)) ||
                     (shift.finishedAt != null && !isNonNegativeNumber(shift.finishedAt))) {
                     throw new Error('Backup contains an invalid shift');
+                }
+                if (shift.pauses != null && (!Array.isArray(shift.pauses) || shift.pauses.length > 10000 ||
+                    shift.pauses.some(function (pause, index) {
+                        return !isRecord(pause) || !isNonNegativeNumber(pause.start) || pause.start === 0 ||
+                            (pause.end !== null && (!isNonNegativeNumber(pause.end) || pause.end < pause.start)) ||
+                            (pause.end === null && (shift.status !== 'active' || index !== shift.pauses.length - 1)) ||
+                            (index > 0 && (shift.pauses[index - 1].end === null || pause.start < shift.pauses[index - 1].end));
+                    }))) {
+                    throw new Error('Backup contains invalid pauses');
                 }
                 if (typeof data.isDayOff !== 'boolean' || typeof data.isOvernight !== 'boolean' ||
                     !isNonNegativeNumber(data.dailyKm) || !isText(data.dailyNote, 5000) ||
@@ -1925,12 +2112,19 @@
                     if (item.dailyNote != null) entry.dailyNote = item.dailyNote;
                     if (item.childrenCount != null) entry.childrenCount = item.childrenCount;
                     if (item.hourlyRate != null) entry.hourlyRate = item.hourlyRate;
+                    if (item.pausePeriods != null) {
+                        if (!Array.isArray(item.pausePeriods) || item.pausePeriods.length > 10000 || item.pausePeriods.some(function (pause) {
+                            return !isRecord(pause) || !isText(pause.startTime, 5) || !pause.startTime || !isValidTime(pause.startTime) ||
+                                !isText(pause.finishTime, 5) || !isValidTime(pause.finishTime);
+                        })) throw new Error('Backup contains invalid archived pauses');
+                        entry.pausePeriods = item.pausePeriods;
+                    }
                     if (item.childSegments != null) {
                         entry.childSegments = item.childSegments.map(function (segment) {
                             if (!isRecord(segment) || (segment.childrenCount !== 1 && segment.childrenCount !== 2) ||
                                 !isText(segment.startTime, 5) || !segment.startTime || !isValidTime(segment.startTime) ||
                                 !isText(segment.finishTime, 5) || !segment.finishTime || !isValidTime(segment.finishTime) ||
-                                !Number.isInteger(segment.minutes) || segment.minutes <= 0 || segment.minutes > 1440 ||
+                                !Number.isInteger(segment.minutes) || segment.minutes <= 0 ||
                                 !isNonNegativeNumber(segment.hourlyRate) || !isNonNegativeNumber(segment.amount)) {
                                 throw new Error('Backup contains an invalid child-count segment');
                             }
@@ -1963,7 +2157,8 @@
                     shift: {
                         status: shift.status, startTime: shift.startTime, finishTime: shift.finishTime,
                         startedAt: shift.startedAt == null ? null : shift.startedAt,
-                        finishedAt: shift.finishedAt == null ? null : shift.finishedAt
+                        finishedAt: shift.finishedAt == null ? null : shift.finishedAt,
+                        pauses: shift.pauses || []
                     },
                     isDayOff: data.isDayOff, isOvernight: data.isOvernight,
                     dailyKm: data.dailyKm, dailyNote: data.dailyNote, childrenCount: data.childrenCount,
@@ -2026,6 +2221,16 @@
                     if (!window.confirm('Відновити дані з резервної копії? Поточні дані на цьому пристрої буде замінено.')) return;
 
                     var previousState = state;
+                    restored.deletedArchiveIds = previousState.deletedArchiveIds.slice();
+                    restored.pendingArchiveDeletions = previousState.pendingArchiveDeletions.slice();
+                    restored.archive = restored.archive.map(function (entry) {
+                        if (restored.deletedArchiveIds.indexOf(archiveDocumentId(entry.id)) === -1) return entry;
+                        var copy = Object.assign({}, entry);
+                        var originalDate = archiveDateKey(entry);
+                        if (originalDate) copy.dateKey = originalDate;
+                        copy.id = makeId();
+                        return copy;
+                    });
                     state = restored;
                     if (!save()) {
                         state = previousState;
@@ -2104,6 +2309,7 @@
                     if (state.shift.status === 'finished') return;
                     state.shift.startTime = nowTime(); state.shift.finishTime = '';
                     state.shift.startedAt = Date.now(); state.shift.finishedAt = null;
+                    state.shift.pauses = [];
                     state.shift.status = 'active';
                     state.childrenCountAtStart = state.childrenCount;
                     state.childChanges = [];
@@ -2111,6 +2317,27 @@
                 }
                 setStep(1); render();
             });
+            function toggleShiftPause() {
+                if (state.shift.status !== 'active') return;
+                var now = Date.now();
+                if (isShiftPaused()) {
+                    state.shift.pauses[state.shift.pauses.length - 1].end = now;
+                    toast('▶️ Роботу продовжено');
+                } else {
+                    if (!Number.isFinite(state.shift.startedAt)) {
+                        state.shift.startedAt = timestampForClock(state.shift.startTime);
+                        if (state.shift.startedAt > now) state.shift.startedAt -= 86400000;
+                    }
+                    state.shift.pauses.push({ start: now, end: null });
+                    toast('⏸ Роботу призупинено');
+                }
+                save(); render();
+            }
+            el('pauseDay').addEventListener('click', toggleShiftPause);
+            el('pauseDayHome').addEventListener('click', toggleShiftPause);
+            function closeShiftPause(timestamp) {
+                if (isShiftPaused()) state.shift.pauses[state.shift.pauses.length - 1].end = timestamp;
+            }
             function finishCurrentDay() {
                 if (!state.shift.startTime) {
                     state.shift.startTime = nowTime();
@@ -2122,6 +2349,7 @@
                 }
                 state.shift.finishTime = nowTime();
                 state.shift.finishedAt = Date.now();
+                closeShiftPause(state.shift.finishedAt);
                 state.shift.status = 'finished';
                 save(); render(); toast('🏁 Робочий день завершено!');
                 setStep(5);
@@ -2170,7 +2398,7 @@
                     }
                     var changeOffset = selectedTime - shiftStart;
                     if (changeOffset < 0) changeOffset += 1440;
-                    if (changeOffset <= 0 || changeOffset >= durationMinutes()) {
+                    if (changeOffset <= 0 || changeOffset >= shiftSpanMinutes()) {
                         toast('⚠️ Час зміни має бути всередині робочої зміни');
                         render();
                         return;
@@ -2201,7 +2429,7 @@
                     }
                     var changeOffset = selectedTime - shiftStart;
                     if (changeOffset < 0) changeOffset += 1440;
-                    if (changeOffset <= 0 || changeOffset >= durationMinutes()) {
+                    if (changeOffset <= 0 || changeOffset >= shiftSpanMinutes()) {
                         toast('⚠️ Час зміни має бути всередині робочої зміни');
                         el('newChildChangeTime').focus();
                         return;
@@ -2394,8 +2622,9 @@
             el('archiveDay').addEventListener('click', function () {
                 if (state.shift.status === 'active') {
                     state.shift.finishTime = nowTime();
-                    state.shift.status = 'finished';
                     state.shift.finishedAt = Date.now();
+                    closeShiftPause(state.shift.finishedAt);
+                    state.shift.status = 'finished';
                 }
                 var childSegments = state.isDayOff ? [] : getWorkSegments();
                 var workMinutes = state.isDayOff ? 0 : durationMinutes();
@@ -2405,7 +2634,7 @@
                     finishTime: state.shift.finishTime, duration: durationText(durationMinutes()),
                     isDayOff: state.isDayOff, isOvernight: state.isOvernight, dailyKm: state.dailyKm,
                     childrenCount: state.childrenCountAtStart,
-                    hourlyRate: rateForChildren(state.childrenCountAtStart), childSegments: childSegments,
+                    hourlyRate: rateForChildren(state.childrenCountAtStart), childSegments: childSegments, pausePeriods: shiftPausePeriods(),
                     workMinutes: workMinutes, workIncome: workIncome, fuelCost: fuelCost(),
                     activitiesCount: state.activities.length, activities: state.activities.slice(),
                     expenses: state.expenses.slice(), trips: state.trips.slice(), dailyNote: state.dailyNote,
@@ -2418,7 +2647,7 @@
                         toast('⚠️ День збережено на пристрої; синхронізація архіву не вдалася');
                     });
                 }
-                state.shift = { status: 'idle', startTime: '', finishTime: '', startedAt: null, finishedAt: null };
+                state.shift = { status: 'idle', startTime: '', finishTime: '', startedAt: null, finishedAt: null, pauses: [] };
                 state.isDayOff = false; state.isOvernight = false; state.dailyKm = 0; state.childrenCount = 1;
                 state.childrenCountAtStart = 1; state.childChanges = [];
                 state.dailyNote = ''; state.activities = []; state.expenses = []; state.trips = [];
@@ -2429,14 +2658,28 @@
                 var button = event.target.closest('[data-delete-archive]');
                 if (!button) return;
                 var archiveId = button.dataset.deleteArchive;
+                if (!window.confirm('Видалити цей день з архіву на всіх пристроях?')) return;
+                var previousArchive = state.archive;
+                var previousDeleted = state.deletedArchiveIds;
+                var previousPending = state.pendingArchiveDeletions;
                 state.archive = state.archive.filter(function (item) { return item.id !== archiveId; });
-                if (currentUser && cloudReady) {
-                    deleteDoc(doc(db, 'users', currentUser.uid, 'archive', archiveDocumentId(archiveId))).catch(function (error) {
-                        console.error('Не вдалося видалити запис з Firebase:', error);
-                        toast('⚠️ Запис видалено локально, але не вдалося синхронізувати');
-                    });
+                var id = archiveDocumentId(archiveId);
+                state.deletedArchiveIds = Array.from(new Set(state.deletedArchiveIds.concat(id)));
+                if (currentUser) state.pendingArchiveDeletions = Array.from(new Set(state.pendingArchiveDeletions.concat(id)));
+                if (!save()) {
+                    state.archive = previousArchive;
+                    state.deletedArchiveIds = previousDeleted;
+                    state.pendingArchiveDeletions = previousPending;
+                    render();
+                    return;
                 }
-                save(); render();
+                render();
+                if (currentUser) {
+                    toast(navigator.onLine ? '🗑️ Видалення синхронізується' : '🗑️ Видалення синхронізується після підключення до інтернету');
+                    syncPendingArchiveDeletions();
+                } else {
+                    toast('🗑️ Запис видалено');
+                }
             });
             function setAuthMessage(message) { el('authStatus').textContent = message || ''; }
             function showAuthError(error) {
@@ -2504,6 +2747,10 @@
             onAuthStateChanged(auth, function (user) {
                 setAuthMessage('');
                 if (!user) {
+                    if (archiveDeletionUnsubscribe) {
+                        archiveDeletionUnsubscribe();
+                        archiveDeletionUnsubscribe = null;
+                    }
                     currentUser = null;
                     authReady = false;
                     cloudReady = false;
